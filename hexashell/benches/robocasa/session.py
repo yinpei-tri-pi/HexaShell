@@ -111,12 +111,9 @@ class CasaSession(ArmSession):
         words = "; ".join(f"{c} ({CAMERA_WORDS[c]})" for c in shown)
         lines.append(f"Pictures 1-{len(shown)} below: {words}, at the start; they stay in the conversation.")
         used = {"task": self.task, "skill": False}
-        if settings.skills:
-            text = skill(self.task)
-            if text:
-                lines += ["", "## Notes for this task", "", text]
-                used["skill"] = True
+        notes = skill(self.task) if settings.skills else None
         if host.s1_mode:
+            # System1's plan of the task first: which steps it does; then the notes on doing a step by hand
             used["s1"] = host.s1_mode
             lines += ["", "## System1 on this task", "", S1_MODE_TEXT[host.s1_mode]]
             text = skill(self.task, S1_SKILLS)
@@ -126,6 +123,15 @@ class CasaSession(ArmSession):
             if text:
                 lines += ["", text]
                 used["s1_skill"] = True
+            if notes:
+                lines += ["", "## Notes for this task: what counts as done, and doing a step yourself", "",
+                          "Who does each step is in the System1 table above. Use these notes for what the task needs "
+                          "to count as done, and for how to do the steps that fall to you; their own order of steps "
+                          "is for doing the whole task by hand.", "", notes]
+                used["skill"] = True
+        elif notes:
+            lines += ["", "## Notes for this task", "", notes]
+            used["skill"] = True
         return "\n".join(lines) + "\n", used
 
     def result_fields(self, verdict: dict) -> dict[str, Any]:

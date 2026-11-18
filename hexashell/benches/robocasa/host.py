@@ -202,6 +202,7 @@ class CasaHost(ArmHost):
         if self.s1_client is None:
             self.s1_client = S1.S1Client(self.s1_url)
         seg, error, step0 = None, None, self.session.step or 0
+        tcp0, width0, holding0 = self._tcp().copy(), self._width(), self.holding
         try:
             seg = S1.run_segment(client=self.s1_client, call=self._call, subgoal=text,
                                  task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log)
@@ -211,6 +212,7 @@ class CasaHost(ArmHost):
             self.label_by = "agent"
             end = self._call("s1_end")["result"]
             self._after_s1(float(end["level"]))
+            at_limit = end.get("at_limit") or []
         ran = (self.session.step or 0) - step0
         if error is not None:
             if ran == 0:
@@ -235,6 +237,7 @@ class CasaHost(ArmHost):
                          f"name those motions subgoal='{S1.again_step(base)}'")
         tcp = self._tcp()
         width = self._width()
+        notes += self._s1_changes(base, tcp0, width0, holding0, tcp, width, at_limit)
         res = R.S1Run(subgoal=text, stop=stop, steps=seg.steps,
                       progress=None if seg.progress is None else round(float(seg.progress), 3),
                       est_length=seg.est_length, budget=seg.budget, at=tuple(round(float(v), 3) for v in tcp[:3, 3]),
@@ -245,6 +248,30 @@ class CasaHost(ArmHost):
                   "budget": seg.budget, "infer_s": round(seg.infer_s, 2), "prompts": seg.prompts[:3],
                   "holding": self.holding})
         return res
+
+    def _s1_changes(self, base, tcp0, width0, holding0, tcp, width, at_limit) -> list[str]:
+        """What System1's step changed, read from the arm itself, and where that contradicts the step's words."""
+        stroke = self.finger_stroke_m
+        moved = 100.0 * float(np.linalg.norm(tcp[:3, 3] - tcp0[:3, 3]))
+        g0, g1 = min(1.0, width0 / stroke), min(1.0, width / stroke)
+        what = f"the hand moved {moved:.0f} cm; the gripper went from {g0:.2f} to {g1:.2f} open"
+        if holding0 and not self.holding:
+            what += "; it let go of what it held"
+        elif self.holding and not holding0:
+            what += "; it now holds something"
+        out = [what]
+        verb = base.split(" ", 1)[0]
+        if verb in ("lift", "carry", "lower") and not self.holding:
+            out.append(f"'{base}' should end with the thing still in the fingers, but they hold nothing: look where it "
+                       "went (it may have dropped)")
+        if verb == "release" and self.holding:
+            out.append(f"'{base}' should end with the fingers open, but they still hold something")
+        if verb in ("reach", "go", "search") and moved < 1.0:
+            out.append("the hand hardly moved: System1 may not have found the thing - look")
+        if at_limit:
+            out.append("System1 left the arm with a joint at the end of its travel: if your own next move is refused, "
+                       "robot.home() first (or give System1 the next step)")
+        return out
 
     def _after_s1(self, level: float) -> None:
         """The host's view of the arm after System1 moved it: the angles it holds, the gripper's command, and

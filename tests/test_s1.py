@@ -100,6 +100,7 @@ def test_s1_runs_and_hands_back():
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
         assert float(host._tcp()[2, 3]) > z0 + 0.03, (z0, host._tcp()[2, 3])
         assert "System1 judged it done" in str(r) and "steps left" in str(r)
+        assert any(n.startswith("the hand moved") for n in r.notes), r.notes
         # the request is System1's training contract
         q = fake.requests[0]
         assert q["prompt"] == "lift the box" and q["task_goal"] == "pick up the red box from the counter"
@@ -135,6 +136,10 @@ def test_s1_budget_gripper_and_unavailable():
         assert any("robot.s1('continue to grasp the box')" in n for n in r.notes), r.notes
         assert any("grasp missed" in n and "'grasp the box again'" in n for n in r.notes), r.notes
         assert fake.requests[-1]["gripper_flag"] == "Close"  # the fingers were commanded closed
+        fake.grip = -1.0
+        host.dispatch("gripper", ("open",), {})
+        r = host.dispatch("s1", ("lift the box",), {"steps": 10})
+        assert any("hold nothing" in n for n in r.notes), r.notes
         _failed(lambda: host.dispatch("s1", ("grasp the box",), {"steps": 999}), "ValueError")
         _failed(lambda: host.dispatch("s1", ("",), {}), "ValueError")
         fake.fail = True
@@ -245,6 +250,8 @@ def test_card_has_the_s1_notes():
     try:
         text, used = session.card(Settings(skills=True, s1="first"))
         assert "## System1 on this task" in text and "who" in text and used.get("s1") == "first"
+        if used.get("skill"):  # the System1 plan comes before the notes on doing steps by hand
+            assert text.index("## System1 on this task") < text.index("## Notes for this task: what counts as done")
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
             assert used.get("s1_skill") and "robot.s1('" in text and "for step in" not in text and "<!--" not in text
     finally:
