@@ -152,6 +152,8 @@ def step_stats(step: str, stats) -> tuple[int, int, int]:
 
 
 def mark(step: str, stats) -> tuple[str, str]:
+    if step.startswith(("wait", "hold still")):  # nothing to move: robot.wait does it, and can be checked between
+        return "YOU", "a wait"
     ok, fail, retry_ok = step_stats(step, stats)
     n = ok + fail + retry_ok
     rate = ok / n if n else None
@@ -201,6 +203,8 @@ def check_of(step: str) -> str:
     """What to see after the step, from its motion."""
     verb = step.split()[0]
     thing, dest = _thing(step), _dest(step)
+    if verb in ("wait", "hold"):
+        return "what you wait for happened (look between `robot.wait(n)` calls of 50-100 steps)"
     if S1.is_control_step(step):
         if verb == "reach":
             return f"the hand is at {thing}, the one the task names - not a neighbouring one"

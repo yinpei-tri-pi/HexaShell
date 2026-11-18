@@ -7,7 +7,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 2 | `push the toaster lever down` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
 | 3 | `retract the arm from the toaster lever` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
 | 4 | `move over the toaster` | you | the open hand is just at the toaster, not touching or pushing it |
-| 5 | `wait for the bread` | you | it did what the words say |
+| 5 | `wait for the bread` | you | what you wait for happened (look between `robot.wait(n)` calls of 50-100 steps) |
 | 6 | `reach to the bread` | System1 | the open hand is just at the bread, not touching or pushing it |
 | 7 | `grasp the bread` | System1 | the fingers are closed around the bread (`state().holding`, the wrist picture) |
 | 8 | `lift the bread` | System1 | the bread is clear of what it stood on, still in the fingers |
