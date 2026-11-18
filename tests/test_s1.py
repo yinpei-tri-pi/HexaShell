@@ -140,6 +140,31 @@ def test_s1_budget_gripper_and_unavailable():
         session.close()
 
 
+def test_one_s1_step_per_cell():
+    import fakes_casa as F
+
+    fake = F.FakeS1(up=0.5, grip=-1.0, rate=0.05)
+    session, rec, _ = _open(s1="first", fake=fake)
+    try:
+        host = session.host
+        session.cell_started(1)
+        host.dispatch("goto", (), {"by": (0, 0, 0.01), "subgoal": "reach to the box"})  # before System1: fine
+        host.dispatch("s1", ("lift the box",), {})
+        host.dispatch("state", (), {})  # looking and reading: fine
+        for name, args, kw in (("s1", ("lift the box",), {}), ("goto", (), {"by": (0, 0, 0.01)}),
+                               ("gripper", ("open",), {})):
+            exc = _failed(lambda: host.dispatch(name, args, kw), "RobotError")
+            assert "already did a step in this cell" in exc.text and "'continue to <step>'" in exc.text
+        session.cell_started(2)
+        assert host.dispatch("s1", ("continue to lift the box",), {}).steps >= 0
+        session.cell_started(3)
+        fake.fail = True
+        _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "RobotError")
+        assert host.dispatch("goto", (), {"by": (0, 0, 0.01)}).ok  # System1 never moved: the cell goes on
+    finally:
+        session.close()
+
+
 def test_s1_ends_with_the_episode():
     import fakes_casa as F
 
@@ -173,7 +198,14 @@ def test_est_length_and_style():
                                                                         "grasp the cabinet door handle"]
     assert S1.fine_steps("lift and carry the kettle to the front-left stove burner") == [
         "lift the kettle", "carry the kettle to the front-left stove burner"]
-    assert S1.fine_steps("lower the bowl into the microwave and release") == ["lower the bowl into the microwave and release"]
+    assert S1.fine_steps("lower the bowl into the microwave and release") == ["lower the bowl into the microwave",
+                                                                             "release the bowl"]
+    assert S1.fine_steps("lower and release the tomato into the pot") == ["lower the tomato into the pot",
+                                                                         "release the tomato"]
+    assert S1.fine_steps("pull the drawer open and release") == ["pull the drawer open", "release the handle"]
+    assert S1.fine_steps("grasp and lift the bowl") == ["grasp the bowl", "lift the bowl"]
+    assert S1.fine_steps("move over the toaster and wait for the bread") == ["move over the toaster",
+                                                                             "wait for the bread"]
     assert S1.fine_steps("pull the cabinet door open") == ["pull the cabinet door open"]
     assert any("one motion per subgoal" in n for n in S1.style_notes("reach and grasp the mug"))
     # retries: 'continue to X' (stopped partway) and 'X again' (failed, once more) keep their wording
@@ -210,7 +242,7 @@ def test_card_has_the_s1_notes():
         text, used = session.card(Settings(skills=True, s1="first"))
         assert "## System1 on this task" in text and "System1 first" in text and used.get("s1") == "first"
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
-            assert used.get("s1_skill") and "robot.s1(step)" in text and "<!--" not in text
+            assert used.get("s1_skill") and "robot.s1('" in text and "for step in" not in text and "<!--" not in text
     finally:
         session.close()
     session, rec, _ = _open(s1="off")

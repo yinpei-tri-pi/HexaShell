@@ -49,6 +49,9 @@ class Session:
         """The system prompt's variant (its ``<part>.<variant>.md`` files replace those parts), if any."""
         return None
 
+    def cell_started(self, number: int) -> None:
+        """Called before each cell runs (``number`` counts from 1); for robots that limit what one cell may do."""
+
     def record_name(self) -> str | None:
         """The record folder's name before the time stamp; None: Records' own default."""
         return None

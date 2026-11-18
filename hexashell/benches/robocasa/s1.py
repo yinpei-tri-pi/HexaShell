@@ -218,6 +218,16 @@ def style_notes(subgoal: str) -> list[str]:
     return notes
 
 
+#: steps on a small control of a fixture (knobs, buttons, faucet handles, switches, levers, timers): System1 cannot
+#: tell which one the task means, and its judgement that it is done is close to a guess there - one try at most,
+#: checked by eye, then the agent does it (no 'continue to' / 'again')
+CONTROL = re.compile(r"\b(knob|knobs|button|buttons|switch|lever|dial|timer|faucet|tap|spout)\b")
+
+
+def is_control_step(subgoal: str) -> bool:
+    return bool(CONTROL.search(normalize(subgoal).lower()))
+
+
 def base_step(subgoal: str) -> str:
     """The step without its retry wording: 'continue to X' (X stopped partway) and 'X again' (X failed and is
     done once more) are both X."""
@@ -236,11 +246,18 @@ def again_step(subgoal: str) -> str:
     return f"{base_step(subgoal)} again"
 
 
+def _thing(clause: str) -> str:
+    """The thing a clause acts on: its first 'the ...' up to a preposition or the end."""
+    m = re.search(r"\bthe ((?:[a-z]+[- ]){0,4}?[a-z]+?)(?= (?:to|into|onto|on|in|under|inside|over|from|out|open|"
+                  r"closed|shut|down|up|off|toward|towards|with|by|and)\b|$)", clause)
+    return f"the {m.group(1)}" if m else "it"
+
+
 def fine_steps(subgoal: str, known=None) -> list[str]:
-    """A compound step in System1's finer steps: 'reach and grasp X' -> 'reach to X', 'grasp X'; 'lift and carry X
-    to Y' -> 'lift X', 'carry X to Y'; 'lower X ... and release' -> 'lower X ...', 'release X' only when System1
-    learned that 'lower' step on its own (it learned placing mostly as one step).  ``known``: the subgoals
-    System1 was trained with (default: the est_length table)."""
+    """A step of several motions as System1's single-motion steps: 'reach and grasp X' -> 'reach to X', 'grasp X';
+    'lift and carry X to Y' -> 'lift X', 'carry X to Y'; 'lower X onto Y and release' -> 'lower X onto Y',
+    'release X'; '<a> and <b> X' (two motion verbs) -> '<a> X', '<b> X'.  ``known``: the subgoals System1 was
+    trained with (default: the est_length table), to choose between 'reach to' and 'reach for'."""
     s = normalize(subgoal).lower()
     known = _table()["subgoals"] if known is None else known
     if s.startswith("continue to ") or s.endswith(" again"):
@@ -259,12 +276,23 @@ def fine_steps(subgoal: str, known=None) -> list[str]:
     m = re.match(r"^lift and carry (.+?) (to|into|onto|over|under|toward|towards) (.+)$", s)
     if m:
         return [f"lift {m.group(1)}", f"carry {m.group(1)} {m.group(2)} {m.group(3)}"]
-    m = re.match(r"^lower (.+?) (onto|into|on|in|under|inside|over|to) (.+?) and release(?: it)?$", s)
-    if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
-        return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
     m = re.match(r"^lower and release (.+?) (onto|into|on|in|under|inside|over|to) (.+)$", s)
-    if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
+    if m:
         return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
+    m = re.match(r"^(.+?),? and release(?: (the .+|it))?$", s)
+    if m and " " in m.group(1):
+        first = m.group(1)
+        what = m.group(2) if m.group(2) and m.group(2) != "it" else _thing(first)
+        if first.startswith(("pull", "push")) and m.group(2) is None:
+            what = "the handle"
+        return fine_steps(first, known) + [f"release {what}"]
+    m = re.match(r"^([a-z]+) and ([a-z]+) (.+)$", s)
+    verbs = known_verbs() | {"wait"}
+    if m and m.group(1) in verbs and m.group(2) in verbs:
+        return [f"{m.group(1)} {m.group(3)}", f"{m.group(2)} {m.group(3)}"]
+    parts = [p.strip(" ,") for p in re.split(r",? and (?:then )?", s)]
+    if len(parts) > 1 and all(p.split(" ", 1)[0] in verbs and " " in p for p in parts):
+        return [x for p in parts for x in fine_steps(p, known)]
     return [s]
 
 

@@ -24,11 +24,15 @@ ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "skills" / "robocasa"
 S1_SKILLS = ROOT / "skills" / "robocasa_s1"
 S1_MODE_TEXT = {
-    "first": ("System1 first: for every step these notes mark S1, call robot.s1 with that step first; take the step "
-              "over with the other calls only when System1 failed at it (after one more try, if the first one came "
-              "close). Steps marked YOU you do yourself from the start."),
+    "first": ("System1 first: for every step these notes mark S1 or S1-CHECK, give the step to robot.s1 first, one "
+              "step per cell, and look at what it did before the next; when it stopped partway or failed, try "
+              "'continue to <step>' or '<step> again' once, and take the step over with the other calls when that did "
+              "not do it either. Steps marked S1-ONCE (knobs, buttons, faucets, switches) get one System1 try: check by "
+              "eye that it was the right one and that it took, else do the step yourself. Steps marked YOU you do "
+              "yourself from the start."),
     "guide": ("System1 is one more way to move: the notes say which steps it has done well and which it has not. "
-              "Choose for each step whichever way you expect to work best."),
+              "Choose for each step whichever way you expect to work best; a System1 step is one per cell, looked at "
+              "before the next."),
 }
 CAMERA_WORDS = {"left": "high up behind the base on its left, looking ahead and down",
                 "right": "high up behind the base on its right, looking ahead and down",
@@ -67,6 +71,10 @@ class CasaSession(ArmSession):
                                       or mode not in ("", "off", "no", "false", "0", "none"))
         super().open(settings, rec, attach)
         self.host.configure(s1=settings.s1, s1_url=settings.s1_url, labels=settings.subgoal_labels)
+
+    def cell_started(self, number: int) -> None:
+        if self.host is not None:
+            self.host.cell = number
 
     def prompt_variant(self) -> str | None:
         """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``)."""

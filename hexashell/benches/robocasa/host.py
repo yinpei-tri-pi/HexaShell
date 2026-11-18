@@ -114,6 +114,10 @@ class CasaHost(ArmHost):
         self.label: str | None = None
         self.label_by = "agent"
         self.labels_required = False
+        #: the cell running now (the episode sets it; None: not counted) and the cell System1 last moved in: after a
+        #: System1 step the cell moves nothing more - the model looks at what it did and decides in its next reply
+        self.cell: int | None = None
+        self.s1_cell: int | None = None
 
     def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False) -> None:
         mode = str(s1 or "").strip().lower()
@@ -130,6 +134,12 @@ class CasaHost(ArmHost):
 
     # -- subgoal labels ----------------------------------------------------------------------------
     def dispatch(self, name: str, args: tuple, kwargs: dict):
+        if (name in MOTION_CALLS or name == "s1") and self.cell is not None and self.s1_cell == self.cell \
+                and not self.session.over:
+            raise CallFailed("RobotError", f"robot.{name} did not run: System1 already did a step in this cell. Look "
+                             "at what it did (robot.look, robot.state) and decide in your next reply: the next "
+                             "step, 'continue to <step>' if it stopped partway, '<step> again' if it failed, or "
+                             "do it yourself")
         if name in MOTION_CALLS:
             kwargs = dict(kwargs)
             text = kwargs.pop("subgoal", None)
@@ -187,6 +197,7 @@ class CasaHost(ArmHost):
             if not 0 < cap <= S1.MAX_STEPS:
                 raise Refused(f"s1(steps=...): a whole number 1..{S1.MAX_STEPS}")
         notes = S1.style_notes(text)
+        self.s1_cell = self.cell
         self._set_label(text, "s1")
         if self.s1_client is None:
             self.s1_client = S1.S1Client(self.s1_url)
@@ -202,15 +213,23 @@ class CasaHost(ArmHost):
             self._after_s1(float(end["level"]))
         ran = (self.session.step or 0) - step0
         if error is not None:
+            if ran == 0:
+                self.s1_cell = None  # nothing moved: the cell may go on with the other calls
             self.log({"kind": "s1", "subgoal": text, "error": error, "steps": ran})
             raise CallFailed("RobotError", f"{error}; {ran} steps ran. Do this step with the other robot calls")
         stop = "progress" if seg.stop.startswith("progress") else seg.stop
         base = S1.base_step(text)
-        if stop == "budget":
+        if S1.is_control_step(base):
+            notes.append("a knob, button, faucet or switch: System1 cannot tell which one the task means, and its 'done' "
+                         "here is close to a guess. Check by eye that it went to the right one and that it took (the "
+                         "pointer turned, the light or display changed, water runs); if not, do this step yourself - "
+                         "no 'continue to' or 'again' with System1 for it")
+        elif stop == "budget":
             notes.append(f"System1 used its whole budget ({seg.budget} steps) without judging the step done. Look: if "
                          f"it got partway, robot.s1('{S1.continue_step(base)}') goes on from here; if you finish it "
                          f"yourself, name those motions subgoal='{S1.continue_step(base)}'")
-        if base.startswith("grasp") and not self.holding and self.grip_goal <= 0.05 and seg.stop != "over":
+        if base.startswith("grasp") and not S1.is_control_step(base) and not self.holding and self.grip_goal <= 0.05 \
+                and seg.stop != "over":
             notes.append(f"the fingers closed on nothing: the grasp missed. Open them, and robot.s1('{S1.again_step(base)}') "
                          "tries it once more (reach again first if the hand is far off); if you grasp it yourself, "
                          f"name those motions subgoal='{S1.again_step(base)}'")
