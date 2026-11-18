@@ -4,12 +4,12 @@ With a small planner choosing System1's steps, this task succeeded in 12 of 30 o
 Steps in System1's words, in the order that worked most often in our runs (9 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
 1. `reach to the sink faucet handle` - S1 (29 of 29)
-2. `turn on the sink faucet handle` - YOU (System1 17 of 30)
+2. `turn on the sink faucet handle` - YOU (System1 17 of 30); stopped partway, `continue to turn on the sink faucet handle` finished it 9 of 23 times
 3. `retract from the sink faucet handle` - S1 (29 of 29)
 4. `reach to the sink spout` - S1 (29 of 29)
-5. `grasp the sink spout` - YOU (System1 22 of 27)
+5. `grasp the sink spout` - YOU (System1 22 of 27); failed, `grasp the sink spout again` did it 3 of 5 times
 6. `swivel the sink spout right` - S1 (20 of 22)
-7. `swivel the sink spout left` - YOU (System1 7 of 21); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+7. `swivel the sink spout left` - YOU (System1 7 of 21); stopped partway, `continue to swivel the sink spout left` finished it 2 of 61 times - finish it yourself instead
 
 For example:
 

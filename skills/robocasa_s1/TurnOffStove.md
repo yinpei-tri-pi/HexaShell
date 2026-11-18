@@ -5,7 +5,7 @@ Steps in System1's words, in the order that worked most often in our runs (3 epi
 
 1. `reach to the stove rear-right knob` - S1-CHECK (4 of 6)
 2. `grasp the stove rear-right knob` - YOU (precise contact)
-3. `turn the stove rear-right knob clockwise` - YOU (System1 3 of 6); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+3. `turn the stove rear-right knob clockwise` - YOU (System1 3 of 6); stopped partway, `continue to turn the stove rear-right knob clockwise` finished it 2 of 11 times - finish it yourself instead
 
 For example:
 

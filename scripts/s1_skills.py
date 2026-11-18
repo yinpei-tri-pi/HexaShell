@@ -47,6 +47,7 @@ def read_episodes(root: Path):
     """task -> (episodes, successes, per-step [ok, fail], successful sequences)."""
     out = collections.defaultdict(lambda: {"n": 0, "ok": 0, "steps": collections.defaultdict(lambda: [0, 0]),
                                            "cont": collections.defaultdict(lambda: [0, 0]),
+                                           "again": collections.defaultdict(lambda: [0, 0]),
                                            "seqs": collections.Counter(), "all_seqs": collections.Counter()})
     for d in sorted(root.iterdir()):
         p = d / "episode.json"
@@ -69,6 +70,8 @@ def read_episodes(root: Path):
             else:
                 ok = None
             s = base_form(sg)
+            if re.search(r"\sagain\.?$", sg.strip().lower()) and ok is not None:
+                t["again"][re.sub(r"^continue to ", "", s)][0 if ok else 1] += 1
             if is_continue(s):
                 key = re.sub(r"^(continue to|finish|keep) ", "", s)
                 if ok is not None:
@@ -146,8 +149,13 @@ def draft(task: str, ep, vocab, seqs) -> str:
             marks.append(m)
             extra = ""
             c_ok, c_fail = (ep["cont"].get(step, (0, 0)) if ep else (0, 0))
-            if c_ok + c_fail >= MIN_N and c_ok / (c_ok + c_fail) < 0.3:
-                extra = "; when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)"
+            if c_ok + c_fail >= 3:
+                c_rate = c_ok / (c_ok + c_fail)
+                extra += (f"; stopped partway, `{S1.continue_step(step)}` finished it {c_ok} of {c_ok + c_fail} times"
+                          + (" - finish it yourself instead" if c_rate < 0.3 else ""))
+            a_ok, a_fail = (ep["again"].get(step, (0, 0)) if ep else (0, 0))
+            if a_ok + a_fail >= 3:
+                extra += f"; failed, `{S1.again_step(step)}` did it {a_ok} of {a_ok + a_fail} times"
             lines.append(f"{i}. `{step}` - {m} ({why}){extra}")
         # the example: any steps by hand at the start, then the first run of System1 steps, then the next step by hand
         i = 0

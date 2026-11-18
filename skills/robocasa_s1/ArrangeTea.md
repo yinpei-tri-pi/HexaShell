@@ -15,10 +15,10 @@ Steps in System1's words, in the order that worked most often in our runs (2 epi
 9. `carry the mug to the tray` - S1 (29 of 30)
 10. `lower the mug onto the tray and release` - S1 (20 of 20)
 11. `reach to the left cabinet door` - S1 (30 of 30)
-12. `push the left cabinet door closed` - S1 (28 of 30)
+12. `push the left cabinet door closed` - S1 (28 of 30); stopped partway, `continue to push the left cabinet door closed` finished it 3 of 3 times
 13. `retract the arm from the left cabinet door` - S1 (23 of 23)
 14. `reach to the right cabinet door` - S1 (29 of 29)
-15. `push the right cabinet door closed` - YOU (System1 17 of 33); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+15. `push the right cabinet door closed` - YOU (System1 17 of 33); stopped partway, `continue to push the right cabinet door closed` finished it 7 of 55 times - finish it yourself instead
 
 For example:
 

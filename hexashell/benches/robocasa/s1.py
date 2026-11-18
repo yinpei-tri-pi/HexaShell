@@ -218,6 +218,24 @@ def style_notes(subgoal: str) -> list[str]:
     return notes
 
 
+def base_step(subgoal: str) -> str:
+    """The step without its retry wording: 'continue to X' (X stopped partway) and 'X again' (X failed and is
+    done once more) are both X."""
+    s = normalize(subgoal).lower()
+    s = re.sub(r"^continue to\s+", "", s)
+    return re.sub(r"\s+again$", "", s)
+
+
+def continue_step(subgoal: str) -> str:
+    """System1's wording for finishing a step that stopped partway (training: incomplete -> 'continue to X')."""
+    return f"continue to {base_step(subgoal)}"
+
+
+def again_step(subgoal: str) -> str:
+    """System1's wording for doing a failed step once more (training: recovery -> 'X again'; mostly grasps)."""
+    return f"{base_step(subgoal)} again"
+
+
 def fine_steps(subgoal: str, known=None) -> list[str]:
     """A compound step in System1's finer steps: 'reach and grasp X' -> 'reach to X', 'grasp X'; 'lift and carry X
     to Y' -> 'lift X', 'carry X to Y'; 'lower X ... and release' -> 'lower X ...', 'release X' only when System1
@@ -225,18 +243,26 @@ def fine_steps(subgoal: str, known=None) -> list[str]:
     System1 was trained with (default: the est_length table)."""
     s = normalize(subgoal).lower()
     known = _table()["subgoals"] if known is None else known
-    m = re.match(r"^(?:continue to )?reach and grasp (.+)$", s)
+    if s.startswith("continue to ") or s.endswith(" again"):
+        # the retry of a compound step: the retry wording goes with its first part (continue) or last (again)
+        parts = fine_steps(base_step(s), known)
+        if len(parts) == 1:
+            return [s]
+        if s.startswith("continue to "):
+            return [continue_step(parts[0])] + parts[1:]
+        return parts[:-1] + [again_step(parts[-1])]
+    m = re.match(r"^reach and grasp (.+)$", s)
     if m:
         x = m.group(1)
         reach = next((r for r in (f"reach to {x}", f"reach for {x}") if r in known), f"reach to {x}")
         return [reach, f"grasp {x}"]
-    m = re.match(r"^(?:continue to )?lift and carry (.+?) (to|into|onto|over|under|toward|towards) (.+)$", s)
+    m = re.match(r"^lift and carry (.+?) (to|into|onto|over|under|toward|towards) (.+)$", s)
     if m:
         return [f"lift {m.group(1)}", f"carry {m.group(1)} {m.group(2)} {m.group(3)}"]
-    m = re.match(r"^(?:continue to )?lower (.+?) (onto|into|on|in|under|inside|over|to) (.+?) and release(?: it)?$", s)
+    m = re.match(r"^lower (.+?) (onto|into|on|in|under|inside|over|to) (.+?) and release(?: it)?$", s)
     if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
         return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
-    m = re.match(r"^(?:continue to )?lower and release (.+?) (onto|into|on|in|under|inside|over|to) (.+)$", s)
+    m = re.match(r"^lower and release (.+?) (onto|into|on|in|under|inside|over|to) (.+)$", s)
     if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
         return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
     return [s]

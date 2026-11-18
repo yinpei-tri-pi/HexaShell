@@ -16,8 +16,8 @@ Steps in System1's words, in the order that worked most often in our runs (3 epi
 10. `reach to the microwave door` - S1 (13 of 14)
 11. `push the microwave door closed` - S1 (29 of 30)
 12. `retract the arm from the microwave door` - S1 (15 of 15)
-13. `reach to the microwave start button` - S1 (27 of 30)
-14. `press the microwave start button` - YOU (System1 11 of 117)
+13. `reach to the microwave start button` - S1 (27 of 30); stopped partway, `continue to reach to the microwave start button` finished it 2 of 3 times
+14. `press the microwave start button` - YOU (System1 11 of 117); failed, `press the microwave start button again` did it 5 of 89 times
 
 For example:
 

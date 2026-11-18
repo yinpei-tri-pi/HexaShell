@@ -13,8 +13,8 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 7. `grasp the first bun` - S1-CHECK (6 of 8)
 8. `carry the first bun to the left plate` - S1 (few tries seen)
 9. `lower the first bun onto the left plate and release` - S1 (few tries seen)
-10. `reach for the second sausage` - S1-CHECK (6 of 9)
-11. `grasp the second sausage` - S1-CHECK (11 of 15)
+10. `reach for the second sausage` - S1-CHECK (6 of 9); stopped partway, `continue to reach for the second sausage` finished it 1 of 3 times
+11. `grasp the second sausage` - S1-CHECK (11 of 15); failed, `grasp the second sausage again` did it 0 of 4 times
 12. `lift the second sausage` - S1 (9 of 10)
 13. `carry the second sausage to the right plate` - S1 (as part of 'lift and carry the second sausage to the right plate': few tries seen)
 14. `lower the second sausage onto the right plate and release` - S1 (few tries seen)
@@ -22,7 +22,7 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 16. `grasp the second bun` - S1 (11 of 12)
 17. `carry the second bun to the right plate` - S1 (few tries seen)
 18. `lower the second bun onto the right plate and release` - S1 (few tries seen)
-19. `retract the arm` - S1-CHECK (10 of 14)
+19. `retract the arm` - S1-CHECK (10 of 14); stopped partway, `continue to retract the arm` finished it 6 of 10 times
 
 For example:
 

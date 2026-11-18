@@ -13,7 +13,7 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 7. `carry the pan to the stove` - S1 (15 of 15)
 8. `lower the pan onto the stove` - S1 (7 of 8)
 9. `release the pan` - S1 (6 of 6)
-10. `retract the arm` - S1-CHECK (24 of 31)
+10. `retract the arm` - S1-CHECK (24 of 31); stopped partway, `continue to retract the arm` finished it 4 of 13 times
 
 For example:
 

@@ -3,8 +3,8 @@ With a small planner choosing System1's steps, this task succeeded in 25 of 30 o
 
 Steps in System1's words, in the order that worked most often in our runs (12 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
-1. `reach to the kettle switch` - S1-CHECK (14 of 18)
-2. `press the kettle switch down` - YOU (System1 10 of 17); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+1. `reach to the kettle switch` - S1-CHECK (14 of 18); stopped partway, `continue to reach to the kettle switch` finished it 3 of 3 times
+2. `press the kettle switch down` - YOU (System1 10 of 17); stopped partway, `continue to press the kettle switch down` finished it 3 of 26 times - finish it yourself instead
 
 For example:
 

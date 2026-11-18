@@ -3,7 +3,7 @@ With a small planner choosing System1's steps, this task succeeded in 22 of 30 o
 
 Steps in System1's words, in the order that worked most often in our runs (10 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
-1. `reach for the smaller bowl` - S1 (22 of 25)
+1. `reach for the smaller bowl` - S1 (22 of 25); stopped partway, `continue to reach for the smaller bowl` finished it 3 of 3 times
 2. `grasp the smaller bowl` - S1 (30 of 31)
 3. `lift the smaller bowl` - S1 (as part of 'lift and carry the smaller bowl to the larger bowl': 30 of 30)
 4. `carry the smaller bowl to the larger bowl` - S1 (as part of 'lift and carry the smaller bowl to the larger bowl': 30 of 30)
@@ -14,7 +14,7 @@ Steps in System1's words, in the order that worked most often in our runs (10 ep
 9. `lift the stacked bowls` - S1 (as part of 'lift and carry the stacked bowls to the open cabinet': 29 of 30)
 10. `carry the stacked bowls to the open cabinet` - S1 (as part of 'lift and carry the stacked bowls to the open cabinet': 29 of 30)
 11. `lower the stacked bowls into the cabinet and release` - S1 (30 of 30)
-12. `retract the arm from the cabinet` - S1-CHECK (22 of 30)
+12. `retract the arm from the cabinet` - S1-CHECK (22 of 30); stopped partway, `continue to retract the arm from the cabinet` finished it 5 of 15 times
 
 For example:
 

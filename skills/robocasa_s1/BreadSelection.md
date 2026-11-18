@@ -9,11 +9,11 @@ Steps in System1's words, in the order that worked most often in our runs (2 epi
 3. `lift the croissant` - S1 (as part of 'lift and carry the croissant to the cutting board': 14 of 14)
 4. `carry the croissant to the cutting board` - S1 (14 of 14)
 5. `lower the croissant onto the cutting board and release` - S1 (15 of 15)
-6. `reach for the jar of jam in the cabinet` - S1-CHECK (12 of 15)
+6. `reach for the jar of jam in the cabinet` - S1-CHECK (12 of 15); stopped partway, `continue to reach for the jar of jam in the cabinet` finished it 2 of 3 times
 7. `grasp the jar of jam` - S1 (31 of 32)
 8. `carry the jar of jam to the cutting board` - S1 (26 of 27)
 9. `release the jar of jam on the cutting board` - S1 (15 of 15)
-10. `retract the arm` - S1 (23 of 26)
+10. `retract the arm` - S1 (23 of 26); stopped partway, `continue to retract the arm` finished it 4 of 4 times
 
 For example:
 

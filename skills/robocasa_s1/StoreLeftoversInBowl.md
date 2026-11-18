@@ -13,14 +13,14 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 8. `lift the chicken drumstick` - S1 (10 of 10)
 9. `carry the chicken drumstick to the bowl` - S1 (23 of 25)
 10. `lower the chicken drumstick into the bowl and release` - S1 (9 of 9)
-11. `reach for the bowl` - S1-CHECK (24 of 29)
-12. `grasp the bowl` - S1 (29 of 32)
+11. `reach for the bowl` - S1-CHECK (24 of 29); stopped partway, `continue to reach for the bowl` finished it 5 of 5 times
+12. `grasp the bowl` - S1 (29 of 32); failed, `grasp the bowl again` did it 0 of 3 times
 13. `lift the bowl` - S1 (30 of 30)
 14. `search for the fridge` - S1 (29 of 29)
-15. `go to the open fridge` - S1-CHECK (19 of 26)
-16. `carry the bowl into the fridge` - S1 (26 of 30)
+15. `go to the open fridge` - S1-CHECK (19 of 26); stopped partway, `continue to go to the open fridge` finished it 7 of 10 times
+16. `carry the bowl into the fridge` - S1 (26 of 30); stopped partway, `continue to carry the bowl into the fridge` finished it 3 of 4 times
 17. `lower the bowl onto the shelf and release` - S1 (25 of 25)
-18. `retract the arm from the fridge` - YOU (System1 9 of 26); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+18. `retract the arm from the fridge` - YOU (System1 9 of 26); stopped partway, `continue to retract the arm from the fridge` finished it 2 of 28 times - finish it yourself instead
 
 For example:
 

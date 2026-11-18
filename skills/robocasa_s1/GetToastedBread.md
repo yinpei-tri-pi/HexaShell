@@ -12,7 +12,7 @@ Steps in System1's words, in the order that worked most often in our runs (3 epi
 7. `lift the bread` - S1 (15 of 15)
 8. `search for the plate on the dining counter` - S1 (29 of 30)
 9. `go to the plate on the dining counter` - S1 (29 of 30)
-10. `carry the bread to the plate` - YOU (System1 16 of 27)
+10. `carry the bread to the plate` - YOU (System1 16 of 27); stopped partway, `continue to carry the bread to the plate` finished it 11 of 11 times
 11. `lower the bread onto the plate and release` - S1 (30 of 30)
 12. `retract the arm` - S1 (30 of 30)
 

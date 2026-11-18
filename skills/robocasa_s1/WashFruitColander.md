@@ -16,7 +16,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 10. `retract the arm from the colander` - S1 (few tries seen)
 11. `reach to the sink faucet handle` - S1 (16 of 17)
 12. `grasp the sink faucet handle` - S1 (29 of 32)
-13. `turn on the sink faucet handle` - YOU (System1 18 of 30)
+13. `turn on the sink faucet handle` - YOU (System1 18 of 30); stopped partway, `continue to turn on the sink faucet handle` finished it 10 of 27 times
 
 For example:
 

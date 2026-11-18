@@ -15,7 +15,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 10. `grasp the spatula` - S1 (30 of 32)
 11. `carry the spatula to the pot` - S1 (30 of 30)
 12. `lower the spatula into the pot` - S1 (30 of 30)
-13. `stir the vegetables in the pot` - YOU (System1 4 of 22); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+13. `stir the vegetables in the pot` - YOU (System1 4 of 22); stopped partway, `continue to stir the vegetables in the pot` finished it 6 of 130 times - finish it yourself instead
 
 For example:
 

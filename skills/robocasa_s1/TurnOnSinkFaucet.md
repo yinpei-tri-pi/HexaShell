@@ -3,8 +3,8 @@ With a small planner choosing System1's steps, this task succeeded in 26 of 30 o
 
 Steps in System1's words, in the order that worked most often in our runs (26 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
-1. `reach to the sink faucet handle` - S1 (27 of 30)
-2. `turn on the sink faucet handle` - YOU (System1 23 of 30); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+1. `reach to the sink faucet handle` - S1 (27 of 30); stopped partway, `continue to reach to the sink faucet handle` finished it 3 of 3 times
+2. `turn on the sink faucet handle` - YOU (System1 23 of 30); stopped partway, `continue to turn on the sink faucet handle` finished it 3 of 31 times - finish it yourself instead
 
 For example:
 

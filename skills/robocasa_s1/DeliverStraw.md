@@ -8,14 +8,14 @@ Steps in System1's words, in the order that worked most often in our runs (4 epi
 3. `grasp the drawer handle` - S1 (19 of 21)
 4. `pull the drawer open and release` - S1 (29 of 29)
 5. `reach to the straw inside the drawer` - S1-CHECK (10 of 12)
-6. `grasp the straw` - S1-CHECK (29 of 37)
+6. `grasp the straw` - S1-CHECK (29 of 37); failed, `grasp the straw again` did it 6 of 7 times
 7. `lift the straw out of the drawer` - S1 (30 of 30)
 8. `search for the glass cup on the dining counter` - S1 (30 of 30)
 9. `go to the glass cup on the dining counter` - S1 (30 of 30)
-10. `carry the straw to the glass cup` - S1-CHECK (19 of 27)
+10. `carry the straw to the glass cup` - S1-CHECK (19 of 27); stopped partway, `continue to carry the straw to the glass cup` finished it 8 of 8 times
 11. `lower the straw into the glass cup` - S1 (as part of 'lower the straw into the glass cup and release': 25 of 25)
 12. `release the straw` - S1 (as part of 'lower the straw into the glass cup and release': 25 of 25)
-13. `retract the arm` - S1 (28 of 30)
+13. `retract the arm` - S1 (28 of 30); stopped partway, `continue to retract the arm` finished it 3 of 3 times
 
 For example:
 

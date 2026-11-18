@@ -5,9 +5,9 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 
 1. `reach to the pan` - S1-CHECK (as part of 'reach and grasp the pan': 27 of 37)
 2. `grasp the pan` - S1-CHECK (as part of 'reach and grasp the pan': 27 of 37)
-3. `pull the pan out of the cabinet` - S1 (24 of 28)
+3. `pull the pan out of the cabinet` - S1 (24 of 28); stopped partway, `continue to pull the pan out of the cabinet` finished it 4 of 4 times
 4. `search for the stove` - S1 (26 of 26)
-5. `go to the stove` - S1-CHECK (19 of 26)
+5. `go to the stove` - S1-CHECK (19 of 26); stopped partway, `continue to go to the stove` finished it 7 of 8 times
 6. `carry the pan to the front right burner` - S1 (few tries seen)
 7. `lower the pan onto the burner` - S1 (as part of 'lower the pan onto the burner and release': 12 of 12)
 8. `release the pan` - S1 (7 of 7)
@@ -19,7 +19,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 14. `retract the arm from the pan` - S1 (15 of 15)
 15. `reach for the stove front-right knob` - S1 (few tries seen)
 16. `grasp the stove front-right knob` - YOU (precise contact)
-17. `turn on the stove front-right knob counterclockwise` - YOU (precise contact); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+17. `turn on the stove front-right knob counterclockwise` - YOU (precise contact); stopped partway, `continue to turn on the stove front-right knob counterclockwise` finished it 0 of 13 times - finish it yourself instead
 
 For example:
 

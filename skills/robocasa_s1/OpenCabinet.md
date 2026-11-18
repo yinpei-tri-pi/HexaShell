@@ -4,7 +4,7 @@ With a small planner choosing System1's steps, this task succeeded in 29 of 30 o
 Steps in System1's words, in the order that worked most often in our runs (15 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
 1. `reach to the cabinet door handle` - S1 (16 of 16)
-2. `grasp the cabinet door handle` - S1-CHECK (16 of 23)
+2. `grasp the cabinet door handle` - S1-CHECK (16 of 23); failed, `grasp the cabinet door handle again` did it 7 of 7 times
 3. `pull the cabinet door open` - S1 (15 of 16)
 
 For example:

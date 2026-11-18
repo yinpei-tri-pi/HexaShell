@@ -3,13 +3,13 @@ With a small planner choosing System1's steps, this task succeeded in 18 of 30 o
 
 Steps in System1's words, in the order that worked most often in our runs (11 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
 
-1. `reach for the mug` - YOU (System1 11 of 19)
+1. `reach for the mug` - YOU (System1 11 of 19); stopped partway, `continue to reach for the mug` finished it 8 of 8 times
 2. `grasp the mug` - YOU (System1 5 of 19)
 3. `lift the mug` - S1 (as part of 'lift and carry the mug to the coffee machine dispenser': 17 of 17)
 4. `carry the mug to the coffee machine dispenser` - S1 (as part of 'lift and carry the mug to the coffee machine dispenser': 17 of 17)
 5. `lower the mug under the coffee machine dispenser` - S1 (17 of 17)
 6. `release the mug` - S1 (18 of 18)
-7. `retract the arm` - S1-CHECK (22 of 28); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+7. `retract the arm` - S1-CHECK (22 of 28); stopped partway, `continue to retract the arm` finished it 2 of 20 times - finish it yourself instead
 
 For example:
 

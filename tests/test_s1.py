@@ -128,6 +128,8 @@ def test_s1_budget_gripper_and_unavailable():
         r = host.dispatch("s1", ("grasp the box",), {"steps": 30})
         assert r.stop == "budget" and not r.done and r.steps == 30 and r.budget == 30, r
         assert host.grip_goal == 0.0 and any("budget" in n for n in r.notes), (host.grip_goal, r.notes)
+        assert any("robot.s1('continue to grasp the box')" in n for n in r.notes), r.notes
+        assert any("grasp missed" in n and "'grasp the box again'" in n for n in r.notes), r.notes
         assert fake.requests[-1]["gripper_flag"] == "Close"  # the fingers were commanded closed
         _failed(lambda: host.dispatch("s1", ("grasp the box",), {"steps": 999}), "ValueError")
         _failed(lambda: host.dispatch("s1", ("",), {}), "ValueError")
@@ -174,6 +176,16 @@ def test_est_length_and_style():
     assert S1.fine_steps("lower the bowl into the microwave and release") == ["lower the bowl into the microwave and release"]
     assert S1.fine_steps("pull the cabinet door open") == ["pull the cabinet door open"]
     assert any("one motion per subgoal" in n for n in S1.style_notes("reach and grasp the mug"))
+    # retries: 'continue to X' (stopped partway) and 'X again' (failed, once more) keep their wording
+    assert S1.base_step("continue to grasp the mug") == S1.base_step("grasp the mug again") == "grasp the mug"
+    assert S1.continue_step("grasp the mug again") == "continue to grasp the mug"
+    assert S1.again_step("continue to grasp the mug") == "grasp the mug again"
+    assert S1.fine_steps("grasp the mug again") == ["grasp the mug again"]
+    assert S1.fine_steps("continue to reach and grasp the bowl") == ["continue to reach to the bowl", "grasp the bowl"]
+    assert S1.fine_steps("reach and grasp the bowl again") == ["reach to the bowl", "grasp the bowl again"]
+    assert S1.style_notes("continue to pull the cabinet door open") == []
+    assert S1.style_notes("grasp the cabinet door handle again") == []
+    assert S1.est_length("grasp the cabinet door handle again") == (75, "trained")
 
 
 def test_stop_tracker_matches_the_rule():

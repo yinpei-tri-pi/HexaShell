@@ -8,7 +8,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 3. `lift the milk` - S1 (as part of 'lift and carry the milk to the cabinet': few tries seen)
 4. `carry the milk to the cabinet` - S1 (as part of 'lift and carry the milk to the cabinet': few tries seen)
 5. `lower the milk into the cabinet and release` - S1 (few tries seen)
-6. `retract the arm from the cabinet` - S1-CHECK (12 of 18); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+6. `retract the arm from the cabinet` - S1-CHECK (12 of 18); stopped partway, `continue to retract the arm from the cabinet` finished it 0 of 12 times - finish it yourself instead
 
 For example:
 

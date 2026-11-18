@@ -14,14 +14,14 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 8. `carry the tall bottle to the glass group` - S1 (as part of 'lift and carry the tall bottle to the glass group': few tries seen)
 9. `lower the tall bottle` - S1 (few tries seen)
 10. `release the tall bottle` - S1 (few tries seen)
-11. `retract the arm` - S1 (39 of 45)
+11. `retract the arm` - S1 (39 of 45); stopped partway, `continue to retract the arm` finished it 5 of 5 times
 12. `reach for the leftmost bottle` - S1 (few tries seen)
 13. `grasp the leftmost bottle` - S1 (few tries seen)
 14. `lift the leftmost bottle` - S1 (as part of 'lift and carry the leftmost bottle to the glass group': few tries seen)
 15. `carry the leftmost bottle to the glass group` - S1 (as part of 'lift and carry the leftmost bottle to the glass group': few tries seen)
 16. `lower the leftmost bottle to the glass group` - S1 (few tries seen)
 17. `release the leftmost bottle` - S1 (few tries seen)
-18. `retract the arm` - S1 (39 of 45)
+18. `retract the arm` - S1 (39 of 45); stopped partway, `continue to retract the arm` finished it 5 of 5 times
 
 For example:
 

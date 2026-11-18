@@ -13,7 +13,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 7. `push the right cabinet door closed` - S1 (9 of 9)
 8. `retract the arm from the right cabinet door` - S1 (7 of 7)
 9. `reach to the left cabinet door` - S1 (8 of 9)
-10. `push the left cabinet door closed` - YOU (System1 4 of 9); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+10. `push the left cabinet door closed` - YOU (System1 4 of 9); stopped partway, `continue to push the left cabinet door closed` finished it 1 of 11 times - finish it yourself instead
 
 For example:
 

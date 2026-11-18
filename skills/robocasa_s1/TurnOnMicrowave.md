@@ -5,7 +5,7 @@ Steps in System1's words, in the order that worked most often in our runs (23 ep
 
 1. `reach to the microwave start button` - S1 (30 of 30)
 2. `press the start button` - S1 (30 of 30)
-3. `retract the arm` - S1 (27 of 30); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+3. `retract the arm` - S1 (27 of 30); stopped partway, `continue to retract the arm` finished it 0 of 6 times - finish it yourself instead
 
 For example:
 

@@ -14,7 +14,7 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 8. `lift the condiment bottle` - S1 (as part of 'lift and carry the condiment bottle to the red condiment bottle in the cabinet': few tries seen)
 9. `carry the condiment bottle to the red condiment bottle in the cabinet` - S1 (as part of 'lift and carry the condiment bottle to the red condiment bottle in the cabinet': few tries seen)
 10. `release the condiment bottle next to the red condiment bottle` - S1 (few tries seen)
-11. `retract the arm` - S1-CHECK (14 of 19)
+11. `retract the arm` - S1-CHECK (14 of 19); stopped partway, `continue to retract the arm` finished it 11 of 13 times
 
 For example:
 

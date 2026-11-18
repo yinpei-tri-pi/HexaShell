@@ -9,17 +9,17 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 3. `grasp the right fridge door handle` - S1 (as part of 'reach and grasp the right fridge door handle': 22 of 24)
 4. `pull the right fridge door open` - S1 (24 of 24)
 5. `reach to the left fridge door handle` - S1 (as part of 'reach and grasp the left fridge door handle': 21 of 24)
-6. `grasp the left fridge door handle` - S1 (as part of 'reach and grasp the left fridge door handle': 21 of 24)
+6. `grasp the left fridge door handle` - S1 (as part of 'reach and grasp the left fridge door handle': 21 of 24); failed, `grasp the left fridge door handle again` did it 3 of 3 times
 7. `pull the left fridge door open` - S1 (22 of 24)
 8. `move the base forward` - S1 (21 of 21)
 9. `reach to the strawberry` - S1 (15 of 17)
-10. `grasp the strawberry` - S1-CHECK (23 of 31)
+10. `grasp the strawberry` - S1-CHECK (23 of 31); failed, `grasp the strawberry again` did it 6 of 7 times
 11. `lift and retract the strawberry` - S1 (13 of 13)
 12. `search for the pancake on the dining counter` - S1 (17 of 18)
-13. `go to the pancake on the dining counter` - S1-CHECK (16 of 19)
-14. `carry the strawberry to the pancake` - S1-CHECK (18 of 22)
+13. `go to the pancake on the dining counter` - S1-CHECK (16 of 19); stopped partway, `continue to go to the pancake on the dining counter` finished it 3 of 4 times
+14. `carry the strawberry to the pancake` - S1-CHECK (18 of 22); stopped partway, `continue to carry the strawberry to the pancake` finished it 2 of 4 times
 15. `lower the strawberry onto the pancake and release` - S1 (28 of 28)
-16. `retract the arm` - S1 (33 of 34)
+16. `retract the arm` - S1 (33 of 34); stopped partway, `continue to retract the arm` finished it 6 of 9 times
 
 For example:
 

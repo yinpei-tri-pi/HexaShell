@@ -205,9 +205,15 @@ class CasaHost(ArmHost):
             self.log({"kind": "s1", "subgoal": text, "error": error, "steps": ran})
             raise CallFailed("RobotError", f"{error}; {ran} steps ran. Do this step with the other robot calls")
         stop = "progress" if seg.stop.startswith("progress") else seg.stop
+        base = S1.base_step(text)
         if stop == "budget":
-            notes.append(f"System1 used its whole budget ({seg.budget} steps) without judging the subgoal done: look "
-                         "where things are, then finish the step yourself or give System1 the step that is left")
+            notes.append(f"System1 used its whole budget ({seg.budget} steps) without judging the step done. Look: if "
+                         f"it got partway, robot.s1('{S1.continue_step(base)}') goes on from here; if you finish it "
+                         f"yourself, name those motions subgoal='{S1.continue_step(base)}'")
+        if base.startswith("grasp") and not self.holding and self.grip_goal <= 0.05 and seg.stop != "over":
+            notes.append(f"the fingers closed on nothing: the grasp missed. Open them, and robot.s1('{S1.again_step(base)}') "
+                         "tries it once more (reach again first if the hand is far off); if you grasp it yourself, "
+                         f"name those motions subgoal='{S1.again_step(base)}'")
         tcp = self._tcp()
         width = self._width()
         res = R.S1Run(subgoal=text, stop=stop, steps=seg.steps,
