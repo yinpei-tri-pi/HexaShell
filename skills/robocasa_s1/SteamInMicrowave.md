@@ -32,7 +32,7 @@ If a step goes wrong:
 - `lower the eggplant into the bowl` stopped partway: `continue to lower the eggplant into the bowl`
 - `search for the microwave` stopped partway: `continue to search for the microwave`
 - `go to the microwave` stopped partway: `continue to go to the microwave`
-- `push the microwave door closed` stopped partway: `continue to push the microwave door closed`
+- `push the microwave door closed` left a gap (the door not latched): one System1 try with `press the microwave door firmly closed`, then finish it yourself
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:

@@ -29,7 +29,7 @@ If a step goes wrong:
 - `lift the bowl` stopped partway: `continue to lift the bowl`
 - `carry the bowl to the microwave` stopped partway: `continue to carry the bowl to the microwave`
 - `lower the bowl into the microwave` stopped partway: `continue to lower the bowl into the microwave`
-- `push the microwave door closed` stopped partway: `continue to push the microwave door closed`
+- `push the microwave door closed` left a gap (the door not latched): one System1 try with `press the microwave door firmly closed`, then finish it yourself
 - `reach to the microwave start button` went to the wrong one or did not take: do it yourself, no retry with System1
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 

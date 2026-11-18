@@ -29,7 +29,7 @@ If a step goes wrong:
 - `lift the kebab skewer` stopped partway: `continue to lift the kebab skewer`
 - `carry the kebab skewer to the toaster oven` stopped partway: `continue to carry the kebab skewer to the toaster oven`
 - `lower the kebab skewer into the toaster oven` stopped partway: `continue to lower the kebab skewer into the toaster oven`
-- `push the toaster oven door closed` stopped partway: `continue to push the toaster oven door closed`
+- `push the toaster oven door closed` left a gap (the door not latched): one System1 try with `press the toaster oven door firmly closed`, then finish it yourself
 - `reach to the toaster oven timer knob` went to the wrong one or did not take: do it yourself, no retry with System1
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 

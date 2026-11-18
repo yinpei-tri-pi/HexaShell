@@ -23,7 +23,7 @@ If a step goes wrong:
 - `grasp the jam` missed or slipped: open the fingers, then `grasp the jam again`
 - `carry the jam to the digital scale` stopped partway: `continue to carry the jam to the digital scale`
 - `lower the jam onto the digital scale` stopped partway: `continue to lower the jam onto the digital scale`
-- `push the right cabinet door closed` stopped partway: `continue to push the right cabinet door closed`
+- `push the right cabinet door closed` left a gap (the door not latched): one System1 try with `press the right cabinet door firmly closed`, then finish it yourself
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:

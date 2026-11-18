@@ -291,6 +291,11 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
                 continue
             verb = step.split()[0]
             c_ok, c_fail = rec["continue"]
+            if verb == "push" and re.search(r"\b(closed|shut)$", step):
+                # System1 learned a finishing press for a door it left ajar; one try of it, then by hand
+                wrong.append(f"`{step}` left a gap (the door not latched): one System1 try with "
+                             f"`press {_thing(step)} firmly closed`, then finish it yourself")
+                continue
             if m == "S1-ONCE":
                 wrong.append(f"`{step}` went to the wrong one or did not take: do it yourself, no retry with System1")
             elif verb == "grasp":

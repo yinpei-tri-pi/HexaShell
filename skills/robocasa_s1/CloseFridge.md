@@ -9,7 +9,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 If a step goes wrong:
 
 - `reach to the fridge door handle` stopped partway: `continue to reach to the fridge door handle`
-- `push the fridge door closed` stopped partway: `continue to push the fridge door closed`
+- `push the fridge door closed` left a gap (the door not latched): one System1 try with `press the fridge door firmly closed`, then finish it yourself
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:

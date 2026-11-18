@@ -31,7 +31,7 @@ If a step goes wrong:
 - `carry the kettle to the tray` stopped partway: `continue to carry the kettle to the tray`
 - `lower the kettle onto the tray` stopped partway: `continue to lower the kettle onto the tray`
 - `pull the mug out of the cabinet` stopped partway: `continue to pull the mug out of the cabinet`
-- `push the left cabinet door closed` stopped partway: `continue to push the left cabinet door closed`
+- `push the left cabinet door closed` left a gap (the door not latched): one System1 try with `press the left cabinet door firmly closed`, then finish it yourself
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:
