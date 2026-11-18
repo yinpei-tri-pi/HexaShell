@@ -23,14 +23,13 @@ class Robot:
     # -- motion (uses the step budget) -----------------------------------------------------------
     # every motion takes subgoal='...': the step it serves, in System1's words (see the System1 part of the
     # prompt); it stays in force for the motions after it until another is given
-    def s1(self, subgoal, *, steps=None):
+    def s1(self, subgoal):
         """Let System1, a learned policy, do one step: ``subgoal`` is that step in System1's words, e.g.
         'pull the left cabinet door open'.  It runs closed-loop from the cameras until it judges the step
-        done, or for at most its budget (about twice the step's usual length, at most 400 steps; ``steps``
-        caps it lower).  Returns an S1Run (.done: System1's own judgement - check the pictures, .stop,
-        .steps, .progress, .at, .gripper, .holding).  The robot then holds where System1 left it; any call
-        goes on from there."""
-        return self._call("s1", (subgoal,), dict(steps=steps))
+        done, or for at most its budget (about twice the step's usual length, at most 400 steps).  Returns an
+        S1Run (.done: System1's own judgement - check the pictures, .stop, .steps, .progress, .at, .gripper,
+        .holding).  The robot then holds where System1 left it; any call goes on from there."""
+        return self._call("s1", (subgoal,), {})
 
     def subgoal(self, text=None):
         """Set the step the motions after it serve (as subgoal= does), or with no text, say which is set."""
