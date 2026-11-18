@@ -5,7 +5,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach for the sponge` | you | the open hand is just at the sponge, not touching or pushing it |
 | 2 | `grasp the sponge` | System1 | the fingers are closed around the sponge (`state().holding`, the wrist picture) |
-| 3 | `carry the sponge to the cutting board` | System1 | the sponge is still held, above the cutting board |
+| 3 | `carry the sponge to the cutting board` | System1 | the sponge is still held and near the cutting board - not yet in place: the next step puts it there |
 | 4 | `scrub the cutting board` | System1 | it did what the words say |
 | 5 | `move the sponge on the counter` | System1 | the open hand is just at the sponge, not touching or pushing it |
 | 6 | `release the sponge on the counter` | System1 | the fingers are open and the sponge stayed where it was set |

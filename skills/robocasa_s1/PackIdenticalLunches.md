@@ -8,7 +8,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 3 | `lift the lime` | System1 | the lime is clear of what it stood on, still in the fingers |
 | 4 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
 | 5 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
-| 6 | `carry the lime to the left tupperware` | System1 | the lime is still held, above the left tupperware |
+| 6 | `carry the lime to the left tupperware` | System1 | the lime is still held and near the left tupperware - not yet in place: the next step puts it there |
 | 7 | `lower the lime into the left tupperware` | System1 | the lime is down inside the left tupperware, still in the fingers |
 | 8 | `release the lime` | System1 | the fingers are open and the lime stayed where it was set |
 | 9 | `retract the arm from the left tupperware` | System1 | the hand is clear of the fixture, nothing came with it |
@@ -19,7 +19,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 14 | `retract the arm with the chicken drumstick` | System1 | the hand is clear of the fixture, nothing came with it |
 | 15 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
 | 16 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
-| 17 | `carry the drumstick to the left tupperware` | System1 | the drumstick is still held, above the left tupperware |
+| 17 | `carry the drumstick to the left tupperware` | System1 | the drumstick is still held and near the left tupperware - not yet in place: the next step puts it there |
 | 18 | `lower the drumstick into the left tupperware` | System1 | the drumstick is down inside the left tupperware, still in the fingers |
 | 19 | `release the drumstick` | System1 | the fingers are open and the drumstick stayed where it was set |
 | 20 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
@@ -30,7 +30,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 25 | `lift the lime` | System1 | the lime is clear of what it stood on, still in the fingers |
 | 26 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
 | 27 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
-| 28 | `carry the lime to the right tupperware` | System1 | the lime is still held, above the right tupperware |
+| 28 | `carry the lime to the right tupperware` | System1 | the lime is still held and near the right tupperware - not yet in place: the next step puts it there |
 | 29 | `lower the lime into the right tupperware` | System1 | the lime is down inside the right tupperware, still in the fingers |
 | 30 | `release the lime` | System1 | the fingers are open and the lime stayed where it was set |
 | 31 | `retract the arm from the tupperware` | System1 | the hand is clear of the fixture, nothing came with it |
@@ -41,7 +41,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 36 | `retract the arm with the chicken drumstick` | System1 | the hand is clear of the fixture, nothing came with it |
 | 37 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
 | 38 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
-| 39 | `carry the chicken drumstick to the right tupperware` | System1 | the chicken drumstick is still held, above the right tupperware |
+| 39 | `carry the chicken drumstick to the right tupperware` | System1 | the chicken drumstick is still held and near the right tupperware - not yet in place: the next step puts it there |
 | 40 | `lower the chicken drumstick into the right tupperware` | System1 | the chicken drumstick is down inside the right tupperware, still in the fingers |
 | 41 | `release the chicken drumstick` | System1 | the fingers are open and the chicken drumstick stayed where it was set |
 | 42 | `retract the arm from the right tupperware` | System1 | the hand is clear of the fixture, nothing came with it |

@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the blender lid` | System1 | the open hand is just at the blender lid, not touching or pushing it |
 | 2 | `grasp the blender lid` | System1 | the fingers are closed around the blender lid (`state().holding`, the wrist picture) |
 | 3 | `lift the blender lid` | System1 | the blender lid is clear of what it stood on, still in the fingers |
-| 4 | `carry the lid to the blender pitcher` | System1 | the lid is still held, above the blender pitcher |
+| 4 | `carry the lid to the blender pitcher` | System1 | the lid is still held and near the blender pitcher - not yet in place: the next step puts it there |
 | 5 | `lower the lid onto the blender pitcher` | System1 | the lid is down on the blender pitcher, still in the fingers |
 | 6 | `release the lid` | System1 | the fingers are open and the lid stayed where it was set |
 | 7 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

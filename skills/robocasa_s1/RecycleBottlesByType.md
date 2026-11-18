@@ -7,20 +7,20 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach for the dark bottle` | System1 | the open hand is just at the dark bottle, not touching or pushing it |
 | 2 | `grasp the dark bottle` | System1 | the fingers are closed around the dark bottle (`state().holding`, the wrist picture) |
-| 3 | `carry the dark bottle to the plastics group` | System1 | the dark bottle is still held, above the plastics group |
+| 3 | `carry the dark bottle to the plastics group` | System1 | the dark bottle is still held and near the plastics group - not yet in place: the next step puts it there |
 | 4 | `lower the dark bottle` | System1 | the dark bottle is down |
 | 5 | `release the dark bottle` | System1 | the fingers are open and the dark bottle stayed where it was set |
 | 6 | `reach for the tall bottle on the right` | System1 | the open hand is just at the tall bottle, not touching or pushing it |
 | 7 | `grasp the tall bottle` | System1 | the fingers are closed around the tall bottle (`state().holding`, the wrist picture) |
 | 8 | `lift the tall bottle` | System1 | the tall bottle is clear of what it stood on, still in the fingers |
-| 9 | `carry the tall bottle to the glass group` | System1 | the tall bottle is still held, above the glass group |
+| 9 | `carry the tall bottle to the glass group` | System1 | the tall bottle is still held and near the glass group - not yet in place: the next step puts it there |
 | 10 | `lower the tall bottle` | System1 | the tall bottle is down |
 | 11 | `release the tall bottle` | System1 | the fingers are open and the tall bottle stayed where it was set |
 | 12 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 | 13 | `reach for the leftmost bottle` | System1 | the open hand is just at the leftmost bottle, not touching or pushing it |
 | 14 | `grasp the leftmost bottle` | System1 | the fingers are closed around the leftmost bottle (`state().holding`, the wrist picture) |
 | 15 | `lift the leftmost bottle` | System1 | the leftmost bottle is clear of what it stood on, still in the fingers |
-| 16 | `carry the leftmost bottle to the glass group` | System1 | the leftmost bottle is still held, above the glass group |
+| 16 | `carry the leftmost bottle to the glass group` | System1 | the leftmost bottle is still held and near the glass group - not yet in place: the next step puts it there |
 | 17 | `lower the leftmost bottle to the glass group` | System1 | the leftmost bottle is down on the glass group, still in the fingers |
 | 18 | `release the leftmost bottle` | System1 | the fingers are open and the leftmost bottle stayed where it was set |
 | 19 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

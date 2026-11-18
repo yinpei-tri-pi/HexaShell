@@ -13,7 +13,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 8 | `lift the straw out of the drawer` | System1 | the straw is clear of what it stood on, still in the fingers |
 | 9 | `search for the glass cup on the dining counter` | System1 | the glass cup is ahead of the base, in view of the cameras |
 | 10 | `go to the glass cup on the dining counter` | System1 | the glass cup is ahead of the base, in view of the cameras |
-| 11 | `carry the straw to the glass cup` | System1, check closely | the straw is still held, above the glass cup |
+| 11 | `carry the straw to the glass cup` | System1, check closely | the straw is still held and near the glass cup - not yet in place: the next step puts it there |
 | 12 | `lower the straw into the glass cup` | System1 | the straw is down inside the glass cup, still in the fingers |
 | 13 | `release the straw` | System1 | the fingers are open and the straw stayed where it was set |
 | 14 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

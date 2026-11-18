@@ -5,12 +5,12 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach to the red cup` | System1 | the open hand is just at the red cup, not touching or pushing it |
 | 2 | `grasp the red cup` | System1, check closely | the fingers are closed around the red cup (`state().holding`, the wrist picture) |
-| 3 | `carry the red cup to the dishwasher` | System1 | the red cup is still held, above the dishwasher |
+| 3 | `carry the red cup to the dishwasher` | System1 | the red cup is still held and near the dishwasher - not yet in place: the next step puts it there |
 | 4 | `lower the red cup in the dishwasher` | System1 | the red cup is down inside the dishwasher, still in the fingers |
 | 5 | `release the red cup` | System1 | the fingers are open and the red cup stayed where it was set |
 | 6 | `reach to the brown bowl` | System1 | the open hand is just at the brown bowl, not touching or pushing it |
 | 7 | `grasp the brown bowl` | System1, check closely | the fingers are closed around the brown bowl (`state().holding`, the wrist picture) |
-| 8 | `carry the brown bowl to the dishwasher` | System1 | the brown bowl is still held, above the dishwasher |
+| 8 | `carry the brown bowl to the dishwasher` | System1 | the brown bowl is still held and near the dishwasher - not yet in place: the next step puts it there |
 | 9 | `lower the brown bowl into the dishwasher` | System1 | the brown bowl is down inside the dishwasher, still in the fingers |
 | 10 | `release the brown bowl` | System1 | the fingers are open and the brown bowl stayed where it was set |
 | 11 | `retract the arm from the dishwasher` | System1 | the hand is clear of the fixture, nothing came with it |

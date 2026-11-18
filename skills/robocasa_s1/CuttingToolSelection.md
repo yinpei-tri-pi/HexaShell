@@ -8,7 +8,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the peeler in the drawer` | System1 | the open hand is just at the peeler, not touching or pushing it |
 | 2 | `grasp the peeler` | System1, check closely | the fingers are closed around the peeler (`state().holding`, the wrist picture) |
 | 3 | `lift the peeler` | System1 | the peeler is clear of what it stood on, still in the fingers |
-| 4 | `carry the peeler to the cutting board` | System1 | the peeler is still held, above the cutting board |
+| 4 | `carry the peeler to the cutting board` | System1 | the peeler is still held and near the cutting board - not yet in place: the next step puts it there |
 | 5 | `lower the peeler onto the cutting board` | System1 | the peeler is down on the cutting board, still in the fingers |
 | 6 | `release the peeler` | System1 | the fingers are open and the peeler stayed where it was set |
 | 7 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

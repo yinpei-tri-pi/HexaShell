@@ -10,12 +10,22 @@
   {
    "step": "reach for the corn",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -23,12 +33,22 @@
   {
    "step": "grasp the corn",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -36,12 +56,22 @@
   {
    "step": "carry the corn to the pot",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -49,12 +79,22 @@
   {
    "step": "lower the corn into the pot",
    "who": "S1",
-   "why": "as part of 'lower the corn into the pot and release': few tries seen",
+   "why": "as part of 'lower the corn into the pot and release': 4 of 4",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -62,12 +102,22 @@
   {
    "step": "release the corn",
    "who": "S1",
-   "why": "as part of 'lower the corn into the pot and release': few tries seen",
+   "why": "as part of 'lower the corn into the pot and release': 4 of 4",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -75,12 +125,22 @@
   {
    "step": "reach for the tomato",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -88,12 +148,22 @@
   {
    "step": "grasp the tomato",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -101,12 +171,22 @@
   {
    "step": "carry the tomato to the pot",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -114,12 +194,22 @@
   {
    "step": "lower the tomato into the pot",
    "who": "S1",
-   "why": "as part of 'lower and release the tomato into the pot': few tries seen",
+   "why": "as part of 'lower and release the tomato into the pot': 4 of 4",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -127,12 +217,22 @@
   {
    "step": "release the tomato",
    "who": "S1",
-   "why": "as part of 'lower and release the tomato into the pot': few tries seen",
+   "why": "as part of 'lower and release the tomato into the pot': 4 of 4",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -148,6 +248,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -161,6 +271,16 @@
    "again": [
     0,
     2
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -172,6 +292,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -187,6 +317,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -198,6 +338,16 @@
     124
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]

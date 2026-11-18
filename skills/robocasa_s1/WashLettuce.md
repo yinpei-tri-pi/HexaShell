@@ -9,7 +9,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 4 | `reach to the colander` | System1 | the open hand is just at the colander, not touching or pushing it |
 | 5 | `grasp the colander` | System1 | the fingers are closed around the colander (`state().holding`, the wrist picture) |
 | 6 | `lift the colander` | System1 | the colander is clear of what it stood on, still in the fingers |
-| 7 | `carry the colander to the sink` | System1 | the colander is still held, above the sink |
+| 7 | `carry the colander to the sink` | System1 | the colander is still held and near the sink - not yet in place: the next step puts it there |
 | 8 | `hold the colander under the running water` | you | it did what the words say |
 
 If a step goes wrong:

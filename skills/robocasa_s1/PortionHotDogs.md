@@ -8,23 +8,23 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the first sausage` | System1 | the open hand is just at the first sausage, not touching or pushing it |
 | 2 | `grasp the first sausage` | System1, check closely | the fingers are closed around the first sausage (`state().holding`, the wrist picture) |
 | 3 | `lift the first sausage` | System1 | the first sausage is clear of what it stood on, still in the fingers |
-| 4 | `carry the first sausage to the left plate` | System1 | the first sausage is still held, above the left plate |
+| 4 | `carry the first sausage to the left plate` | System1 | the first sausage is still held and near the left plate - not yet in place: the next step puts it there |
 | 5 | `lower the first sausage onto the left plate` | System1 | the first sausage is down on the left plate, still in the fingers |
 | 6 | `release the first sausage` | System1 | the fingers are open and the first sausage stayed where it was set |
 | 7 | `reach to the first bun` | System1, check closely | the open hand is just at the first bun, not touching or pushing it |
 | 8 | `grasp the first bun` | System1, check closely | the fingers are closed around the first bun (`state().holding`, the wrist picture) |
-| 9 | `carry the first bun to the left plate` | System1 | the first bun is still held, above the left plate |
+| 9 | `carry the first bun to the left plate` | System1 | the first bun is still held and near the left plate - not yet in place: the next step puts it there |
 | 10 | `lower the first bun onto the left plate` | System1 | the first bun is down on the left plate, still in the fingers |
 | 11 | `release the first bun` | System1 | the fingers are open and the first bun stayed where it was set |
 | 12 | `reach for the second sausage` | System1, check closely | the open hand is just at the second sausage, not touching or pushing it |
 | 13 | `grasp the second sausage` | System1, check closely | the fingers are closed around the second sausage (`state().holding`, the wrist picture) |
 | 14 | `lift the second sausage` | System1 | the second sausage is clear of what it stood on, still in the fingers |
-| 15 | `carry the second sausage to the right plate` | System1 | the second sausage is still held, above the right plate |
+| 15 | `carry the second sausage to the right plate` | System1 | the second sausage is still held and near the right plate - not yet in place: the next step puts it there |
 | 16 | `lower the second sausage onto the right plate` | System1 | the second sausage is down on the right plate, still in the fingers |
 | 17 | `release the second sausage` | System1 | the fingers are open and the second sausage stayed where it was set |
 | 18 | `reach to the second bun` | System1 | the open hand is just at the second bun, not touching or pushing it |
 | 19 | `grasp the second bun` | System1 | the fingers are closed around the second bun (`state().holding`, the wrist picture) |
-| 20 | `carry the second bun to the right plate` | System1 | the second bun is still held, above the right plate |
+| 20 | `carry the second bun to the right plate` | System1 | the second bun is still held and near the right plate - not yet in place: the next step puts it there |
 | 21 | `lower the second bun onto the right plate` | System1 | the second bun is down on the right plate, still in the fingers |
 | 22 | `release the second bun` | System1 | the fingers are open and the second bun stayed where it was set |
 | 23 | `retract the arm` | System1, check closely | the hand is clear of the fixture, nothing came with it |

@@ -8,12 +8,12 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the croissant` | System1 | the open hand is just at the croissant, not touching or pushing it |
 | 2 | `grasp the croissant` | System1 | the fingers are closed around the croissant (`state().holding`, the wrist picture) |
 | 3 | `lift the croissant` | System1 | the croissant is clear of what it stood on, still in the fingers |
-| 4 | `carry the croissant to the cutting board` | System1 | the croissant is still held, above the cutting board |
+| 4 | `carry the croissant to the cutting board` | System1 | the croissant is still held and near the cutting board - not yet in place: the next step puts it there |
 | 5 | `lower the croissant onto the cutting board` | System1 | the croissant is down on the cutting board, still in the fingers |
 | 6 | `release the croissant` | System1 | the fingers are open and the croissant stayed where it was set |
 | 7 | `reach for the jar of jam in the cabinet` | System1, check closely | the open hand is just at the jar of jam, not touching or pushing it |
 | 8 | `grasp the jar of jam` | System1 | the fingers are closed around the jar of jam (`state().holding`, the wrist picture) |
-| 9 | `carry the jar of jam to the cutting board` | System1 | the jar of jam is still held, above the cutting board |
+| 9 | `carry the jar of jam to the cutting board` | System1 | the jar of jam is still held and near the cutting board - not yet in place: the next step puts it there |
 | 10 | `release the jar of jam on the cutting board` | System1 | the fingers are open and the jar of jam stayed where it was set |
 | 11 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 

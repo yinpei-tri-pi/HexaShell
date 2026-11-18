@@ -8,10 +8,10 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the pan` | System1 | the open hand is just at the pan, not touching or pushing it |
 | 2 | `grasp the pan` | System1 | the fingers are closed around the pan (`state().holding`, the wrist picture) |
 | 3 | `lift the pan` | System1 | the pan is clear of what it stood on, still in the fingers |
-| 4 | `carry the pan to the plate` | System1 | the pan is still held, above the plate |
+| 4 | `carry the pan to the plate` | System1 | the pan is still held and near the plate - not yet in place: the next step puts it there |
 | 5 | `dump the vegetables onto the plate` | System1 | it did what the words say |
 | 6 | `lift the pan` | System1 | the pan is clear of what it stood on, still in the fingers |
-| 7 | `carry the pan to the stove` | System1 | the pan is still held, above the stove |
+| 7 | `carry the pan to the stove` | System1 | the pan is still held and near the stove - not yet in place: the next step puts it there |
 | 8 | `lower the pan onto the stove` | System1 | the pan is down on the stove, still in the fingers |
 | 9 | `release the pan` | System1 | the fingers are open and the pan stayed where it was set |
 | 10 | `retract the arm` | System1, check closely | the hand is clear of the fixture, nothing came with it |

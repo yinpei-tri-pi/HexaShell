@@ -4,17 +4,17 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | # | step | who | check after it |
 |---|---|---|---|
 | 1 | `reach to the pan` | System1, check closely | the open hand is just at the pan, not touching or pushing it |
-| 2 | `grasp the pan` | System1, check closely | the fingers are closed around the pan (`state().holding`, the wrist picture) |
+| 2 | `grasp the pan` | System1 | the fingers are closed around the pan (`state().holding`, the wrist picture) |
 | 3 | `pull the pan out of the cabinet` | System1 | the pan came out |
 | 4 | `search for the stove` | System1 | the stove is ahead of the base, in view of the cameras |
 | 5 | `go to the stove` | System1, check closely | the stove is ahead of the base, in view of the cameras |
-| 6 | `carry the pan to the front right burner` | System1 | the pan is still held, above the front right burner |
+| 6 | `carry the pan to the front right burner` | System1 | the pan is still held and near the front right burner - not yet in place: the next step puts it there |
 | 7 | `lower the pan onto the burner` | System1 | the pan is down on the burner, still in the fingers |
 | 8 | `release the pan` | System1 | the fingers are open and the pan stayed where it was set |
 | 9 | `reach to the shrimp on the plate` | System1 | the open hand is just at the shrimp, not touching or pushing it |
 | 10 | `grasp the shrimp` | System1 | the fingers are closed around the shrimp (`state().holding`, the wrist picture) |
 | 11 | `lift the shrimp` | System1 | the shrimp is clear of what it stood on, still in the fingers |
-| 12 | `carry the shrimp to the pan` | System1, check closely | the shrimp is still held, above the pan |
+| 12 | `carry the shrimp to the pan` | System1, check closely | the shrimp is still held and near the pan - not yet in place: the next step puts it there |
 | 13 | `lower the shrimp onto the pan` | System1 | the shrimp is down on the pan, still in the fingers |
 | 14 | `release the shrimp` | System1 | the fingers are open and the shrimp stayed where it was set |
 | 15 | `retract the arm from the pan` | System1 | the hand is clear of the fixture, nothing came with it |

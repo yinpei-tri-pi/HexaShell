@@ -18,6 +18,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -29,6 +39,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -44,6 +64,16 @@
    "again": [
     2,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -55,6 +85,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -70,18 +110,38 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
    "step": "grasp the left fridge door handle",
    "who": "S1",
-   "why": "as part of 'reach and grasp the left fridge door handle': 21 of 24",
+   "why": "3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
     3,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
     0
    ]
   },
@@ -94,6 +154,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -109,6 +179,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -120,6 +200,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -135,6 +225,16 @@
    "again": [
     6,
     1
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -146,6 +246,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -161,6 +271,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -172,6 +292,16 @@
     2
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -187,6 +317,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -198,6 +338,16 @@
     2
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -213,6 +363,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -226,6 +386,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -237,6 +407,16 @@
     3
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]

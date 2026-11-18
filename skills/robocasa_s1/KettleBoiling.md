@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the kettle` | System1 | the open hand is just at the kettle, not touching or pushing it |
 | 2 | `grasp the kettle` | System1, check closely | the fingers are closed around the kettle (`state().holding`, the wrist picture) |
 | 3 | `lift the kettle` | System1, check closely | the kettle is clear of what it stood on, still in the fingers |
-| 4 | `carry the kettle to the front-left stove burner` | System1, check closely | the kettle is still held, above the front-left stove burner |
+| 4 | `carry the kettle to the front-left stove burner` | System1, check closely | the kettle is still held and near the front-left stove burner - not yet in place: the next step puts it there |
 | 5 | `lower the kettle onto the front-left stove burner` | System1 | the kettle is down on the front-left stove burner, still in the fingers |
 | 6 | `release the kettle` | System1 | the fingers are open and the kettle stayed where it was set |
 | 7 | `reach to the stove front-left knob` | System1 once, then you | the hand is at the stove front-left knob, the one the task names - not a neighbouring one |

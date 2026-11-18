@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the eggplant` | System1 | the open hand is just at the eggplant, not touching or pushing it |
 | 2 | `grasp the eggplant` | System1 | the fingers are closed around the eggplant (`state().holding`, the wrist picture) |
 | 3 | `lift the eggplant` | System1 | the eggplant is clear of what it stood on, still in the fingers |
-| 4 | `carry the eggplant to the bowl` | System1 | the eggplant is still held, above the bowl |
+| 4 | `carry the eggplant to the bowl` | System1 | the eggplant is still held and near the bowl - not yet in place: the next step puts it there |
 | 5 | `lower the eggplant into the bowl` | System1 | the eggplant is down inside the bowl, still in the fingers |
 | 6 | `release the eggplant` | System1 | the fingers are open and the eggplant stayed where it was set |
 | 7 | `reach to the bowl` | System1 | the open hand is just at the bowl, not touching or pushing it |
@@ -14,7 +14,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 9 | `lift the bowl` | System1 | the bowl is clear of what it stood on, still in the fingers |
 | 10 | `search for the microwave` | System1 | the microwave is ahead of the base, in view of the cameras |
 | 11 | `go to the microwave` | System1 | the microwave is ahead of the base, in view of the cameras |
-| 12 | `carry the bowl into the microwave` | System1 | the bowl is still held, inside the microwave |
+| 12 | `carry the bowl into the microwave` | System1 | the bowl is still held and near the microwave - not yet in place: the next step puts it there |
 | 13 | `lower the bowl` | System1 | the bowl is down |
 | 14 | `release the bowl` | System1 | the fingers are open and the bowl stayed where it was set |
 | 15 | `retract the arm from the microwave` | System1 | the hand is clear of the fixture, nothing came with it |

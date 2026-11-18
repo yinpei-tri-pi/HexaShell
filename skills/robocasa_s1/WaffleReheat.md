@@ -11,7 +11,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 4 | `reach to the bowl with the waffle` | System1 | the open hand is just at the bowl, not touching or pushing it |
 | 5 | `grasp the bowl` | System1 | the fingers are closed around the bowl (`state().holding`, the wrist picture) |
 | 6 | `lift the bowl` | System1 | the bowl is clear of what it stood on, still in the fingers |
-| 7 | `carry the bowl to the microwave` | System1 | the bowl is still held, above the microwave |
+| 7 | `carry the bowl to the microwave` | System1 | the bowl is still held and near the microwave - not yet in place: the next step puts it there |
 | 8 | `lower the bowl into the microwave` | System1 | the bowl is down inside the microwave, still in the fingers |
 | 9 | `release the bowl` | System1 | the fingers are open and the bowl stayed where it was set |
 | 10 | `retract the arm from the microwave` | System1 | the hand is clear of the fixture, nothing came with it |

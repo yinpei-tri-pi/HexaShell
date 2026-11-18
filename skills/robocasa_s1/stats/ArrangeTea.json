@@ -18,6 +18,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -31,6 +41,16 @@
    "again": [
     0,
     1
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -42,6 +62,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -57,6 +87,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -68,6 +108,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -83,6 +133,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -94,6 +154,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -109,17 +179,37 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
    "step": "pull the mug out of the cabinet",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "4 of 4",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -135,6 +225,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -146,6 +246,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -161,6 +271,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -172,6 +292,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -187,6 +317,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -198,6 +338,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -213,6 +363,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -224,6 +384,16 @@
     48
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]

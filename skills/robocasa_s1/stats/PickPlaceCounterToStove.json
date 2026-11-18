@@ -10,12 +10,22 @@
   {
    "step": "reach for the mushroom on the plate",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -31,17 +41,37 @@
    "again": [
     2,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
    "step": "lift the mushroom",
    "who": "S1",
-   "why": "as part of 'lift and carry the mushroom to the pan': few tries seen",
+   "why": "as part of 'lift and carry the mushroom to the pan': 3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -49,12 +79,22 @@
   {
    "step": "carry the mushroom to the pan",
    "who": "S1",
-   "why": "as part of 'lift and carry the mushroom to the pan': few tries seen",
+   "why": "as part of 'lift and carry the mushroom to the pan': 3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -70,6 +110,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -83,6 +133,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -94,6 +154,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]

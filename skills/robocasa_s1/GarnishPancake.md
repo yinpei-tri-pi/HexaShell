@@ -19,7 +19,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 12 | `retract the strawberry` | System1 | the hand is clear of the fixture, nothing came with it |
 | 13 | `search for the pancake on the dining counter` | System1 | the pancake is ahead of the base, in view of the cameras |
 | 14 | `go to the pancake on the dining counter` | System1, check closely | the pancake is ahead of the base, in view of the cameras |
-| 15 | `carry the strawberry to the pancake` | System1, check closely | the strawberry is still held, above the pancake |
+| 15 | `carry the strawberry to the pancake` | System1, check closely | the strawberry is still held and near the pancake - not yet in place: the next step puts it there |
 | 16 | `lower the strawberry onto the pancake` | System1 | the strawberry is down on the pancake, still in the fingers |
 | 17 | `release the strawberry` | System1 | the fingers are open and the strawberry stayed where it was set |
 | 18 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

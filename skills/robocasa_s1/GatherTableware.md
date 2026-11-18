@@ -8,7 +8,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the red mug` | System1 | the open hand is just at the red mug, not touching or pushing it |
 | 2 | `grasp the red mug` | System1 | the fingers are closed around the red mug (`state().holding`, the wrist picture) |
 | 3 | `lift the red mug` | System1 | the red mug is clear of what it stood on, still in the fingers |
-| 4 | `carry the red mug to the cabinet` | System1 | the red mug is still held, above the cabinet |
+| 4 | `carry the red mug to the cabinet` | System1 | the red mug is still held and near the cabinet - not yet in place: the next step puts it there |
 | 5 | `release the red mug in the cabinet` | System1 | the fingers are open and the red mug stayed where it was set |
 | 6 | `retract the arm from the cabinet` | System1 | the hand is clear of the fixture, nothing came with it |
 | 7 | `reposition the base to the red bowl` | System1 | it did what the words say |
@@ -18,7 +18,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 11 | `reach to the red bowl` | System1 | the open hand is just at the red bowl, not touching or pushing it |
 | 12 | `grasp the red bowl` | System1, check closely | the fingers are closed around the red bowl (`state().holding`, the wrist picture) |
 | 13 | `reposition the base to the cabinet` | System1 | it did what the words say |
-| 14 | `carry the red bowl to the cabinet` | System1 | the red bowl is still held, above the cabinet |
+| 14 | `carry the red bowl to the cabinet` | System1 | the red bowl is still held and near the cabinet - not yet in place: the next step puts it there |
 | 15 | `release the red bowl in the cabinet` | System1 | the fingers are open and the red bowl stayed where it was set |
 | 16 | `retract the arm from the cabinet` | System1 | the hand is clear of the fixture, nothing came with it |
 | 17 | `reposition the base to the white glass cup` | System1 | it did what the words say |

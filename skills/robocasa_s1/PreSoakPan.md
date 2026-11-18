@@ -5,12 +5,12 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach to the pan` | System1 | the open hand is just at the pan, not touching or pushing it |
 | 2 | `grasp the pan` | System1 | the fingers are closed around the pan (`state().holding`, the wrist picture) |
-| 3 | `carry the pan to the sink` | System1 | the pan is still held, above the sink |
+| 3 | `carry the pan to the sink` | System1 | the pan is still held and near the sink - not yet in place: the next step puts it there |
 | 4 | `lower the pan into the sink` | System1 | the pan is down inside the sink, still in the fingers |
 | 5 | `release the pan` | System1 | the fingers are open and the pan stayed where it was set |
 | 6 | `reach to the sponge` | System1 | the open hand is just at the sponge, not touching or pushing it |
 | 7 | `grasp the sponge` | System1 | the fingers are closed around the sponge (`state().holding`, the wrist picture) |
-| 8 | `carry the sponge to the sink` | System1, check closely | the sponge is still held, above the sink |
+| 8 | `carry the sponge to the sink` | System1, check closely | the sponge is still held and near the sink - not yet in place: the next step puts it there |
 | 9 | `lower the sponge into the sink` | System1 | the sponge is down inside the sink, still in the fingers |
 | 10 | `release the sponge` | System1 | the fingers are open and the sponge stayed where it was set |
 | 11 | `reach for the sink faucet handle` | System1 once, then you | the hand is at the sink faucet handle, the one the task names - not a neighbouring one |

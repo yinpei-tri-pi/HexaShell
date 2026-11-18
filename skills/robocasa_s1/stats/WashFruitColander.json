@@ -18,6 +18,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -31,6 +41,16 @@
    "again": [
     0,
     1
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -42,6 +62,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -57,6 +87,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -68,6 +108,16 @@
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -83,6 +133,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -96,17 +156,37 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
    "step": "lift the apple",
    "who": "S1",
-   "why": "as part of 'lift and carry the apple to the colander': few tries seen",
+   "why": "as part of 'lift and carry the apple to the colander': 3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -114,12 +194,22 @@
   {
    "step": "carry the apple to the colander",
    "who": "S1",
-   "why": "as part of 'lift and carry the apple to the colander': few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -127,12 +217,22 @@
   {
    "step": "lower the apple into the colander",
    "who": "S1",
-   "why": "as part of 'lower the apple into the colander and release': few tries seen",
+   "why": "as part of 'lower the apple into the colander and release': 3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -140,12 +240,22 @@
   {
    "step": "release the apple",
    "who": "S1",
-   "why": "as part of 'lower the apple into the colander and release': few tries seen",
+   "why": "as part of 'lower the apple into the colander and release': 3 of 3",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -153,12 +263,22 @@
   {
    "step": "retract the arm from the colander",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "5 of 5",
    "continue": [
     0,
     0
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]
@@ -174,6 +294,16 @@
    "again": [
     0,
     0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -187,6 +317,16 @@
    "again": [
     0,
     2
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -198,6 +338,16 @@
     17
    ],
    "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
     0,
     0
    ]

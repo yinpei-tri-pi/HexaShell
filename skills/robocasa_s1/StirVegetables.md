@@ -5,17 +5,17 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach for the corn` | System1 | the open hand is just at the corn, not touching or pushing it |
 | 2 | `grasp the corn` | System1 | the fingers are closed around the corn (`state().holding`, the wrist picture) |
-| 3 | `carry the corn to the pot` | System1 | the corn is still held, above the pot |
+| 3 | `carry the corn to the pot` | System1 | the corn is still held and near the pot - not yet in place: the next step puts it there |
 | 4 | `lower the corn into the pot` | System1 | the corn is down inside the pot, still in the fingers |
 | 5 | `release the corn` | System1 | the fingers are open and the corn stayed where it was set |
 | 6 | `reach for the tomato` | System1 | the open hand is just at the tomato, not touching or pushing it |
 | 7 | `grasp the tomato` | System1 | the fingers are closed around the tomato (`state().holding`, the wrist picture) |
-| 8 | `carry the tomato to the pot` | System1 | the tomato is still held, above the pot |
+| 8 | `carry the tomato to the pot` | System1 | the tomato is still held and near the pot - not yet in place: the next step puts it there |
 | 9 | `lower the tomato into the pot` | System1 | the tomato is down inside the pot, still in the fingers |
 | 10 | `release the tomato` | System1 | the fingers are open and the tomato stayed where it was set |
 | 11 | `reach for the spatula` | System1 | the open hand is just at the spatula, not touching or pushing it |
 | 12 | `grasp the spatula` | System1 | the fingers are closed around the spatula (`state().holding`, the wrist picture) |
-| 13 | `carry the spatula to the pot` | System1 | the spatula is still held, above the pot |
+| 13 | `carry the spatula to the pot` | System1 | the spatula is still held and near the pot - not yet in place: the next step puts it there |
 | 14 | `lower the spatula into the pot` | System1 | the spatula is down inside the pot, still in the fingers |
 | 15 | `stir the vegetables in the pot` | you | it did what the words say |
 

@@ -6,13 +6,13 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the carrot` | System1 | the open hand is just at the carrot, not touching or pushing it |
 | 2 | `grasp the carrot` | System1 | the fingers are closed around the carrot (`state().holding`, the wrist picture) |
 | 3 | `lift the carrot` | System1 | the carrot is clear of what it stood on, still in the fingers |
-| 4 | `carry the carrot to the bowl` | System1 | the carrot is still held, above the bowl |
+| 4 | `carry the carrot to the bowl` | System1 | the carrot is still held and near the bowl - not yet in place: the next step puts it there |
 | 5 | `lower the carrot into the bowl` | System1 | the carrot is down inside the bowl, still in the fingers |
 | 6 | `release the carrot` | System1 | the fingers are open and the carrot stayed where it was set |
 | 7 | `reach for the chicken drumstick` | System1 | the open hand is just at the chicken drumstick, not touching or pushing it |
 | 8 | `grasp the chicken drumstick` | System1 | the fingers are closed around the chicken drumstick (`state().holding`, the wrist picture) |
 | 9 | `lift the chicken drumstick` | System1 | the chicken drumstick is clear of what it stood on, still in the fingers |
-| 10 | `carry the chicken drumstick to the bowl` | System1 | the chicken drumstick is still held, above the bowl |
+| 10 | `carry the chicken drumstick to the bowl` | System1 | the chicken drumstick is still held and near the bowl - not yet in place: the next step puts it there |
 | 11 | `lower the chicken drumstick into the bowl` | System1 | the chicken drumstick is down inside the bowl, still in the fingers |
 | 12 | `release the chicken drumstick` | System1 | the fingers are open and the chicken drumstick stayed where it was set |
 | 13 | `reach for the bowl` | System1, check closely | the open hand is just at the bowl, not touching or pushing it |
@@ -20,7 +20,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 15 | `lift the bowl` | System1 | the bowl is clear of what it stood on, still in the fingers |
 | 16 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
 | 17 | `go to the open fridge` | System1, check closely | the open fridge is ahead of the base, in view of the cameras |
-| 18 | `carry the bowl into the fridge` | System1 | the bowl is still held, inside the fridge |
+| 18 | `carry the bowl into the fridge` | System1 | the bowl is still held and near the fridge - not yet in place: the next step puts it there |
 | 19 | `lower the bowl onto the shelf` | System1 | the bowl is down on the shelf, still in the fingers |
 | 20 | `release the bowl` | System1 | the fingers are open and the bowl stayed where it was set |
 | 21 | `retract the arm from the fridge` | you | the hand is clear of the fixture, nothing came with it |

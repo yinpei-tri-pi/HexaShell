@@ -10,7 +10,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 3 | `lift the vegetable container` | System1 | the vegetable container is clear of what it stood on, still in the fingers |
 | 4 | `search for the freezer` | System1 | the freezer is ahead of the base, in view of the cameras |
 | 5 | `go to the freezer` | System1 | the freezer is ahead of the base, in view of the cameras |
-| 6 | `carry the vegetable container to the highest rack of the freezer` | System1 | the vegetable container is still held, above the highest rack of the freezer |
+| 6 | `carry the vegetable container to the highest rack of the freezer` | System1 | the vegetable container is still held and near the highest rack of the freezer - not yet in place: the next step puts it there |
 | 7 | `lower the vegetable container onto the highest rack` | System1 | the vegetable container is down on the highest rack, still in the fingers |
 | 8 | `release the vegetable container` | System1 | the fingers are open and the vegetable container stayed where it was set |
 | 9 | `retract the arm from the freezer` | you | the hand is clear of the fixture, nothing came with it |
@@ -21,7 +21,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 14 | `lift the meat container` | System1 | the meat container is clear of what it stood on, still in the fingers |
 | 15 | `search for the freezer` | System1 | the freezer is ahead of the base, in view of the cameras |
 | 16 | `go back to the freezer` | System1 | the freezer is ahead of the base, in view of the cameras |
-| 17 | `carry the meat container to the second highest rack of the freezer` | System1, check closely | the meat container is still held, above the second highest rack of the freezer |
+| 17 | `carry the meat container to the second highest rack of the freezer` | System1, check closely | the meat container is still held and near the second highest rack of the freezer - not yet in place: the next step puts it there |
 | 18 | `lower the meat container onto the second highest rack` | System1 | the meat container is down on the second highest rack, still in the fingers |
 | 19 | `release the meat container` | System1 | the fingers are open and the meat container stayed where it was set |
 | 20 | `retract the arm from the freezer` | you | the hand is clear of the fixture, nothing came with it |

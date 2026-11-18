@@ -3,26 +3,27 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 
 | # | step | who | check after it |
 |---|---|---|---|
-| 1 | `reach for the mug` | you | the open hand is just at the mug, not touching or pushing it |
-| 2 | `grasp the mug` | you | the fingers are closed around the mug (`state().holding`, the wrist picture) |
+| 1 | `reach for the mug` | System1 | the open hand is just at the mug, not touching or pushing it |
+| 2 | `grasp the mug` | System1 | the fingers are closed around the mug (`state().holding`, the wrist picture) |
 | 3 | `lift the mug` | System1 | the mug is clear of what it stood on, still in the fingers |
-| 4 | `carry the mug to the coffee machine dispenser` | System1 | the mug is still held, above the coffee machine dispenser |
-| 5 | `lower the mug under the coffee machine dispenser` | System1 | the mug is down under the coffee machine dispenser, still in the fingers |
+| 4 | `carry the mug to the coffee machine dispenser` | System1, often needs one `continue to` | the mug is still held and near the coffee machine dispenser - not yet in place: the next step puts it there |
+| 5 | `lower the mug under the coffee machine dispenser` | you | the mug is down under the coffee machine dispenser, still in the fingers |
 | 6 | `release the mug` | System1 | the fingers are open and the mug stayed where it was set |
-| 7 | `retract the arm` | System1, check closely | the hand is clear of the fixture, nothing came with it |
+| 7 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 
 If a step goes wrong:
 
+- `reach for the mug` stopped partway: `continue to reach for the mug`
+- `grasp the mug` missed or slipped: open the fingers, then `grasp the mug again`
 - `lift the mug` stopped partway: `continue to lift the mug`
 - `carry the mug to the coffee machine dispenser` stopped partway: `continue to carry the mug to the coffee machine dispenser`
-- `lower the mug under the coffee machine dispenser` stopped partway: `continue to lower the mug under the coffee machine dispenser`
 - `retract the arm` stopped partway: finish it yourself (System1 seldom finishes it from there)
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:
 
 ```python
-r = robot.s1('lift the mug')
+r = robot.s1('reach for the mug')
 print(r)
 print(robot.state())
 robot.look()

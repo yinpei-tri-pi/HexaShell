@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the mug in the cabinet` | System1 | the open hand is just at the mug, not touching or pushing it |
 | 2 | `grasp the mug` | System1, check closely | the fingers are closed around the mug (`state().holding`, the wrist picture) |
 | 3 | `pull the mug out of the cabinet` | System1 | the mug came out |
-| 4 | `carry the mug to the coffee machine dispenser` | System1 | the mug is still held, above the coffee machine dispenser |
+| 4 | `carry the mug to the coffee machine dispenser` | System1 | the mug is still held and near the coffee machine dispenser - not yet in place: the next step puts it there |
 | 5 | `release the mug under the dispenser` | System1 | the fingers are open and the mug stayed where it was set |
 | 6 | `reach to the coffee machine start button` | System1 once, then you | the hand is at the coffee machine start button, the one the task names - not a neighbouring one |
 | 7 | `press the start button` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |

@@ -7,13 +7,13 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach for the colander` | System1 | the open hand is just at the colander, not touching or pushing it |
 | 2 | `grasp the colander` | System1 | the fingers are closed around the colander (`state().holding`, the wrist picture) |
-| 3 | `carry the colander to the sink` | System1 | the colander is still held, above the sink |
+| 3 | `carry the colander to the sink` | System1 | the colander is still held and near the sink - not yet in place: the next step puts it there |
 | 4 | `lower the colander in the sink` | System1 | the colander is down inside the sink, still in the fingers |
 | 5 | `release the colander` | System1 | the fingers are open and the colander stayed where it was set |
 | 6 | `reach to the apple` | System1 | the open hand is just at the apple, not touching or pushing it |
 | 7 | `grasp the apple` | System1 | the fingers are closed around the apple (`state().holding`, the wrist picture) |
 | 8 | `lift the apple` | System1 | the apple is clear of what it stood on, still in the fingers |
-| 9 | `carry the apple to the colander` | System1 | the apple is still held, above the colander |
+| 9 | `carry the apple to the colander` | System1 | the apple is still held and near the colander - not yet in place: the next step puts it there |
 | 10 | `lower the apple into the colander` | System1 | the apple is down inside the colander, still in the fingers |
 | 11 | `release the apple` | System1 | the fingers are open and the apple stayed where it was set |
 | 12 | `retract the arm from the colander` | System1 | the hand is clear of the fixture, nothing came with it |

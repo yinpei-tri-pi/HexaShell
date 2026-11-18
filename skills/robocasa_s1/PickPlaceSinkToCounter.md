@@ -4,9 +4,9 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | # | step | who | check after it |
 |---|---|---|---|
 | 1 | `reach for the eggplant in the sink` | System1 | the open hand is just at the eggplant, not touching or pushing it |
-| 2 | `grasp the eggplant` | System1 | the fingers are closed around the eggplant (`state().holding`, the wrist picture) |
+| 2 | `grasp the eggplant` | you | the fingers are closed around the eggplant (`state().holding`, the wrist picture) |
 | 3 | `lift the eggplant out of the sink` | System1 | the eggplant is clear of what it stood on, still in the fingers |
-| 4 | `carry the eggplant to the plate on the counter` | System1 | the eggplant is still held, above the plate on the counter |
+| 4 | `carry the eggplant to the plate on the counter` | System1 | the eggplant is still held and near the plate on the counter - not yet in place: the next step puts it there |
 | 5 | `lower the eggplant onto the plate` | System1 | the eggplant is down on the plate, still in the fingers |
 | 6 | `release the eggplant` | System1 | the fingers are open and the eggplant stayed where it was set |
 | 7 | `retract the arm from the plate` | System1 | the hand is clear of the fixture, nothing came with it |
@@ -14,7 +14,6 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 If a step goes wrong:
 
 - `reach for the eggplant in the sink` stopped partway: `continue to reach for the eggplant in the sink`
-- `grasp the eggplant` missed or slipped: open the fingers, then `grasp the eggplant again`
 - `lift the eggplant out of the sink` stopped partway: `continue to lift the eggplant out of the sink`
 - `carry the eggplant to the plate on the counter` stopped partway: `continue to carry the eggplant to the plate on the counter`
 - `lower the eggplant onto the plate` stopped partway: `continue to lower the eggplant onto the plate`

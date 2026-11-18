@@ -8,13 +8,13 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the kettle` | System1 | the open hand is just at the kettle, not touching or pushing it |
 | 2 | `grasp the kettle` | System1 | the fingers are closed around the kettle (`state().holding`, the wrist picture) |
 | 3 | `lift the kettle` | System1 | the kettle is clear of what it stood on, still in the fingers |
-| 4 | `carry the kettle to the tray` | System1 | the kettle is still held, above the tray |
+| 4 | `carry the kettle to the tray` | System1 | the kettle is still held and near the tray - not yet in place: the next step puts it there |
 | 5 | `lower the kettle onto the tray` | System1 | the kettle is down on the tray, still in the fingers |
 | 6 | `release the kettle` | System1 | the fingers are open and the kettle stayed where it was set |
 | 7 | `reach to the mug in the cabinet` | System1 | the open hand is just at the mug, not touching or pushing it |
 | 8 | `grasp the mug` | System1 | the fingers are closed around the mug (`state().holding`, the wrist picture) |
 | 9 | `pull the mug out of the cabinet` | System1 | the mug came out |
-| 10 | `carry the mug to the tray` | System1 | the mug is still held, above the tray |
+| 10 | `carry the mug to the tray` | System1 | the mug is still held and near the tray - not yet in place: the next step puts it there |
 | 11 | `lower the mug onto the tray` | System1 | the mug is down on the tray, still in the fingers |
 | 12 | `release the mug` | System1 | the fingers are open and the mug stayed where it was set |
 | 13 | `reach to the left cabinet door` | System1 | the open hand is just at the left cabinet door, not touching or pushing it |

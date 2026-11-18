@@ -7,7 +7,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach to the jam` | System1 | the open hand is just at the jam, not touching or pushing it |
 | 2 | `grasp the jam` | System1 | the fingers are closed around the jam (`state().holding`, the wrist picture) |
-| 3 | `carry the jam to the digital scale` | System1 | the jam is still held, above the digital scale |
+| 3 | `carry the jam to the digital scale` | System1 | the jam is still held and near the digital scale - not yet in place: the next step puts it there |
 | 4 | `lower the jam onto the digital scale` | System1 | the jam is down on the digital scale, still in the fingers |
 | 5 | `release the jam` | System1 | the fingers are open and the jam stayed where it was set |
 | 6 | `retract the arm from the digital scale` | System1 | the hand is clear of the fixture, nothing came with it |

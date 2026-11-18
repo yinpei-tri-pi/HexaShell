@@ -92,54 +92,88 @@ def read_episodes(root: Path):
 ROUND_MIN = 3
 
 
+def pattern(step: str) -> str:
+    """The step with the thing it moves left open ('carry the ladle to the cabinet' -> 'carry X to the cabinet'):
+    pick-and-place tasks change the thing from one episode to the next."""
+    thing = S1._thing(step)
+    return step.replace(thing, "X", 1) if thing != "it" else step
+
+
 def read_rounds(paths) -> dict:
-    """task -> base step -> [ok, fail] of System1's tries in our rounds (rows of scripts/s1_steps.py --out): ok when
-    the model moved on or the task finished, fail when it continued, retried or took the step over, or the episode
-    ended in it.  Tries cut short by a model-set step cap are left out (they say nothing of System1)."""
-    out = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
+    """task -> base step -> [ok, fail, ok_after_retry] of System1's first tries in our rounds (rows of
+    scripts/s1_steps.py --out): ok when the model moved on or the task finished; ok_after_retry when it did not, but
+    the System1 retry right after it ('continue to' / 'again') did; fail otherwise.  Tries cut short by a model-set
+    step cap are left out (they say nothing of System1)."""
+    out = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
     for path in paths:
-        for line in Path(path).read_text().splitlines():
-            r = json.loads(line)
-            if r.get("by") != "s1" or r.get("kind") != "first":
-                continue
-            s1 = r.get("s1") or {}
-            if s1.get("stop") == "budget" and s1.get("budget") and s1.get("est_length") \
-                    and s1["budget"] < 2 * s1["est_length"]:
-                continue
-            ok = r.get("next") in ("moved_on", "task_done")
-            out[r["task"]][r["base"]][0 if ok else 1] += 1
+        rows = [json.loads(line) for line in Path(path).read_text().splitlines()]
+        by_ep = collections.defaultdict(list)
+        for r in rows:
+            by_ep[r["episode"]].append(r)
+        for ep_rows in by_ep.values():
+            ep_rows.sort(key=lambda r: r["index"])
+            for i, r in enumerate(ep_rows):
+                if r.get("by") != "s1" or r.get("kind") != "first":
+                    continue
+                s1 = r.get("s1") or {}
+                if s1.get("stop") == "budget" and s1.get("budget") and s1.get("est_length") \
+                        and s1["budget"] < 2 * s1["est_length"]:
+                    continue
+                nxt = ep_rows[i + 1] if i + 1 < len(ep_rows) else None
+                if r.get("next") in ("moved_on", "task_done"):
+                    k = 0
+                elif r.get("next") in ("continued", "retried") and nxt and nxt.get("by") == "s1" \
+                        and nxt.get("base") == r["base"] and nxt.get("next") in ("moved_on", "task_done"):
+                    k = 2
+                else:
+                    k = 1
+                out[r["task"]][r["base"]][k] += 1
+                out[r["task"]]["~" + pattern(r["base"])][k] += 1
     return out
 
 
 def merged(stats, rounds) -> dict:
-    """The step numbers to judge by: our rounds' where they have ROUND_MIN tries, else the System2-era ones."""
-    out = {k: tuple(v) for k, v in stats.items()}
-    for step, (ok, fail) in rounds.items():
-        if ok + fail >= ROUND_MIN:
-            out[step] = (ok, fail)
+    """The step numbers to judge by, (ok, fail, ok_after_retry): our rounds' where they have ROUND_MIN tries, else
+    the System2-era ones (no retry count)."""
+    out = {k: (v[0], v[1], 0) for k, v in stats.items()}
+    for step, (ok, fail, retry_ok) in rounds.items():
+        if ok + fail + retry_ok >= ROUND_MIN:
+            out[step] = (ok, fail, retry_ok)
     return out
 
 
+def step_stats(step: str, stats) -> tuple[int, int, int]:
+    """The numbers of a step: its own, else those of its pattern (the thing left open) from our rounds."""
+    own = tuple(stats.get(step, (0, 0, 0))) + (0,)
+    if sum(own[:3]) >= ROUND_MIN:
+        return own[:3]
+    pat = stats.get("~" + pattern(step))
+    return tuple(pat)[:3] if pat and sum(pat) >= ROUND_MIN else own[:3]
+
+
 def mark(step: str, stats) -> tuple[str, str]:
-    ok, fail = stats.get(step, (0, 0))
-    n = ok + fail
+    ok, fail, retry_ok = step_stats(step, stats)
+    n = ok + fail + retry_ok
     rate = ok / n if n else None
     if S1.is_control_step(step):  # which knob / button System1 cannot tell: one try at most, checked by eye
         if n >= MIN_N and rate < CONTROL_HOPELESS:
             return "YOU", f"System1 {ok} of {n}"
         return "S1-ONCE", (f"System1 {ok} of {n}" if n else "not seen in our runs")
     precise = bool(PRECISE.search(step)) and not step.startswith(("reach", "retract", "go ", "search", "move"))
-    if n >= MIN_N:
+    if n >= min(MIN_N, ROUND_MIN):
         if rate >= RELIABLE:
             return "S1", f"{ok} of {n}"
-        if rate >= MOSTLY and not precise:
+        if (ok + retry_ok) / n >= RELIABLE and retry_ok:
+            return "S1-RETRY", f"{ok} of {n} at once, {ok + retry_ok} with one retry"
+        if n >= MIN_N and rate >= MOSTLY and not precise:
             return "S1-CHECK", f"{ok} of {n}"
-        return "YOU", f"System1 {ok} of {n}"
+        if n >= MIN_N or n >= ROUND_MIN and (ok + retry_ok) / n < MOSTLY:
+            return "YOU", f"System1 {ok} of {n}" + (f", {ok + retry_ok} with one retry" if retry_ok else "")
     return ("YOU", "precise contact") if precise else ("S1", "few tries seen" if n else "not seen in our runs")
 
 
-WHO = {"S1": "System1", "S1-CHECK": "System1, check closely", "S1-ONCE": "System1 once, then you",
-       "YOU": "you"}
+WHO = {"S1": "System1", "S1-RETRY": "System1, often needs one `continue to`", "S1-CHECK": "System1, check closely",
+       "S1-ONCE": "System1 once, then you", "YOU": "you"}
 
 
 def _thing(step: str) -> str:
@@ -184,7 +218,9 @@ def check_of(step: str) -> str:
     if verb == "lift":
         return f"{thing} is clear of what it stood on, still in the fingers"
     if verb in ("carry", "bring"):
-        return f"{thing} is still held, {_where(dest, True)}" if dest else f"{thing} is still held"
+        # System1 carries to near the place; its next step (lower ...) does the last bit of lining up
+        place = f" and near {dest[1]}" if dest else ""
+        return f"{thing} is still held{place} - not yet in place: the next step puts it there"
     if verb == "lower":
         return f"{thing} is down {_where(dest, False)}, still in the fingers" if dest else f"{thing} is down"
     if verb in ("release", "drop"):
@@ -228,8 +264,7 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
     rows = []
     for step in seq:
         m, why = mark(step, stats)
-        ok, fail = stats.get(step, (0, 0))
-        if step in came_from and ok + fail < MIN_N:
+        if step in came_from and sum(step_stats(step, stats)) < ROUND_MIN:
             m, why = mark(came_from[step], stats)
             why = f"as part of '{came_from[step]}': {why}"
         cont = ep["cont"].get(step, (0, 0)) if ep else (0, 0)
@@ -237,7 +272,8 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
         marks.append(m)
         rows.append((step, m))
         record["steps"].append({"step": step, "who": m, "why": why, "continue": list(cont), "again": list(again),
-                                "rounds": list(rounds.get(step, (0, 0)))})
+                                "rounds": list(rounds.get(step, (0, 0, 0))),
+                                "rounds_pattern": list(rounds.get("~" + pattern(step), (0, 0, 0)))})
     if rows:
         lines += ["Steps, in System1's words. Do them in this order, adapting the words to what you see (which",
                   "door, which side); \"you\" means with your own calls, naming the step with `subgoal=`.", "",

@@ -7,9 +7,9 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 2 | `reach to the drawer handle` | System1 | the open hand is just at the drawer handle, not touching or pushing it |
 | 3 | `pull the drawer open` | System1 | the drawer is open wide |
 | 4 | `reach to the measuring cup` | System1 | the open hand is just at the measuring cup, not touching or pushing it |
-| 5 | `grasp the measuring cup` | System1, check closely | the fingers are closed around the measuring cup (`state().holding`, the wrist picture) |
+| 5 | `grasp the measuring cup` | System1 | the fingers are closed around the measuring cup (`state().holding`, the wrist picture) |
 | 6 | `lift the measuring cup out of the drawer` | System1 | the measuring cup is clear of what it stood on, still in the fingers |
-| 7 | `carry the measuring cup to the counter` | System1 | the measuring cup is still held, above the counter |
+| 7 | `carry the measuring cup to the counter` | System1 | the measuring cup is still held and near the counter - not yet in place: the next step puts it there |
 | 8 | `lower the measuring cup to the counter` | System1 | the measuring cup is down on the counter, still in the fingers |
 | 9 | `release the measuring cup` | System1 | the fingers are open and the measuring cup stayed where it was set |
 | 10 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |

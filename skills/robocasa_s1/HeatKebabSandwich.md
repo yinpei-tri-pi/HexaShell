@@ -8,13 +8,13 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the kebab skewer` | System1 | the open hand is just at the kebab skewer, not touching or pushing it |
 | 2 | `grasp the kebab skewer` | System1 | the fingers are closed around the kebab skewer (`state().holding`, the wrist picture) |
 | 3 | `lift the kebab skewer` | System1 | the kebab skewer is clear of what it stood on, still in the fingers |
-| 4 | `carry the kebab skewer to the toaster oven` | System1 | the kebab skewer is still held, above the toaster oven |
+| 4 | `carry the kebab skewer to the toaster oven` | System1 | the kebab skewer is still held and near the toaster oven - not yet in place: the next step puts it there |
 | 5 | `lower the kebab skewer into the toaster oven` | System1 | the kebab skewer is down inside the toaster oven, still in the fingers |
 | 6 | `release the kebab skewer` | System1 | the fingers are open and the kebab skewer stayed where it was set |
 | 7 | `reach to the baguette bread` | System1 | the open hand is just at the baguette bread, not touching or pushing it |
 | 8 | `grasp the baguette bread` | System1 | the fingers are closed around the baguette bread (`state().holding`, the wrist picture) |
 | 9 | `lift the baguette bread` | System1 | the baguette bread is clear of what it stood on, still in the fingers |
-| 10 | `carry the baguette bread to the toaster oven` | System1 | the baguette bread is still held, above the toaster oven |
+| 10 | `carry the baguette bread to the toaster oven` | System1 | the baguette bread is still held and near the toaster oven - not yet in place: the next step puts it there |
 | 11 | `lower the baguette bread into the toaster oven` | System1 | the baguette bread is down inside the toaster oven, still in the fingers |
 | 12 | `release the baguette bread` | System1 | the fingers are open and the baguette bread stayed where it was set |
 | 13 | `reach to the toaster oven door handle` | System1 | the open hand is just at the toaster oven door handle, not touching or pushing it |

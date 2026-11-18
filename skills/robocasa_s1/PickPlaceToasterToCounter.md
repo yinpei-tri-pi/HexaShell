@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the toast in the toaster` | System1 | the open hand is just at the toast, not touching or pushing it |
 | 2 | `grasp the toast` | you | the fingers are closed around the toast (`state().holding`, the wrist picture) |
 | 3 | `lift the toast` | System1 | the toast is clear of what it stood on, still in the fingers |
-| 4 | `carry the toast to the plate on the left` | System1 | the toast is still held, above the plate on the left |
+| 4 | `carry the toast to the plate on the left` | System1 | the toast is still held and near the plate on the left - not yet in place: the next step puts it there |
 | 5 | `lower the toast to the plate` | System1 | the toast is down on the plate, still in the fingers |
 | 6 | `release the toast on the plate` | System1 | the fingers are open and the toast stayed where it was set |
 | 7 | `retract the arm from the plate` | System1 | the hand is clear of the fixture, nothing came with it |

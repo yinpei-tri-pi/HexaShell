@@ -6,10 +6,10 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the milk` | System1 | the open hand is just at the milk, not touching or pushing it |
 | 2 | `grasp the milk` | System1 | the fingers are closed around the milk (`state().holding`, the wrist picture) |
 | 3 | `lift the milk` | System1 | the milk is clear of what it stood on, still in the fingers |
-| 4 | `carry the milk to the cabinet` | System1 | the milk is still held, above the cabinet |
+| 4 | `carry the milk to the cabinet` | System1 | the milk is still held and near the cabinet - not yet in place: the next step puts it there |
 | 5 | `lower the milk into the cabinet` | System1 | the milk is down inside the cabinet, still in the fingers |
 | 6 | `release the milk` | System1 | the fingers are open and the milk stayed where it was set |
-| 7 | `retract the arm from the cabinet` | System1, check closely | the hand is clear of the fixture, nothing came with it |
+| 7 | `retract the arm from the cabinet` | System1 | the hand is clear of the fixture, nothing came with it |
 
 If a step goes wrong:
 

@@ -6,13 +6,13 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the smaller bowl` | System1 | the open hand is just at the smaller bowl, not touching or pushing it |
 | 2 | `grasp the smaller bowl` | System1 | the fingers are closed around the smaller bowl (`state().holding`, the wrist picture) |
 | 3 | `lift the smaller bowl` | System1 | the smaller bowl is clear of what it stood on, still in the fingers |
-| 4 | `carry the smaller bowl to the larger bowl` | System1 | the smaller bowl is still held, above the larger bowl |
+| 4 | `carry the smaller bowl to the larger bowl` | System1 | the smaller bowl is still held and near the larger bowl - not yet in place: the next step puts it there |
 | 5 | `lower the smaller bowl into the larger bowl` | System1 | the smaller bowl is down inside the larger bowl, still in the fingers |
 | 6 | `release the smaller bowl` | System1 | the fingers are open and the smaller bowl stayed where it was set |
 | 7 | `reach for the larger bowl` | System1 | the open hand is just at the larger bowl, not touching or pushing it |
 | 8 | `grasp the larger bowl` | System1 | the fingers are closed around the larger bowl (`state().holding`, the wrist picture) |
 | 9 | `lift the stacked bowls` | System1 | the stacked bowls is clear of what it stood on, still in the fingers |
-| 10 | `carry the stacked bowls to the open cabinet` | System1 | the stacked bowls is still held, above the open cabinet |
+| 10 | `carry the stacked bowls to the open cabinet` | System1 | the stacked bowls is still held and near the open cabinet - not yet in place: the next step puts it there |
 | 11 | `lower the stacked bowls into the cabinet` | System1 | the stacked bowls is down inside the cabinet, still in the fingers |
 | 12 | `release the stacked bowls` | System1 | the fingers are open and the stacked bowls stayed where it was set |
 | 13 | `retract the arm from the cabinet` | System1, check closely | the hand is clear of the fixture, nothing came with it |

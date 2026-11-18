@@ -6,7 +6,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the mushroom on the plate` | System1 | the open hand is just at the mushroom, not touching or pushing it |
 | 2 | `grasp the mushroom` | System1 | the fingers are closed around the mushroom (`state().holding`, the wrist picture) |
 | 3 | `lift the mushroom` | System1 | the mushroom is clear of what it stood on, still in the fingers |
-| 4 | `carry the mushroom to the pan` | System1 | the mushroom is still held, above the pan |
+| 4 | `carry the mushroom to the pan` | System1 | the mushroom is still held and near the pan - not yet in place: the next step puts it there |
 | 5 | `lower the mushroom into the pan` | System1 | the mushroom is down inside the pan, still in the fingers |
 | 6 | `release the mushroom` | System1 | the fingers are open and the mushroom stayed where it was set |
 | 7 | `retract the arm from the pan` | System1 | the hand is clear of the fixture, nothing came with it |

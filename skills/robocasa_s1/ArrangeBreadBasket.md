@@ -11,7 +11,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 4 | `reach to the bread in the cabinet` | System1 | the open hand is just at the bread, not touching or pushing it |
 | 5 | `grasp the bread` | System1 | the fingers are closed around the bread (`state().holding`, the wrist picture) |
 | 6 | `lift the bread out of the cabinet` | System1 | the bread is clear of what it stood on, still in the fingers |
-| 7 | `carry the bread to the basket` | System1 | the bread is still held, above the basket |
+| 7 | `carry the bread to the basket` | System1 | the bread is still held and near the basket - not yet in place: the next step puts it there |
 | 8 | `lower the bread into the basket` | System1 | the bread is down inside the basket, still in the fingers |
 | 9 | `release the bread` | System1 | the fingers are open and the bread stayed where it was set |
 | 10 | `reach to the basket` | System1 | the open hand is just at the basket, not touching or pushing it |

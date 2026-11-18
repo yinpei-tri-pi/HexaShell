@@ -8,12 +8,12 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach for the shaker` | System1 | the open hand is just at the shaker, not touching or pushing it |
 | 2 | `grasp the shaker` | System1 | the fingers are closed around the shaker (`state().holding`, the wrist picture) |
 | 3 | `lift the shaker` | System1 | the shaker is clear of what it stood on, still in the fingers |
-| 4 | `carry the shaker to the white shaker in the cabinet` | System1 | the shaker is still held, above the white shaker in the cabinet |
+| 4 | `carry the shaker to the white shaker in the cabinet` | System1 | the shaker is still held and near the white shaker in the cabinet - not yet in place: the next step puts it there |
 | 5 | `release the shaker next to the white shaker` | System1 | the fingers are open and the shaker next stayed where it was set |
 | 6 | `reach for the condiment bottle` | System1 | the open hand is just at the condiment bottle, not touching or pushing it |
 | 7 | `grasp the condiment bottle` | System1 | the fingers are closed around the condiment bottle (`state().holding`, the wrist picture) |
 | 8 | `lift the condiment bottle` | System1 | the condiment bottle is clear of what it stood on, still in the fingers |
-| 9 | `carry the condiment bottle to the red condiment bottle in the cabinet` | System1 | the condiment bottle is still held, above the red condiment bottle in the cabinet |
+| 9 | `carry the condiment bottle to the red condiment bottle in the cabinet` | System1 | the condiment bottle is still held and near the red condiment bottle in the cabinet - not yet in place: the next step puts it there |
 | 10 | `release the condiment bottle next to the red condiment bottle` | System1 | the fingers are open and the condiment bottle next stayed where it was set |
 | 11 | `retract the arm` | System1, check closely | the hand is clear of the fixture, nothing came with it |
 

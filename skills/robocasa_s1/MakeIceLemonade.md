@@ -7,7 +7,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `back the base up slightly` | System1 | the hand is clear of the fixture, nothing came with it |
 | 2 | `reach to the fridge door handle` | System1, check closely | the open hand is just at the fridge door handle, not touching or pushing it |
-| 3 | `grasp the fridge door handle` | System1, check closely | the fingers are closed around the fridge door handle (`state().holding`, the wrist picture) |
+| 3 | `grasp the fridge door handle` | System1 | the fingers are closed around the fridge door handle (`state().holding`, the wrist picture) |
 | 4 | `pull the fridge door open` | System1, check closely | the fridge door is open wide |
 | 5 | `move the base forward` | System1 | the open hand is just at the base forward, not touching or pushing it |
 | 6 | `reach to the lemon wedge` | System1 | the open hand is just at the lemon wedge, not touching or pushing it |
@@ -16,7 +16,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 9 | `retract the lemon wedge` | System1 | the hand is clear of the fixture, nothing came with it |
 | 10 | `search for the glass of lemonade on the counter` | System1 | the glass of lemonade is ahead of the base, in view of the cameras |
 | 11 | `go to the glass of lemonade on the counter` | System1, check closely | the glass of lemonade is ahead of the base, in view of the cameras |
-| 12 | `carry the lemon wedge to the glass of lemonade` | you | the lemon wedge is still held, above the glass of lemonade |
+| 12 | `carry the lemon wedge to the glass of lemonade` | you | the lemon wedge is still held and near the glass of lemonade - not yet in place: the next step puts it there |
 | 13 | `lower the lemon wedge into the glass` | System1 | the lemon wedge is down inside the glass, still in the fingers |
 | 14 | `release the lemon wedge` | System1 | the fingers are open and the lemon wedge stayed where it was set |
 | 15 | `retract the arm from the glass` | System1 | the hand is clear of the fixture, nothing came with it |
@@ -24,7 +24,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 17 | `reach to an ice cube` | System1 | the open hand is just at it, not touching or pushing it |
 | 18 | `grasp the ice cube` | System1 | the fingers are closed around the ice cube (`state().holding`, the wrist picture) |
 | 19 | `lift the ice cube` | System1 | the ice cube is clear of what it stood on, still in the fingers |
-| 20 | `carry the ice cube to the glass of lemonade` | System1, check closely | the ice cube is still held, above the glass of lemonade |
+| 20 | `carry the ice cube to the glass of lemonade` | System1, check closely | the ice cube is still held and near the glass of lemonade - not yet in place: the next step puts it there |
 | 21 | `lower the ice cube into the glass` | System1 | the ice cube is down inside the glass, still in the fingers |
 | 22 | `release the ice cube` | System1 | the fingers are open and the ice cube stayed where it was set |
 | 23 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
