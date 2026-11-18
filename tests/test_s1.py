@@ -184,6 +184,23 @@ def test_stop_tracker_matches_the_rule():
     assert t.should_stop_lookahead(np.tile(still, (20, 1)))
 
 
+def test_card_has_the_s1_notes():
+    session, rec, _ = _open(s1="first")
+    try:
+        text, used = session.card(Settings(skills=True, s1="first"))
+        assert "## System1 on this task" in text and "System1 first" in text and used.get("s1") == "first"
+        if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
+            assert used.get("s1_skill") and "robot.s1(step)" in text
+    finally:
+        session.close()
+    session, rec, _ = _open(s1="off")
+    try:
+        text, used = session.card(Settings(skills=True))
+        assert "System1" not in text and "s1" not in used
+    finally:
+        session.close()
+
+
 def test_s1_prompt_part_only_with_s1():
     plain = card.system_prompt("robocasa")
     with_s1 = card.system_prompt("robocasa", variant="s1")

@@ -1,0 +1,180 @@
+"""Draft skills/robocasa_s1/<Task>.md: how to give a RoboCasa task's steps to System1.
+
+From three sources:
+  --episodes  a System2+System1 evaluation (sys1_sys2 / openpi combine run: <dir>/<Task>__*/episode.json), for the
+              steps that worked in order and how often System1 finished each (the next System2 judgement);
+  --vocab     System1's training subgoals per task (task -> [{subgoal, count}]);
+  --sequences its training sequences per task (task -> [{sequence, count}]).
+
+Each step is marked S1 (System1 finished it reliably), S1-CHECK (mostly) or YOU (do it yourself); steps of small
+precise contact (knobs, buttons, levers, switches, stirring, the spout) are YOU unless System1 did them reliably.
+The drafts are meant to be read and edited before use.
+
+  python3 scripts/s1_skills.py --episodes RUN_DIR --vocab subgoal_vocab.json --sequences subgoal_sequences.json \
+      --out skills/robocasa_s1
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from hexashell.benches.robocasa import protocol as P  # noqa: E402
+
+RELIABLE, MOSTLY, MIN_N = 0.85, 0.6, 6
+PRECISE = re.compile(r"\b(knob|button|lever|switch|timer|stir|swivel|spout|dial)\b|turn (on|off) the sink faucet")
+
+
+def base_form(s: str) -> str:
+    s = re.sub(r"\s+", " ", s.lower().strip().rstrip("."))
+    s = re.sub(r"\s+again$", "", s)
+    return s
+
+
+def is_continue(s: str) -> bool:
+    return s.startswith("continue to ") or s.startswith("finish ") or s.startswith("keep ")
+
+
+def read_episodes(root: Path):
+    """task -> (episodes, successes, per-step [ok, fail], successful sequences)."""
+    out = collections.defaultdict(lambda: {"n": 0, "ok": 0, "steps": collections.defaultdict(lambda: [0, 0]),
+                                           "cont": collections.defaultdict(lambda: [0, 0]),
+                                           "seqs": collections.Counter(), "all_seqs": collections.Counter()})
+    for d in sorted(root.iterdir()):
+        p = d / "episode.json"
+        if not p.exists():
+            continue
+        e = json.loads(p.read_text())
+        t = out[e["task_name"]]
+        t["n"] += 1
+        t["ok"] += bool(e["episode_success"])
+        turns = e["turns"]
+        seq = []
+        for k, turn in enumerate(turns):
+            sg = turn.get("subgoal")
+            if not sg:
+                continue
+            if turn.get("env_success_after"):
+                ok = True
+            elif k + 1 < len(turns):
+                ok = turns[k + 1].get("judge") in ("subgoal_complete", "task_finish")
+            else:
+                ok = None
+            s = base_form(sg)
+            if is_continue(s):
+                key = re.sub(r"^(continue to|finish|keep) ", "", s)
+                if ok is not None:
+                    t["cont"][key][0 if ok else 1] += 1
+                continue
+            if ok is not None:
+                t["steps"][s][0 if ok else 1] += 1
+            if not seq or seq[-1] != s:
+                seq.append(s)
+        (t["seqs"] if e["episode_success"] else t["all_seqs"])[tuple(seq)] += 1
+    return out
+
+
+def mark(step: str, stats) -> tuple[str, str]:
+    ok, fail = stats.get(step, (0, 0))
+    n = ok + fail
+    rate = ok / n if n else None
+    # reaching to a knob or button, or backing away from it, is not the precise part
+    precise = bool(PRECISE.search(step)) and not step.startswith(("reach", "retract", "go ", "search", "move"))
+    if n >= MIN_N:
+        if rate >= RELIABLE:
+            return "S1", f"{ok} of {n}"
+        if rate >= MOSTLY and not precise:
+            return "S1-CHECK", f"{ok} of {n}"
+        return "YOU", f"System1 {ok} of {n}"
+    return ("YOU", "precise contact") if precise else ("S1", "few tries seen" if n else "not seen in our runs")
+
+
+WHAT = {"S1": "give it to System1",
+        "S1-CHECK": "System1 mostly does it: look closely after, finish or redo it yourself if needed",
+        "YOU": "do it yourself with the other calls (still name it with subgoal=)"}
+
+
+def draft(task: str, ep, vocab, seqs) -> str:
+    stats = ep["steps"] if ep else {}
+    if ep and ep["seqs"]:
+        seq = list(ep["seqs"].most_common(1)[0][0])
+        source = f"the order that worked most often in our runs ({ep['seqs'].most_common(1)[0][1]} episodes)"
+    elif seqs.get(task):
+        seq = [base_form(s) for s in seqs[task][0]["sequence"] if not is_continue(base_form(s))]
+        source = "the most common order in System1's training"
+    elif ep and ep["all_seqs"]:
+        seq = list(ep["all_seqs"].most_common(1)[0][0])
+        source = "the steps our runs tried most often (no run of this task succeeded)"
+    else:
+        seq = []
+        source = ""
+    lines = [f"<!-- draft from scripts/s1_skills.py: review before use -->"]
+    if ep:
+        lines.append(f"With a small planner choosing System1's steps, this task succeeded in {ep['ok']} of {ep['n']} "
+                     "of our episodes.")
+    trained = bool(vocab.get(task))
+    if not trained:
+        lines.append("System1 was not trained on this task: its steps here are ones it learned on other tasks.")
+    if seq:
+        lines += ["", f"Steps in System1's words, in {source}. S1: {WHAT['S1']}; S1-CHECK: {WHAT['S1-CHECK']}; "
+                      f"YOU: {WHAT['YOU']}.", ""]
+        marks = []
+        for i, step in enumerate(seq, 1):
+            m, why = mark(step, stats)
+            marks.append(m)
+            extra = ""
+            c_ok, c_fail = (ep["cont"].get(step, (0, 0)) if ep else (0, 0))
+            if c_ok + c_fail >= MIN_N and c_ok / (c_ok + c_fail) < 0.3:
+                extra = "; when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)"
+            lines.append(f"{i}. `{step}` - {m} ({why}){extra}")
+        # the example: any steps by hand at the start, then the first run of System1 steps, then the next step by hand
+        i = 0
+        lines += ["", "For example:", "", "```python"]
+        while i < len(seq) and marks[i] == "YOU":
+            lines.append(f"robot.goto(..., subgoal='{seq[i]}')  # by hand, as the notes above say")
+            i += 1
+        lead = []
+        while i < len(seq) and marks[i] != "YOU":
+            lead.append(seq[i])
+            i += 1
+        if lead:
+            shown = lead[:6]
+            lines.append("for step in [" + ",\n             ".join(f"'{s}'" for s in shown) + "]:")
+            lines += ["    r = robot.s1(step)", "    print(r)", "    if not r.done:", "        break", "robot.look()"]
+            if len(lead) > len(shown):
+                lines.append(f"# then the next {len(lead) - len(shown)} System1 steps the same way, looking between them")
+        if i < len(seq):
+            lines.append(f"# then by hand, as the notes above say: robot.goto(..., subgoal='{seq[i]}')")
+        lines.append("```")
+    known = [v["subgoal"] for v in (vocab.get(task) or [])[:30]]
+    known = [k for k in known if base_form(k) not in set(seq) and not is_continue(k)][:10]
+    if known:
+        lines += ["", "Other wordings System1 learned on this task: " + ", ".join(f"`{k}`" for k in known) + "."]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--episodes", required=True, type=Path)
+    ap.add_argument("--vocab", required=True, type=Path)
+    ap.add_argument("--sequences", required=True, type=Path)
+    ap.add_argument("--out", default=ROOT / "skills" / "robocasa_s1", type=Path)
+    a = ap.parse_args()
+    eps = read_episodes(a.episodes)
+    vocab = json.loads(a.vocab.read_text())
+    seqs = {t: v for t, v in json.loads(a.sequences.read_text()).items()}
+    a.out.mkdir(parents=True, exist_ok=True)
+    for task in P.HORIZON:
+        (a.out / f"{task}.md").write_text(draft(task, eps.get(task), vocab, seqs))
+    print(f"{len(P.HORIZON)} drafts in {a.out}")
+
+
+if __name__ == "__main__":
+    main()

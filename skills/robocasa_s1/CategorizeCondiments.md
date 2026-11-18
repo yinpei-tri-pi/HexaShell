@@ -1,0 +1,32 @@
+<!-- draft from scripts/s1_skills.py: review before use -->
+With a small planner choosing System1's steps, this task succeeded in 2 of 30 of our episodes.
+System1 was not trained on this task: its steps here are ones it learned on other tasks.
+
+Steps in System1's words, in the order that worked most often in our runs (1 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; YOU: do it yourself with the other calls (still name it with subgoal=).
+
+1. `reach for the shaker` - S1 (7 of 7)
+2. `grasp the shaker` - S1 (14 of 15)
+3. `lift and carry the shaker to the white shaker in the cabinet` - S1 (few tries seen)
+4. `release the shaker next to the white shaker` - S1 (few tries seen)
+5. `reach for the condiment bottle` - S1 (13 of 13)
+6. `grasp the condiment bottle` - S1 (25 of 26)
+7. `lift and carry the condiment bottle to the red condiment bottle in the cabinet` - S1 (few tries seen)
+8. `release the condiment bottle next to the red condiment bottle` - S1 (few tries seen)
+9. `retract the arm` - S1-CHECK (14 of 19)
+
+For example:
+
+```python
+for step in ['reach for the shaker',
+             'grasp the shaker',
+             'lift and carry the shaker to the white shaker in the cabinet',
+             'release the shaker next to the white shaker',
+             'reach for the condiment bottle',
+             'grasp the condiment bottle']:
+    r = robot.s1(step)
+    print(r)
+    if not r.done:
+        break
+robot.look()
+# then the next 3 System1 steps the same way, looking between them
+```
