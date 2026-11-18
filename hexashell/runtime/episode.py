@@ -27,7 +27,7 @@ from .. import __version__
 from ..kernel.host import Kernel
 from . import card as cards
 from .conversation import Conversation
-from .llm import AnthropicGateway, Gateway, GatewayError
+from .llm import AnthropicGateway, Gateway, GatewayError, ResponsesGateway
 from .records import Records
 from .session import Session
 
@@ -64,7 +64,8 @@ NUDGE = ("The episode is still running, so the task is not complete yet (it ends
 
 @dataclass
 class Settings:
-    #: "openai" (chat completions) or "anthropic" (Messages API, for Claude)
+    #: "openai" (chat completions), "anthropic" (Messages API, for Claude) or "responses" (OpenAI's Responses
+    #: API: api.openai.com refuses function tools with reasoning on chat completions for gpt-6-astra)
     api: str = "openai"
     api_base: str = "https://api.example.com/v1"
     api_key_file: str = "~/.config/hexashell/api-key"
@@ -204,8 +205,12 @@ class Episode:
             self.gateway = Gateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
                                    max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s, stream=s.stream,
                                    log=self.rec.event, ca_file=s.ca_file or None)
+        elif s.api == "responses":
+            self.gateway = ResponsesGateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
+                                            max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s,
+                                            stream=s.stream, log=self.rec.event, ca_file=s.ca_file or None)
         else:
-            raise ValueError(f"unknown api {s.api!r}: use openai or anthropic")
+            raise ValueError(f"unknown api {s.api!r}: use openai, anthropic or responses")
         self.kernel = Kernel(self.rec.workspace, session.dispatch, cpu_s=s.cell_cpu_s, idle_s=s.cell_idle_s,
                              total_s=s.cell_total_s, proxy=session.proxy, log=self.rec.event)
         self.kernel.start()

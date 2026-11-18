@@ -9,6 +9,7 @@ import threading
 import time
 
 from hexashell.runtime import llm
+from hexashell.runtime.episode import TOOLS
 
 SSE, JSON = "text/event-stream; charset=utf-8", "application/json"
 TEXT = "Hello world   é"  # U+2028 is a line break to str.splitlines(), not to the stream
@@ -300,5 +301,102 @@ def test_claude_unsigned_thinking_is_not_sent_back():
         assert reply.finish_reason == "length" and reply.reasoning == "A long thought"
         assert reply.text == "" and reply.calls == [] and reply.raw_message["_blocks"] == []
     finally:
+        gw.close()
+        fake.close()
+
+
+# -- OpenAI's Responses API ------------------------------------------------------------------------------
+RESPONSE = {"id": "resp_1", "status": "completed", "model": "gpt-x", "output": [
+    {"type": "reasoning", "id": "rs_1", "summary": [{"type": "summary_text", "text": "think more"}],
+     "encrypted_content": "SECRET"},
+    {"type": "reasoning", "id": "rs_2", "summary": [], "encrypted_content": None},  # no content: not sent back
+    {"type": "message", "id": "msg_1", "role": "assistant", "status": "completed",
+     "content": [{"type": "output_text", "text": TEXT, "annotations": []}]},
+    {"type": "function_call", "id": "fc_1", "call_id": "call_a", "name": "python",
+     "arguments": '{"code": "print(1)"}', "status": "completed"},
+    {"type": "function_call", "id": "fc_2", "call_id": "call_b", "name": "finish", "arguments": '{"status": "done"}'}],
+    "usage": {"input_tokens": 10, "input_tokens_details": {"cached_tokens": 4}, "output_tokens": 5,
+              "output_tokens_details": {"reasoning_tokens": 2}}}
+
+
+def _response_events(response: dict, end: str = "response.completed") -> list[bytes]:
+    """A Responses stream: named events whose data carries its type, ending with ``end``."""
+    events = [{"type": "response.created", "response": {"id": "resp_1", "status": "in_progress"}},
+              {"type": "response.output_text.delta", "delta": "Hel"},
+              {"type": end, "response": response}]
+    raw = "".join(f"event: {e['type']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n" for e in events).encode()
+    return [raw[i:i + 7] for i in range(0, len(raw), 7)]
+
+
+def test_responses_reply_and_history():
+    fake = FakeGateway()
+    streamed = llm.ResponsesGateway(fake.url, "k", "m", reasoning_effort="high", max_tokens=100)
+    whole = llm.ResponsesGateway(fake.url, "k", "m", stream=False)
+    try:
+        fake.script[:] = [(200, SSE, _response_events(RESPONSE)), (200, JSON, [json.dumps(RESPONSE).encode()]),
+                          (200, SSE, _response_events(RESPONSE))]
+        picture = {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,AAAA"}}
+        conversation = [{"role": "system", "content": "rules"},
+                        {"role": "user", "content": [{"type": "text", "text": "look"}, picture]}]
+        a = streamed.ask(conversation, TOOLS, deadline=time.monotonic() + 30)
+        b = whole.ask(conversation, [], deadline=time.monotonic() + 30)
+        _same(a, b)
+        assert a.text == TEXT and a.calls == CALLS and a.reasoning == "think more" and a.finish_reason == "tool_calls"
+        assert a.usage == {"prompt": 10, "completion": 5, "cached": 4, "reasoning": 2}
+        body = fake.bodies[0]
+        assert fake.url.endswith("/v1") and body["model"] == "m" and body["stream"] is True and body["store"] is False
+        assert body["reasoning"] == {"effort": "high", "summary": "auto"} and body["max_output_tokens"] == 100
+        assert body["include"] == ["reasoning.encrypted_content"] and body["prompt_cache_key"] == streamed.cache_key
+        assert body["tools"][0] == {"type": "function", "name": "python", "description": TOOLS[0]["function"][
+            "description"], "parameters": TOOLS[0]["function"]["parameters"]} and body["tool_choice"] == "auto"
+        assert body["input"] == [{"role": "system", "content": "rules"}, {"role": "user", "content": [
+            {"type": "input_text", "text": "look"}, {"type": "input_image", "image_url": picture["image_url"]["url"]}]}]
+        assert "stream" not in fake.bodies[1] and "tools" not in fake.bodies[1] and "reasoning" in fake.bodies[1]
+        # the reply goes back as its output items: the encrypted reasoning, the text, the calls - without the ids
+        # of items that were not stored
+        conversation += [{"role": "assistant", "content": a.text, "tool_calls": a.calls,
+                          "_blocks": a.raw_message["_blocks"]},
+                         {"role": "tool", "tool_call_id": "call_a", "content": "1"},
+                         {"role": "tool", "tool_call_id": "call_b", "content": ""},
+                         {"role": "assistant", "content": "plain", "tool_calls": []}]
+        streamed.ask(conversation, TOOLS, deadline=time.monotonic() + 30)
+        assert fake.bodies[2]["input"][2:] == [
+            {"type": "reasoning", "id": "rs_1", "summary": [{"type": "summary_text", "text": "think more"}],
+             "encrypted_content": "SECRET"},
+            {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": TEXT}]},
+            {"type": "function_call", "call_id": "call_a", "name": "python", "arguments": '{"code": "print(1)"}'},
+            {"type": "function_call", "call_id": "call_b", "name": "finish", "arguments": '{"status": "done"}'},
+            {"type": "function_call_output", "call_id": "call_a", "output": "1"},
+            {"type": "function_call_output", "call_id": "call_b", "output": "(no output)"},
+            {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "plain"}]}]
+    finally:
+        streamed.close()
+        whole.close()
+        fake.close()
+
+
+def test_responses_failures():
+    fake = FakeGateway()
+    events = []
+    gw = llm.ResponsesGateway(fake.url, "k", "m", log=events.append)
+    saved = llm.RATE_PAUSE, llm.RETRY_PAUSE
+    llm.RATE_PAUSE = llm.RETRY_PAUSE = (0.01, 1.0, 0.01)
+    try:
+        cut = _response_events(RESPONSE)
+        cut = [b"".join(cut).split(b"event: response.completed")[0]]
+        failed = {"type": "response.failed", "response": {"status": "failed",
+                                                          "error": {"code": "server_error", "message": "oops"}}}
+        limited = {"type": "error", "code": "rate_limit_exceeded", "message": "slow down"}
+        incomplete = dict(RESPONSE, status="incomplete", incomplete_details={"reason": "max_output_tokens"},
+                          output=RESPONSE["output"][:3])
+        fake.script[:] = [(200, SSE, cut), (200, SSE, [f"data: {json.dumps(failed)}\n\n".encode()]),
+                          (200, SSE, [f"data: {json.dumps(limited)}\n\n".encode()]),
+                          (200, SSE, _response_events(incomplete, "response.incomplete"))]
+        reply = gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 30)
+        assert [e["status"] for e in events] == [0, 0, 429, 200] and reply.attempts == 4
+        assert "broke off" in events[0]["error"] and "oops" in events[1]["error"]
+        assert reply.finish_reason == "length" and reply.text == TEXT and reply.calls == []
+    finally:
+        llm.RATE_PAUSE, llm.RETRY_PAUSE = saved
         gw.close()
         fake.close()

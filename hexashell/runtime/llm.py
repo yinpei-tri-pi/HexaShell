@@ -1,5 +1,6 @@
-"""Chat requests to an OpenAI-compatible gateway (``/chat/completions`` with tools), or to an
-Anthropic Messages endpoint for Claude (``AnthropicGateway``, at the end of this file).
+"""Chat requests to an OpenAI-compatible gateway (``/chat/completions`` with tools), to an
+Anthropic Messages endpoint for Claude (``AnthropicGateway``), or to OpenAI's Responses API
+(``ResponsesGateway``, at the end of this file).
 
 The client never reads proxy settings from the environment.  Failures are sorted three ways:
 
@@ -586,3 +587,182 @@ class _MessagePieces:
 
 
 AnthropicGateway.pieces = _MessagePieces
+
+
+# -- OpenAI's Responses API -----------------------------------------------------------------------------
+class ResponsesGateway(Gateway):
+    """The same client against OpenAI's Responses API (``<base>/responses``), for models that refuse
+    function tools with reasoning on ``/chat/completions`` (gpt-6-astra and gpt-6.2-astra at api.openai.com).
+
+    As for :class:`AnthropicGateway`, the conversation stays in the chat-completions shape and ``body``
+    turns it into a Responses request each time; the streamed events are put back into the
+    chat-completions shape.  Nothing is stored on OpenAI's side (``store: false``): a reply's output items -
+    its reasoning (encrypted, with its summary), text and function calls - come back in
+    ``raw_message["_blocks"]``, and every later request sends them back, so the model keeps its earlier
+    reasoning.  ``prompt_cache_key`` is one key per gateway (one episode), so the requests of an episode,
+    which share their prefix, are routed to the same cache.  ``max_tokens`` is ``max_output_tokens``
+    (reasoning included).
+    """
+
+    def __init__(self, base_url: str, api_key: str, model: str, *, summary: str = "auto", **kwargs):
+        super().__init__(base_url, api_key, model, **kwargs)
+        self.url = base_url.rstrip("/") + "/responses"
+        self.summary = summary
+        self.cache_key = "hexashell-" + "".join(random.choice("0123456789abcdef") for _ in range(16))
+
+    pieces = None  # set below, after _ResponsePieces
+
+    def settings(self) -> dict[str, Any]:
+        out = super().settings()
+        out.update(api="openai-responses", reasoning_summary=self.summary, store=False,
+                   prompt_cache_key=self.cache_key)
+        return out
+
+    def body(self, messages: list[dict], tools: list[dict]) -> dict[str, Any]:
+        body: dict[str, Any] = {"model": self.model, "input": to_responses(messages), "store": False,
+                                "include": ["reasoning.encrypted_content"], "prompt_cache_key": self.cache_key}
+        if tools:
+            body["tools"] = [{"type": "function", "name": t["function"]["name"],
+                              "description": t["function"].get("description", ""),
+                              "parameters": t["function"]["parameters"]} for t in tools]
+            body["tool_choice"] = "auto"
+        if self.max_tokens:
+            body["max_output_tokens"] = self.max_tokens
+        if self.reasoning_effort:
+            body["reasoning"] = {"effort": self.reasoning_effort, "summary": self.summary}
+        if self.stream:
+            body["stream"] = True
+        return body
+
+    def _post(self, payload: bytes, timeout_s: float) -> tuple[int, Any, str | None]:
+        status, data, problem = super()._post(payload, timeout_s)
+        if status == 200 and isinstance(data, dict) and "choices" not in data:  # not streamed: a Response
+            return from_response(data)
+        return status, data, problem
+
+
+def to_responses(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The ``input`` items of a Responses request for a chat-completions conversation.
+
+    An assistant turn is sent as the output items the API returned (``_blocks``: reasoning with its
+    encrypted content, the message, the function calls), or rebuilt from its text and tool calls.
+    """
+    items: list[dict[str, Any]] = []
+    for message in messages:
+        role = message["role"]
+        if role == "system":
+            items.append({"role": "system", "content": message["content"]})
+        elif role == "assistant":
+            blocks = message.get("_blocks")
+            if blocks is None:
+                blocks = ([{"type": "message", "role": "assistant", "content": [
+                    {"type": "output_text", "text": message["content"]}]}] if message.get("content") else [])
+                blocks += [{"type": "function_call", "call_id": c["id"], "name": c["function"]["name"],
+                            "arguments": c["function"].get("arguments") or "{}"}
+                           for c in message.get("tool_calls") or []]
+            items.extend(copy.deepcopy(blocks))
+        elif role == "tool":
+            items.append({"type": "function_call_output", "call_id": message["tool_call_id"],
+                          "output": message.get("content") or "(no output)"})
+        else:
+            items.append({"role": "user", "content": _input_parts(message.get("content"))})
+    return items
+
+
+def _input_parts(content: Any) -> list[dict[str, Any]]:
+    if not isinstance(content, list):
+        return [{"type": "input_text", "text": str(content or "(empty)")}]
+    parts: list[dict[str, Any]] = []
+    for part in content:
+        if part.get("type") == "image_url":
+            parts.append({"type": "input_image", "image_url": part["image_url"]["url"]})
+        elif part.get("text"):
+            parts.append({"type": "input_text", "text": part["text"]})
+    return parts or [{"type": "input_text", "text": "(empty)"}]
+
+
+#: output item fields sent back (the rest - ids of items not stored, status - the API would refuse or ignore)
+_KEEP = {"reasoning": ("type", "id", "summary", "encrypted_content"),
+         "message": ("type", "role", "content"),
+         "function_call": ("type", "call_id", "name", "arguments")}
+
+
+def from_response(response: dict[str, Any], first_s: float | None = None) -> tuple[int, Any, str | None]:
+    """A Responses ``response`` object as a chat-completions answer (or the failure it reports)."""
+    status = response.get("status")
+    if status == "failed" or response.get("error"):
+        problem = json.dumps(response.get("error") or response, ensure_ascii=False)[:500]
+        code = str((response.get("error") or {}).get("code") or "")
+        return (429 if "rate_limit" in code else 403 if _out_of_credit(problem) else 0), response, problem
+    blocks, text, thoughts, calls = [], [], [], []
+    for item in response.get("output") or []:
+        kind = item.get("type")
+        if kind not in _KEEP:
+            continue
+        if kind == "reasoning":
+            thoughts += [s.get("text", "") for s in item.get("summary") or [] if s.get("text")]
+            if not item.get("encrypted_content"):
+                continue  # without its content the API would refuse it back
+        elif kind == "message":
+            parts = [p for p in item.get("content") or [] if p.get("type") == "output_text" and p.get("text")]
+            if not parts:
+                continue
+            text += [p["text"] for p in parts]
+            item = dict(item, content=[{"type": "output_text", "text": p["text"]} for p in parts])
+        elif kind == "function_call":
+            calls.append({"id": item.get("call_id"), "type": "function",
+                          "function": {"name": item.get("name", ""), "arguments": item.get("arguments") or "{}"}})
+        blocks.append({k: item[k] for k in _KEEP[kind] if k in item})
+    incomplete = (response.get("incomplete_details") or {}).get("reason")
+    finish = "tool_calls" if calls else "length" if incomplete == "max_output_tokens" else (incomplete or "stop")
+    message: dict[str, Any] = {"role": "assistant", "content": "".join(text) or None, "_blocks": blocks,
+                               "model": response.get("model")}
+    if calls:
+        message["tool_calls"] = calls
+    if thoughts:
+        message["reasoning_content"] = "\n\n".join(thoughts)
+    u = response.get("usage") or {}
+    usage = {"prompt_tokens": int(u.get("input_tokens") or 0), "completion_tokens": int(u.get("output_tokens") or 0),
+             "prompt_tokens_details": {"cached_tokens": int((u.get("input_tokens_details") or {}).get("cached_tokens")
+                                                            or 0)},
+             "completion_tokens_details": {"reasoning_tokens": int(
+                 (u.get("output_tokens_details") or {}).get("reasoning_tokens") or 0)}}
+    out = {"choices": [{"index": 0, "message": message, "finish_reason": finish}], "usage": usage}
+    if first_s is not None:
+        out["first_s"] = round(first_s, 2)
+    return 200, out, None
+
+
+class _ResponsePieces:
+    """A streamed Responses answer: the events up to ``response.completed`` (or ``.incomplete``), which
+    carries the whole response."""
+
+    def __init__(self):
+        self.response: dict[str, Any] | None = None
+        self.first_s: float | None = None
+
+    def add(self, data: str) -> tuple[int, Any, str] | None:
+        try:
+            event = json.loads(data)
+        except ValueError:
+            event = None
+        if not isinstance(event, dict):
+            return 0, None, f"unreadable piece of the answer: {data[:300]}"
+        kind = event.get("type")
+        if kind == "error":
+            problem = json.dumps(event, ensure_ascii=False)[:500]
+            code = str(event.get("code") or (event.get("error") or {}).get("code") or "")
+            return (429 if "rate_limit" in code else 403 if _out_of_credit(problem) else 0), event, problem
+        if kind == "response.failed":
+            return from_response(dict(event.get("response") or {}, status="failed"))
+        if kind in ("response.completed", "response.incomplete"):
+            self.response = event.get("response") or {}
+        return None
+
+    def answer(self) -> tuple[int, Any, str | None]:
+        if self.response is None:
+            return 0, None, "the answer broke off before it was complete"
+        return from_response(self.response, self.first_s or 0.0)
+
+
+ResponsesGateway.pieces = _ResponsePieces
