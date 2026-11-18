@@ -88,6 +88,38 @@ def read_episodes(root: Path):
     return out
 
 
+#: a step's System1 tries in our own rounds replace the System2-era numbers once there are this many
+ROUND_MIN = 3
+
+
+def read_rounds(paths) -> dict:
+    """task -> base step -> [ok, fail] of System1's tries in our rounds (rows of scripts/s1_steps.py --out): ok when
+    the model moved on or the task finished, fail when it continued, retried or took the step over, or the episode
+    ended in it.  Tries cut short by a model-set step cap are left out (they say nothing of System1)."""
+    out = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))
+    for path in paths:
+        for line in Path(path).read_text().splitlines():
+            r = json.loads(line)
+            if r.get("by") != "s1" or r.get("kind") != "first":
+                continue
+            s1 = r.get("s1") or {}
+            if s1.get("stop") == "budget" and s1.get("budget") and s1.get("est_length") \
+                    and s1["budget"] < 2 * s1["est_length"]:
+                continue
+            ok = r.get("next") in ("moved_on", "task_done")
+            out[r["task"]][r["base"]][0 if ok else 1] += 1
+    return out
+
+
+def merged(stats, rounds) -> dict:
+    """The step numbers to judge by: our rounds' where they have ROUND_MIN tries, else the System2-era ones."""
+    out = {k: tuple(v) for k, v in stats.items()}
+    for step, (ok, fail) in rounds.items():
+        if ok + fail >= ROUND_MIN:
+            out[step] = (ok, fail)
+    return out
+
+
 def mark(step: str, stats) -> tuple[str, str]:
     ok, fail = stats.get(step, (0, 0))
     n = ok + fail
@@ -164,9 +196,10 @@ def check_of(step: str) -> str:
     return "it did what the words say"
 
 
-def draft(task: str, ep, vocab, seqs) -> tuple[str, dict]:
+def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
     """(the task's System1 notes for the model, the numbers behind them for us)."""
-    stats = ep["steps"] if ep else {}
+    rounds = rounds or {}
+    stats = merged(ep["steps"] if ep else {}, rounds)
     if ep and ep["seqs"]:
         seq, source = list(ep["seqs"].most_common(1)[0][0]), "our runs: the order that worked most often"
     elif seqs.get(task):
@@ -203,7 +236,8 @@ def draft(task: str, ep, vocab, seqs) -> tuple[str, dict]:
         again = ep["again"].get(step, (0, 0)) if ep else (0, 0)
         marks.append(m)
         rows.append((step, m))
-        record["steps"].append({"step": step, "who": m, "why": why, "continue": list(cont), "again": list(again)})
+        record["steps"].append({"step": step, "who": m, "why": why, "continue": list(cont), "again": list(again),
+                                "rounds": list(rounds.get(step, (0, 0)))})
     if rows:
         lines += ["Steps, in System1's words. Do them in this order, adapting the words to what you see (which",
                   "door, which side); \"you\" means with your own calls, naming the step with `subgoal=`.", "",
@@ -323,14 +357,18 @@ def main() -> None:
     ap.add_argument("--vocab", required=True, type=Path)
     ap.add_argument("--sequences", required=True, type=Path)
     ap.add_argument("--out", default=ROOT / "skills" / "robocasa_s1", type=Path)
+    ap.add_argument("--rounds", nargs="*", default=[], type=Path,
+                    help="per-step rows of our own rounds (scripts/s1_steps.py --out): they override the System2-era "
+                         "numbers for steps with enough System1 tries")
     a = ap.parse_args()
     eps = read_episodes(a.episodes)
+    rounds = read_rounds(a.rounds)
     vocab = json.loads(a.vocab.read_text())
     seqs = {t: v for t, v in json.loads(a.sequences.read_text()).items()}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "stats").mkdir(exist_ok=True)
     for task in P.HORIZON:
-        text, record = draft(task, eps.get(task), vocab, seqs)
+        text, record = draft(task, eps.get(task), vocab, seqs, rounds.get(task))
         (a.out / f"{task}.md").write_text(text)
         (a.out / "stats" / f"{task}.json").write_text(json.dumps(record, indent=1) + "\n")
     print(f"{len(P.HORIZON)} drafts in {a.out}")

@@ -109,8 +109,9 @@ class Settings:
     #: {layout} in the path are filled in per episode
     script: str = ""
     #: RoboCasa: System1 (our subgoal-conditioned pi0.5 policy, robot.s1): "off", "first" (the prompt asks the
-    #: model to give System1 the steps its task notes mark for it, and to take over when it fails) or "guide"
-    #: (the notes only advise); s1_url is its openpi websocket server
+    #: model to give System1 the steps its task notes mark for it, and to take over when it fails), "guide"
+    #: (the notes only advise) or "explore" (learning rounds: every step to System1 first, once); s1_url is its
+    #: openpi websocket server
     s1: str = "off"
     s1_url: str = "ws://127.0.0.1:8060"
     #: RoboCasa: every motion says which step it serves (subgoal=..., kept until changed), for System1's training

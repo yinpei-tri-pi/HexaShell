@@ -249,6 +249,12 @@ def test_card_has_the_s1_notes():
             assert used.get("s1_skill") and "robot.s1('" in text and "for step in" not in text and "<!--" not in text
     finally:
         session.close()
+    session, rec, _ = _open(s1="explore")
+    try:
+        text, used = session.card(Settings(skills=True, s1="explore"))
+        assert "EVERY step to robot.s1" in text and used.get("s1") == "explore"
+    finally:
+        session.close()
     session, rec, _ = _open(s1="off")
     try:
         text, used = session.card(Settings(skills=True))

@@ -26,7 +26,7 @@ from . import s1 as S1
 PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick", "s1", "subgoal")
 #: the calls that move the robot: each takes subgoal= (the step it serves, in System1's words), kept until changed
 MOTION_CALLS = ("goto", "arc", "push_arc", "gripper", "home", "wait", "drive", "rim_pick")
-S1_MODES = ("", "first", "guide")
+S1_MODES = ("", "first", "guide", "explore")
 CAMS = tuple(P.CAMERAS)
 ALIASES = {"agentview_left": "left", "robot0_agentview_left": "left", "agentview_right": "right",
            "robot0_agentview_right": "right", "eye_in_hand": "wrist", "robot0_eye_in_hand": "wrist", "hand": "wrist"}
@@ -126,7 +126,7 @@ class CasaHost(ArmHost):
         if mode in ("on", "yes", "true", "1"):
             mode = "first"
         if mode not in S1_MODES:
-            raise ValueError(f"setting s1: one of off, first, guide (not {s1!r})")
+            raise ValueError(f"setting s1: one of off, first, guide, explore (not {s1!r})")
         self.s1_mode, self.s1_url = mode, str(s1_url or "")
         self.labels_required = bool(mode) or bool(labels)
         if mode and not self.s1_url:

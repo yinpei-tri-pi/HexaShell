@@ -28,6 +28,10 @@ S1_MODE_TEXT = {
               "one step per cell, and look at what it did; if it stopped partway or failed, one retry ('continue to "
               "<step>' or '<step> again'), then do it yourself if it is still wrong. \"System1 once, then you\": one "
               "System1 try, checked by eye, else do it yourself. \"you\": do it yourself from the start."),
+    "explore": ("This is a learning run, to find out what System1 can do here: give EVERY step to robot.s1 first, "
+                "also the steps the \"who\" column gives to you - one System1 try each, one step per cell, looked at "
+                "closely. If it did the step, go on; if not, do that step yourself (a retry with 'continue to' or "
+                "'again' is fine where it came close), then give System1 the next step."),
     "guide": ("The \"who\" column below says who has done each step well. Choose for each step whichever way you expect "
               "to work best; a System1 step is one per cell, looked at before the next."),
 }
