@@ -25,7 +25,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -48,7 +48,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -56,7 +56,7 @@
   {
    "step": "lift the carrot",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "9 of 9",
    "continue": [
     0,
     0
@@ -71,7 +71,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "carry the carrot to the bowl",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "6 of 6",
    "continue": [
     0,
     0
@@ -94,7 +94,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -102,7 +102,7 @@
   {
    "step": "lower the carrot into the bowl",
    "who": "S1",
-   "why": "as part of 'lower the carrot into the bowl and release': few tries seen",
+   "why": "6 of 6",
    "continue": [
     0,
     0
@@ -117,7 +117,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -125,7 +125,7 @@
   {
    "step": "release the carrot",
    "who": "S1",
-   "why": "as part of 'lower the carrot into the bowl and release': few tries seen",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -140,7 +140,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -148,7 +148,7 @@
   {
    "step": "reach for the chicken drumstick",
    "who": "S1",
-   "why": "20 of 22",
+   "why": "3 of 3",
    "continue": [
     2,
     0
@@ -158,12 +158,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -171,7 +171,7 @@
   {
    "step": "grasp the chicken drumstick",
    "who": "S1",
-   "why": "27 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -181,12 +181,12 @@
     2
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -194,7 +194,7 @@
   {
    "step": "lift the chicken drumstick",
    "who": "S1",
-   "why": "10 of 10",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -204,12 +204,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -217,7 +217,7 @@
   {
    "step": "carry the chicken drumstick to the bowl",
    "who": "S1",
-   "why": "23 of 25",
+   "why": "3 of 3",
    "continue": [
     2,
     0
@@ -227,12 +227,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -240,7 +240,7 @@
   {
    "step": "lower the chicken drumstick into the bowl",
    "who": "S1",
-   "why": "as part of 'lower the chicken drumstick into the bowl and release': 9 of 9",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -250,12 +250,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -263,7 +263,7 @@
   {
    "step": "release the chicken drumstick",
    "who": "S1",
-   "why": "as part of 'lower the chicken drumstick into the bowl and release': 9 of 9",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -273,20 +273,20 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "reach for the bowl",
-   "who": "S1-CHECK",
-   "why": "24 of 29",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     5,
     0
@@ -296,12 +296,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -309,7 +309,7 @@
   {
    "step": "grasp the bowl",
    "who": "S1",
-   "why": "29 of 32",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -319,12 +319,12 @@
     3
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -332,7 +332,7 @@
   {
    "step": "lift the bowl",
    "who": "S1",
-   "why": "30 of 30",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -342,12 +342,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -355,7 +355,7 @@
   {
    "step": "search for the fridge",
    "who": "S1",
-   "why": "29 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -365,20 +365,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "go to the open fridge",
-   "who": "S1-CHECK",
-   "why": "19 of 26",
+   "who": "S1-RETRY",
+   "why": "2 of 3 at once, 3 with one retry",
    "continue": [
     7,
     3
@@ -388,20 +388,20 @@
     0
    ],
    "rounds": [
+    2,
     0,
-    0,
-    0
+    1
    ],
    "rounds_pattern": [
+    2,
     0,
-    0,
-    0
+    1
    ]
   },
   {
    "step": "carry the bowl into the fridge",
-   "who": "S1",
-   "why": "26 of 30",
+   "who": "YOU",
+   "why": "System1 0 of 3",
    "continue": [
     3,
     1
@@ -412,19 +412,19 @@
    ],
    "rounds": [
     0,
-    0,
+    3,
     0
    ],
    "rounds_pattern": [
     0,
-    0,
+    3,
     0
    ]
   },
   {
    "step": "lower the bowl onto the shelf",
    "who": "S1",
-   "why": "as part of 'lower the bowl onto the shelf and release': 25 of 25",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -434,20 +434,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
   {
    "step": "release the bowl",
    "who": "S1",
-   "why": "as part of 'lower the bowl onto the shelf and release': 25 of 25",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -462,15 +462,15 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "retract the arm from the fridge",
-   "who": "YOU",
-   "why": "System1 9 of 26",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     2,
     26
@@ -480,12 +480,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]

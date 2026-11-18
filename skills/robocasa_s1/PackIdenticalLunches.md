@@ -25,12 +25,12 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 20 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 | 21 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
 | 22 | `go to the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
-| 23 | `reach for the remaining lime` | System1 | the open hand is just at the remaining lime, not touching or pushing it |
+| 23 | `reach for the remaining lime` | System1, often needs one `continue to` | the open hand is just at the remaining lime, not touching or pushing it |
 | 24 | `grasp the lime` | System1 | the fingers are closed around the lime (`state().holding`, the wrist picture) |
 | 25 | `lift the lime` | System1 | the lime is clear of what it stood on, still in the fingers |
 | 26 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
 | 27 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
-| 28 | `carry the lime to the right tupperware` | System1 | the lime is still held and near the right tupperware - not yet in place: the next step puts it there |
+| 28 | `carry the lime to the right tupperware` | System1, often needs one `continue to` | the lime is still held and near the right tupperware - not yet in place: the next step puts it there |
 | 29 | `lower the lime into the right tupperware` | System1 | the lime is down inside the right tupperware, still in the fingers |
 | 30 | `release the lime` | System1 | the fingers are open and the lime stayed where it was set |
 | 31 | `retract the arm from the tupperware` | System1 | the hand is clear of the fixture, nothing came with it |

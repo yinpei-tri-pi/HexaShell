@@ -4,7 +4,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | # | step | who | check after it |
 |---|---|---|---|
 | 1 | `reposition the base to align with the drawer` | System1 | it did what the words say |
-| 2 | `reach to the drawer handle` | System1 | the open hand is just at the drawer handle, not touching or pushing it |
+| 2 | `reach to the drawer handle` | System1, often needs one `continue to` | the open hand is just at the drawer handle, not touching or pushing it |
 | 3 | `pull the drawer open` | System1 | the drawer is open wide |
 | 4 | `reach to the measuring cup` | System1 | the open hand is just at the measuring cup, not touching or pushing it |
 | 5 | `grasp the measuring cup` | System1 | the fingers are closed around the measuring cup (`state().holding`, the wrist picture) |

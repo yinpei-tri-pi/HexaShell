@@ -10,7 +10,7 @@
   {
    "step": "reach for the mug",
    "who": "S1",
-   "why": "3 of 3",
+   "why": "6 of 6",
    "continue": [
     8,
     0
@@ -20,12 +20,12 @@
     0
    ],
    "rounds": [
-    3,
+    6,
     0,
     0
    ],
    "rounds_pattern": [
-    3,
+    6,
     0,
     0
    ]
@@ -33,7 +33,7 @@
   {
    "step": "grasp the mug",
    "who": "S1",
-   "why": "3 of 3",
+   "why": "6 of 6",
    "continue": [
     0,
     0
@@ -43,12 +43,12 @@
     0
    ],
    "rounds": [
-    3,
+    6,
     0,
     0
    ],
    "rounds_pattern": [
-    3,
+    6,
     0,
     0
    ]
@@ -56,7 +56,7 @@
   {
    "step": "lift the mug",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -66,12 +66,12 @@
     0
    ],
    "rounds": [
-    9,
+    12,
     0,
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "carry the mug to the coffee machine dispenser",
    "who": "S1-RETRY",
-   "why": "4 of 9 at once, 8 with one retry",
+   "why": "7 of 12 at once, 11 with one retry",
    "continue": [
     0,
     0
@@ -89,12 +89,12 @@
     0
    ],
    "rounds": [
-    4,
+    7,
     1,
     4
    ],
    "rounds_pattern": [
-    4,
+    7,
     1,
     4
    ]
@@ -148,7 +148,7 @@
   {
    "step": "retract the arm",
    "who": "S1",
-   "why": "4 of 4",
+   "why": "7 of 7",
    "continue": [
     2,
     18
@@ -158,12 +158,12 @@
     0
    ],
    "rounds": [
-    4,
+    7,
     0,
     0
    ],
    "rounds_pattern": [
-    4,
+    7,
     0,
     0
    ]

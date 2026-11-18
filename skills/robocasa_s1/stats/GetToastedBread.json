@@ -10,7 +10,7 @@
   {
    "step": "reach to the toaster lever",
    "who": "S1-ONCE",
-   "why": "System1 30 of 30",
+   "why": "System1 0 of 3",
    "continue": [
     0,
     0
@@ -21,19 +21,19 @@
    ],
    "rounds": [
     0,
-    0,
+    3,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    3,
+    3,
     0
    ]
   },
   {
    "step": "push the toaster lever down",
    "who": "S1-ONCE",
-   "why": "System1 30 of 30",
+   "why": "System1 3 of 3",
    "continue": [
     0,
     0
@@ -43,12 +43,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -56,7 +56,7 @@
   {
    "step": "retract the arm from the toaster lever",
    "who": "S1-ONCE",
-   "why": "System1 5 of 5",
+   "why": "System1 3 of 3",
    "continue": [
     0,
     0
@@ -66,20 +66,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "move over the toaster",
-   "who": "YOU",
-   "why": "as part of 'move over the toaster and wait for the bread': System1 2 of 4",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -89,12 +89,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -125,7 +125,7 @@
   {
    "step": "reach to the bread",
    "who": "S1",
-   "why": "as part of 'reach and grasp the bread': 27 of 27",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -135,20 +135,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    3,
+    3,
     0
    ]
   },
   {
    "step": "grasp the bread",
    "who": "S1",
-   "why": "as part of 'reach and grasp the bread': 27 of 27",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -158,12 +158,12 @@
     1
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -193,8 +193,8 @@
   },
   {
    "step": "search for the plate on the dining counter",
-   "who": "S1",
-   "why": "29 of 30",
+   "who": "S1-RETRY",
+   "why": "1 of 3 at once, 3 with one retry",
    "continue": [
     1,
     0
@@ -204,20 +204,20 @@
     0
    ],
    "rounds": [
+    1,
     0,
-    0,
-    0
+    2
    ],
    "rounds_pattern": [
+    1,
     0,
-    0,
-    0
+    2
    ]
   },
   {
    "step": "go to the plate on the dining counter",
-   "who": "S1",
-   "why": "29 of 30",
+   "who": "S1-RETRY",
+   "why": "1 of 3 at once, 3 with one retry",
    "continue": [
     1,
     0
@@ -227,20 +227,20 @@
     0
    ],
    "rounds": [
+    1,
     0,
-    0,
-    0
+    2
    ],
    "rounds_pattern": [
+    1,
     0,
-    0,
-    0
+    2
    ]
   },
   {
    "step": "carry the bread to the plate",
-   "who": "YOU",
-   "why": "System1 16 of 27",
+   "who": "S1",
+   "why": "few tries seen",
    "continue": [
     11,
     0
@@ -250,20 +250,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
   {
    "step": "lower the bread onto the plate",
-   "who": "S1",
-   "why": "as part of 'lower the bread onto the plate and release': 30 of 30",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     0,
     0
@@ -273,13 +273,13 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    2,
     0
    ]
   },
@@ -319,12 +319,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    2,
     0,
     0
    ]

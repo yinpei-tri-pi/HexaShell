@@ -72,8 +72,8 @@ def test_labels_required_and_sticky():
         assert "Saying the step" in labels and "robot.s1" not in labels
         exc = _failed(lambda: host.dispatch("goto", (), {"by": (0, 0, 0.02)}), "RobotError")
         assert "subgoal=" in exc.text and session.step == 0
-        m = host.dispatch("goto", (), {"by": (0, 0, 0.02), "subgoal": "lift the box"})
-        assert m.ok and host.label == "lift the box" and session.kitchen.label == ("lift the box", "agent")
+        m = host.dispatch("goto", (), {"by": (0, 0, 0.02), "subgoal": "reach to the box"})
+        assert m.ok and host.label == "reach to the box" and session.kitchen.label == ("reach to the box", "agent")
         host.dispatch("wait", (3,), {})  # no subgoal: the last one goes on
         g = host.dispatch("gripper", ("close",), {"subgoal": "Grasp The Box"})
         assert any("lowercase" in n for n in g.notes), g.notes
@@ -81,7 +81,7 @@ def test_labels_required_and_sticky():
         assert isinstance(sg, R.Subgoal) and sg.text == "Grasp The Box"
         rows = _states(rec)
         assert rows and all(r.get("subgoal") for r in rows), rows[:2]
-        assert {r["subgoal"] for r in rows} == {"lift the box", "Grasp The Box"}
+        assert {r["subgoal"] for r in rows} == {"reach to the box", "Grasp The Box"}
     finally:
         session.close()
 
@@ -96,16 +96,16 @@ def test_s1_runs_and_hands_back():
         assert host.labels_required and session.prompt_variant() == "s1"
         assert "robot.s1" in card.system_prompt("robocasa", "s1") and "Saying the step" in card.system_prompt("robocasa", "s1")
         z0 = float(host._tcp()[2, 3])
-        r = host.dispatch("s1", ("lift the box",), {})
+        r = host.dispatch("s1", ("reach to the box",), {})
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
         assert float(host._tcp()[2, 3]) > z0 + 0.03, (z0, host._tcp()[2, 3])
         assert "System1 judged it done" in str(r) and "steps left" in str(r)
         assert any(n.startswith("the hand moved") for n in r.notes), r.notes
         # the request is System1's training contract
         q = fake.requests[0]
-        assert q["prompt"] == "lift the box" and q["task_goal"] == "pick up the red box from the counter"
+        assert q["prompt"] == "reach to the box" and q["task_goal"] == "pick up the red box from the counter"
         assert q["quality"] == "Success" and q["executed_step"] == 0 and q["gripper_flag"] == "Open"
-        assert q["est_length"] == S1.est_length("lift the box")[0]
+        assert q["est_length"] == S1.est_length("reach to the box")[0]
         assert q["observation/wrist"].shape == (224, 224, 3) and q["observation/anchor_wrist"].shape == (224, 224, 3)
         assert q["observation/state"].shape == (16,) and q["observation/anchor_state"].shape == (16,)
         if len(fake.requests) > 1:  # later queries keep the anchor of the call's start
@@ -113,12 +113,12 @@ def test_s1_runs_and_hands_back():
             assert fake.requests[1]["executed_step"] == S1.REPLAN_STEPS
         # rows of System1's steps carry its subgoal and who moved
         rows = _states(rec)
-        assert rows and all(x["subgoal"] == "lift the box" and x["by"] == "s1" for x in rows), rows[:2]
+        assert rows and all(x["subgoal"] == "reach to the box" and x["by"] == "s1" for x in rows), rows[:2]
         # the next motion (no subgoal: the same one goes on, by the agent) starts where System1 left the hand
         at = host._tcp()[:3, 3].copy()
         m = host.dispatch("goto", (), {"by": (0, 0, 0.0)})
         assert m.ok and np.allclose(m.at, at, atol=0.003), (m.at, at)
-        assert _states(rec)[-1]["by"] == "agent" and _states(rec)[-1]["subgoal"] == "lift the box"
+        assert _states(rec)[-1]["by"] == "agent" and _states(rec)[-1]["subgoal"] == "reach to the box"
     finally:
         session.close()
 
@@ -138,12 +138,15 @@ def test_s1_budget_gripper_and_unavailable():
         assert fake.requests[-1]["gripper_flag"] == "Close"  # the fingers were commanded closed
         fake.grip = -1.0
         host.dispatch("gripper", ("open",), {})
+        exc = _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "ValueError")  # empty fingers: refused
+        assert "hold nothing" in exc.text and "grasp it again" in exc.text
+        host.holding = None  # not known (a light hold, or mid-close): it runs, and says so when it ends empty
         r = host.dispatch("s1", ("lift the box",), {"steps": 10})
         assert any("hold nothing" in n for n in r.notes), r.notes
         _failed(lambda: host.dispatch("s1", ("grasp the box",), {"steps": 999}), "ValueError")
         _failed(lambda: host.dispatch("s1", ("",), {}), "ValueError")
         fake.fail = True
-        exc = _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "RobotError")
+        exc = _failed(lambda: host.dispatch("s1", ("reach to the box",), {}), "RobotError")
         assert "not reachable" in exc.text and "other robot calls" in exc.text
     finally:
         session.close()
@@ -158,17 +161,17 @@ def test_one_s1_step_per_cell():
         host = session.host
         session.cell_started(1)
         host.dispatch("goto", (), {"by": (0, 0, 0.01), "subgoal": "reach to the box"})  # before System1: fine
-        host.dispatch("s1", ("lift the box",), {})
+        host.dispatch("s1", ("reach to the box",), {})
         host.dispatch("state", (), {})  # looking and reading: fine
-        for name, args, kw in (("s1", ("lift the box",), {}), ("goto", (), {"by": (0, 0, 0.01)}),
+        for name, args, kw in (("s1", ("reach to the box",), {}), ("goto", (), {"by": (0, 0, 0.01)}),
                                ("gripper", ("open",), {})):
             exc = _failed(lambda: host.dispatch(name, args, kw), "RobotError")
             assert "already did a step in this cell" in exc.text and "'continue to <step>'" in exc.text
         session.cell_started(2)
-        assert host.dispatch("s1", ("continue to lift the box",), {}).steps >= 0
+        assert host.dispatch("s1", ("continue to reach to the box",), {}).steps >= 0
         session.cell_started(3)
         fake.fail = True
-        _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "RobotError")
+        _failed(lambda: host.dispatch("s1", ("reach to the box",), {}), "RobotError")
         assert host.dispatch("goto", (), {"by": (0, 0, 0.01)}).ok  # System1 never moved: the cell goes on
     finally:
         session.close()
@@ -183,7 +186,7 @@ def test_s1_ends_with_the_episode():
         from hexashell.kernel.host import Stop
 
         try:
-            session.host.dispatch("s1", ("lift the box",), {})
+            session.host.dispatch("s1", ("reach to the box",), {})
             raise AssertionError("no Stop")
         except Stop:
             pass

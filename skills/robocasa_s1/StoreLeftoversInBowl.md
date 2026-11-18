@@ -15,15 +15,15 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 10 | `carry the chicken drumstick to the bowl` | System1 | the chicken drumstick is still held and near the bowl - not yet in place: the next step puts it there |
 | 11 | `lower the chicken drumstick into the bowl` | System1 | the chicken drumstick is down inside the bowl, still in the fingers |
 | 12 | `release the chicken drumstick` | System1 | the fingers are open and the chicken drumstick stayed where it was set |
-| 13 | `reach for the bowl` | System1, check closely | the open hand is just at the bowl, not touching or pushing it |
+| 13 | `reach for the bowl` | System1 | the open hand is just at the bowl, not touching or pushing it |
 | 14 | `grasp the bowl` | System1 | the fingers are closed around the bowl (`state().holding`, the wrist picture) |
 | 15 | `lift the bowl` | System1 | the bowl is clear of what it stood on, still in the fingers |
 | 16 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
-| 17 | `go to the open fridge` | System1, check closely | the open fridge is ahead of the base, in view of the cameras |
-| 18 | `carry the bowl into the fridge` | System1 | the bowl is still held and near the fridge - not yet in place: the next step puts it there |
+| 17 | `go to the open fridge` | System1, often needs one `continue to` | the open fridge is ahead of the base, in view of the cameras |
+| 18 | `carry the bowl into the fridge` | you | the bowl is still held and near the fridge - not yet in place: the next step puts it there |
 | 19 | `lower the bowl onto the shelf` | System1 | the bowl is down on the shelf, still in the fingers |
 | 20 | `release the bowl` | System1 | the fingers are open and the bowl stayed where it was set |
-| 21 | `retract the arm from the fridge` | you | the hand is clear of the fixture, nothing came with it |
+| 21 | `retract the arm from the fridge` | System1 | the hand is clear of the fixture, nothing came with it |
 
 If a step goes wrong:
 
@@ -34,6 +34,7 @@ If a step goes wrong:
 - `lower the carrot into the bowl` stopped partway: `continue to lower the carrot into the bowl`
 - `search for the fridge` stopped partway: `continue to search for the fridge`
 - `go to the open fridge` stopped partway: `continue to go to the open fridge`
+- `retract the arm from the fridge` stopped partway: finish it yourself (System1 seldom finishes it from there)
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:

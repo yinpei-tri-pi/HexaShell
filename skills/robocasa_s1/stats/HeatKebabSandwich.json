@@ -10,7 +10,7 @@
   {
    "step": "reach to the kebab skewer",
    "who": "S1",
-   "why": "18 of 18",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -20,20 +20,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    7,
     0
    ]
   },
   {
    "step": "grasp the kebab skewer",
    "who": "S1",
-   "why": "23 of 24",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -43,12 +43,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -56,7 +56,7 @@
   {
    "step": "lift the kebab skewer",
    "who": "S1",
-   "why": "as part of 'lift and carry the kebab skewer to the toaster oven': 18 of 19",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -66,12 +66,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "carry the kebab skewer to the toaster oven",
    "who": "S1",
-   "why": "11 of 11",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -89,20 +89,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    2,
     0
    ]
   },
   {
    "step": "lower the kebab skewer into the toaster oven",
-   "who": "S1",
-   "why": "as part of 'lower the kebab skewer into the toaster oven and release': 27 of 27",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     0,
     0
@@ -112,20 +112,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    4,
     0
    ]
   },
   {
    "step": "release the kebab skewer",
    "who": "S1",
-   "why": "as part of 'lower the kebab skewer into the toaster oven and release': 27 of 27",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -135,20 +135,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "reach to the baguette bread",
-   "who": "S1",
-   "why": "16 of 17",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     1,
     0
@@ -158,20 +158,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    7,
     0
    ]
   },
   {
    "step": "grasp the baguette bread",
    "who": "S1",
-   "why": "26 of 28",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -181,12 +181,12 @@
     2
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -194,7 +194,7 @@
   {
    "step": "lift the baguette bread",
    "who": "S1",
-   "why": "as part of 'lift and carry the baguette bread to the toaster oven': 26 of 26",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -204,12 +204,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -228,19 +228,19 @@
    ],
    "rounds": [
     0,
-    0,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    2,
     0
    ]
   },
   {
    "step": "lower the baguette bread into the toaster oven",
-   "who": "S1",
-   "why": "as part of 'lower the baguette bread into the toaster oven and release': 29 of 29",
+   "who": "YOU",
+   "why": "System1 1 of 5",
    "continue": [
     0,
     0
@@ -251,19 +251,19 @@
    ],
    "rounds": [
     0,
-    0,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    4,
     0
    ]
   },
   {
    "step": "release the baguette bread",
    "who": "S1",
-   "why": "as part of 'lower the baguette bread into the toaster oven and release': 29 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -278,15 +278,15 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "reach to the toaster oven door handle",
-   "who": "S1",
-   "why": "24 of 27",
+   "who": "YOU",
+   "why": "System1 0 of 3",
    "continue": [
     3,
     0
@@ -297,19 +297,19 @@
    ],
    "rounds": [
     0,
-    0,
+    3,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    7,
     0
    ]
   },
   {
    "step": "push the toaster oven door closed",
-   "who": "S1",
-   "why": "29 of 30",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     1,
     0
@@ -319,20 +319,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    2,
     0
    ]
   },
   {
    "step": "reach to the toaster oven timer knob",
    "who": "S1-ONCE",
-   "why": "System1 15 of 30",
+   "why": "System1 1 of 3",
    "continue": [
     10,
     5
@@ -342,13 +342,13 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    7,
     0
    ]
   },
@@ -370,8 +370,8 @@
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   }

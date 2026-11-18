@@ -20,12 +20,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -43,12 +43,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -66,12 +66,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "search for the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 40",
+   "why": "8 of 8",
    "continue": [
     0,
     0
@@ -89,12 +89,12 @@
     0
    ],
    "rounds": [
-    0,
+    8,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -102,7 +102,7 @@
   {
    "step": "go to the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 41",
+   "why": "4 of 4",
    "continue": [
     1,
     0
@@ -112,18 +112,41 @@
     0
    ],
    "rounds": [
-    0,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
   },
   {
    "step": "carry the lime to the left tupperware",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the lime into the left tupperware",
    "who": "S1",
    "why": "few tries seen",
    "continue": [
@@ -135,43 +158,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
-    0
-   ],
-   "rounds_pattern": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "step": "lower the lime into the left tupperware",
-   "who": "S1",
-   "why": "as part of 'lower the lime into the left tupperware and release': 3 of 3",
-   "continue": [
-    0,
-    0
-   ],
-   "again": [
-    0,
-    0
-   ],
-   "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    4,
+    1,
     0
    ]
   },
   {
    "step": "release the lime",
    "who": "S1",
-   "why": "as part of 'lower the lime into the left tupperware and release': 3 of 3",
+   "why": "7 of 7",
    "continue": [
     0,
     0
@@ -181,12 +181,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    7,
     0,
     0
    ]
@@ -194,7 +194,7 @@
   {
    "step": "retract the arm from the left tupperware",
    "who": "S1",
-   "why": "28 of 28",
+   "why": "4 of 4",
    "continue": [
     0,
     0
@@ -204,12 +204,12 @@
     0
    ],
    "rounds": [
-    0,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    4,
     0,
     0
    ]
@@ -217,7 +217,7 @@
   {
    "step": "search for the fridge",
    "who": "S1",
-   "why": "76 of 76",
+   "why": "8 of 9",
    "continue": [
     0,
     0
@@ -227,20 +227,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    8,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    8,
+    2,
     0
    ]
   },
   {
    "step": "go to the fridge",
    "who": "S1",
-   "why": "73 of 75",
+   "why": "9 of 9",
    "continue": [
     2,
     0
@@ -250,12 +250,12 @@
     0
    ],
    "rounds": [
-    0,
+    9,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -278,7 +278,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    2,
     0,
     0
    ]
@@ -301,7 +301,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -332,7 +332,7 @@
   {
    "step": "search for the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 40",
+   "why": "8 of 8",
    "continue": [
     0,
     0
@@ -342,12 +342,12 @@
     0
    ],
    "rounds": [
-    0,
+    8,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -355,7 +355,7 @@
   {
    "step": "go to the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 41",
+   "why": "4 of 4",
    "continue": [
     1,
     0
@@ -365,18 +365,41 @@
     0
    ],
    "rounds": [
-    0,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
   },
   {
    "step": "carry the drumstick to the left tupperware",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the drumstick into the left tupperware",
    "who": "S1",
    "why": "few tries seen",
    "continue": [
@@ -393,38 +416,15 @@
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "step": "lower the drumstick into the left tupperware",
-   "who": "S1",
-   "why": "as part of 'lower the drumstick into the left tupperware and release': few tries seen",
-   "continue": [
-    0,
-    0
-   ],
-   "again": [
-    0,
-    0
-   ],
-   "rounds": [
-    0,
-    0,
-    0
-   ],
-   "rounds_pattern": [
-    0,
-    0,
+    4,
+    1,
     0
    ]
   },
   {
    "step": "release the drumstick",
    "who": "S1",
-   "why": "as part of 'lower the drumstick into the left tupperware and release': few tries seen",
+   "why": "7 of 7",
    "continue": [
     0,
     0
@@ -439,7 +439,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    7,
     0,
     0
    ]
@@ -457,12 +457,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    2,
     0,
     0
    ]
@@ -470,7 +470,7 @@
   {
    "step": "search for the fridge",
    "who": "S1",
-   "why": "76 of 76",
+   "why": "8 of 9",
    "continue": [
     0,
     0
@@ -480,20 +480,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    8,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    8,
+    2,
     0
    ]
   },
   {
    "step": "go to the fridge",
    "who": "S1",
-   "why": "73 of 75",
+   "why": "9 of 9",
    "continue": [
     2,
     0
@@ -503,20 +503,20 @@
     0
    ],
    "rounds": [
-    0,
+    9,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
   },
   {
    "step": "reach for the remaining lime",
-   "who": "S1",
-   "why": "few tries seen",
+   "who": "S1-RETRY",
+   "why": "0 of 3 at once, 3 with one retry",
    "continue": [
     0,
     0
@@ -528,12 +528,12 @@
    "rounds": [
     0,
     0,
-    0
+    1
    ],
    "rounds_pattern": [
     0,
     0,
-    0
+    3
    ]
   },
   {
@@ -549,12 +549,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -572,12 +572,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -585,7 +585,7 @@
   {
    "step": "search for the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 40",
+   "why": "8 of 8",
    "continue": [
     0,
     0
@@ -595,12 +595,12 @@
     0
    ],
    "rounds": [
-    0,
+    8,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -608,7 +608,7 @@
   {
    "step": "go to the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 41",
+   "why": "4 of 4",
    "continue": [
     1,
     0
@@ -618,18 +618,41 @@
     0
    ],
    "rounds": [
-    0,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
   },
   {
    "step": "carry the lime to the right tupperware",
+   "who": "S1-RETRY",
+   "why": "4 of 6 at once, 6 with one retry",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    2
+   ]
+  },
+  {
+   "step": "lower the lime into the right tupperware",
    "who": "S1",
    "why": "few tries seen",
    "continue": [
@@ -641,43 +664,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
-    0
-   ],
-   "rounds_pattern": [
-    0,
-    0,
-    0
-   ]
-  },
-  {
-   "step": "lower the lime into the right tupperware",
-   "who": "S1",
-   "why": "as part of 'lower the lime into the right tupperware and release': 3 of 3",
-   "continue": [
-    0,
-    0
-   ],
-   "again": [
-    0,
-    0
-   ],
-   "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    3,
+    1,
     0
    ]
   },
   {
    "step": "release the lime",
    "who": "S1",
-   "why": "as part of 'lower the lime into the left tupperware and release': 3 of 3",
+   "why": "7 of 7",
    "continue": [
     0,
     0
@@ -687,12 +687,12 @@
     0
    ],
    "rounds": [
-    0,
+    2,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    7,
     0,
     0
    ]
@@ -710,12 +710,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    1,
     0,
     0
    ]
@@ -723,7 +723,7 @@
   {
    "step": "search for the fridge",
    "who": "S1",
-   "why": "76 of 76",
+   "why": "8 of 9",
    "continue": [
     0,
     0
@@ -733,20 +733,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    8,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    8,
+    2,
     0
    ]
   },
   {
    "step": "go to the fridge",
    "who": "S1",
-   "why": "73 of 75",
+   "why": "9 of 9",
    "continue": [
     2,
     0
@@ -756,12 +756,12 @@
     0
    ],
    "rounds": [
-    0,
+    9,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    9,
     0,
     0
    ]
@@ -786,7 +786,7 @@
    "rounds_pattern": [
     0,
     0,
-    0
+    3
    ]
   },
   {
@@ -807,7 +807,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -838,7 +838,7 @@
   {
    "step": "search for the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 40",
+   "why": "8 of 8",
    "continue": [
     0,
     0
@@ -848,12 +848,12 @@
     0
    ],
    "rounds": [
-    0,
+    8,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    12,
     0,
     0
    ]
@@ -861,7 +861,7 @@
   {
    "step": "go to the tupperwares on the counter",
    "who": "S1",
-   "why": "40 of 41",
+   "why": "4 of 4",
    "continue": [
     1,
     0
@@ -871,12 +871,12 @@
     0
    ],
    "rounds": [
-    0,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
@@ -899,15 +899,15 @@
     0
    ],
    "rounds_pattern": [
+    4,
     0,
-    0,
-    0
+    2
    ]
   },
   {
    "step": "lower the chicken drumstick into the right tupperware",
    "who": "S1",
-   "why": "as part of 'lower the chicken drumstick into the right tupperware and release': 13 of 13",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -922,15 +922,15 @@
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    3,
+    1,
     0
    ]
   },
   {
    "step": "release the chicken drumstick",
    "who": "S1",
-   "why": "as part of 'lower the chicken drumstick into the right tupperware and release': 13 of 13",
+   "why": "7 of 7",
    "continue": [
     0,
     0
@@ -945,7 +945,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    7,
     0,
     0
    ]
@@ -953,7 +953,7 @@
   {
    "step": "retract the arm from the right tupperware",
    "who": "S1",
-   "why": "23 of 23",
+   "why": "5 of 5",
    "continue": [
     0,
     0
@@ -963,12 +963,12 @@
     0
    ],
    "rounds": [
-    0,
+    5,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    5,
     0,
     0
    ]

@@ -196,6 +196,12 @@ class CasaHost(ArmHost):
                 raise Refused(f"s1(steps=...): a whole number 1..{S1.MAX_STEPS}") from None
             if not 0 < cap <= S1.MAX_STEPS:
                 raise Refused(f"s1(steps=...): a whole number 1..{S1.MAX_STEPS}")
+        verb = S1.base_step(text).split(" ", 1)[0]
+        if verb in ("lift", "carry", "bring") and self.holding is False:
+            # in learn4 System1 'carried' and 'lowered' an empty hand after a grasp that had not held, 15 times
+            raise Refused(f"robot.s1('{text}') did not run: the fingers hold nothing (robot.state().holding is False), "
+                          "so there is nothing to lift or carry. Look where the thing is (it may have slipped out or "
+                          "never been grasped), then reach to it and grasp it again")
         notes = S1.style_notes(text)
         self.s1_cell = self.cell
         self._set_label(text, "s1")

@@ -10,7 +10,7 @@
   {
    "step": "reposition the base to align with the drawer",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -20,20 +20,20 @@
     0
    ],
    "rounds": [
-    9,
+    12,
     0,
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
   },
   {
    "step": "reach to the drawer handle",
-   "who": "S1",
-   "why": "8 of 9",
+   "who": "S1-RETRY",
+   "why": "10 of 12 at once, 12 with one retry",
    "continue": [
     1,
     0
@@ -43,20 +43,20 @@
     0
    ],
    "rounds": [
-    8,
-    0,
-    1
-   ],
-   "rounds_pattern": [
-    16,
+    10,
     0,
     2
+   ],
+   "rounds_pattern": [
+    21,
+    0,
+    3
    ]
   },
   {
    "step": "pull the drawer open",
    "who": "S1",
-   "why": "23 of 23",
+   "why": "4 of 4",
    "continue": [
     0,
     0
@@ -66,12 +66,12 @@
     0
    ],
    "rounds": [
-    2,
+    4,
     0,
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -94,9 +94,9 @@
     0
    ],
    "rounds_pattern": [
-    16,
+    21,
     0,
-    2
+    3
    ]
   },
   {
@@ -117,7 +117,7 @@
     0
    ],
    "rounds_pattern": [
-    7,
+    10,
     2,
     0
    ]
@@ -140,7 +140,7 @@
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -163,7 +163,7 @@
     0
    ],
    "rounds_pattern": [
-    4,
+    7,
     3,
     2
    ]
@@ -186,7 +186,7 @@
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -209,7 +209,7 @@
     0
    ],
    "rounds_pattern": [
-    7,
+    8,
     0,
     0
    ]
@@ -217,7 +217,7 @@
   {
    "step": "retract the arm",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -227,12 +227,12 @@
     0
    ],
    "rounds": [
-    9,
+    12,
     0,
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]

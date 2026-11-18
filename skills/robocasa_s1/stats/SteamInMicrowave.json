@@ -9,8 +9,8 @@
  "steps": [
   {
    "step": "reach to the eggplant",
-   "who": "S1",
-   "why": "as part of 'reach and grasp the eggplant': few tries seen",
+   "who": "S1-CHECK",
+   "why": "9 of 12",
    "continue": [
     0,
     0
@@ -20,20 +20,20 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    9,
+    3,
     0
    ]
   },
   {
    "step": "grasp the eggplant",
-   "who": "S1",
-   "why": "as part of 'reach and grasp the eggplant': few tries seen",
+   "who": "S1-CHECK",
+   "why": "5 of 6",
    "continue": [
     0,
     0
@@ -43,20 +43,20 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    1,
     0
    ]
   },
   {
    "step": "lift the eggplant",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "6 of 6",
    "continue": [
     0,
     0
@@ -66,12 +66,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "carry the eggplant to the bowl",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "3 of 3",
    "continue": [
     1,
     0
@@ -89,12 +89,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -102,7 +102,7 @@
   {
    "step": "lower the eggplant into the bowl",
    "who": "S1",
-   "why": "as part of 'lower the eggplant into the bowl and release': few tries seen",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -112,12 +112,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -135,12 +135,12 @@
     0
    ],
    "rounds": [
-    0,
+    1,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    2,
     0,
     0
    ]
@@ -148,7 +148,7 @@
   {
    "step": "reach to the bowl",
    "who": "S1",
-   "why": "as part of 'reach and grasp the bowl': 28 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -158,20 +158,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    9,
+    3,
     0
    ]
   },
   {
    "step": "grasp the bowl",
    "who": "S1",
-   "why": "as part of 'reach and grasp the bowl': 28 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -181,20 +181,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    5,
+    1,
     0
    ]
   },
   {
    "step": "lift the bowl",
    "who": "S1",
-   "why": "30 of 30",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -204,12 +204,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -217,7 +217,7 @@
   {
    "step": "search for the microwave",
    "who": "S1",
-   "why": "30 of 30",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -227,20 +227,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
-    0
+    1,
+    1,
+    1
    ],
    "rounds_pattern": [
-    0,
-    0,
-    0
+    1,
+    1,
+    1
    ]
   },
   {
    "step": "go to the microwave",
    "who": "S1",
-   "why": "30 of 30",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -250,20 +250,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
   {
    "step": "carry the bowl into the microwave",
    "who": "S1",
-   "why": "28 of 30",
+   "why": "few tries seen",
    "continue": [
     2,
     0
@@ -273,20 +273,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
   {
    "step": "lower the bowl",
    "who": "S1",
-   "why": "as part of 'lower the bowl and release it': 8 of 8",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -296,13 +296,13 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
@@ -324,7 +324,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    2,
     0,
     0
    ]
@@ -332,7 +332,7 @@
   {
    "step": "retract the arm from the microwave",
    "who": "S1",
-   "why": "29 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -342,12 +342,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -355,7 +355,7 @@
   {
    "step": "reach to the microwave door",
    "who": "S1",
-   "why": "15 of 16",
+   "why": "few tries seen",
    "continue": [
     1,
     0
@@ -365,20 +365,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    9,
+    3,
     0
    ]
   },
   {
    "step": "push the microwave door closed",
-   "who": "S1",
-   "why": "29 of 30",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     1,
     0
@@ -388,20 +388,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    2,
     0
    ]
   },
   {
    "step": "retract the arm from the door",
    "who": "S1",
-   "why": "few tries seen",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -411,12 +411,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -424,7 +424,7 @@
   {
    "step": "reach to the microwave start button",
    "who": "S1-ONCE",
-   "why": "System1 16 of 23",
+   "why": "System1 1 of 3",
    "continue": [
     7,
     0
@@ -434,13 +434,13 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    9,
+    3,
     0
    ]
   }

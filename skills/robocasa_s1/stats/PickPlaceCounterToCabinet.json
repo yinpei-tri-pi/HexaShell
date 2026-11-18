@@ -10,7 +10,7 @@
   {
    "step": "reach for the milk",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -25,7 +25,7 @@
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -33,7 +33,7 @@
   {
    "step": "grasp the milk",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -48,7 +48,7 @@
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -56,7 +56,7 @@
   {
    "step": "lift the milk",
    "who": "S1",
-   "why": "as part of 'lift and carry the milk to the cabinet': few tries seen",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -71,7 +71,7 @@
     0
    ],
    "rounds_pattern": [
-    2,
+    3,
     0,
     0
    ]
@@ -79,7 +79,7 @@
   {
    "step": "carry the milk to the cabinet",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     0
@@ -94,7 +94,7 @@
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]
@@ -119,7 +119,7 @@
    "rounds_pattern": [
     1,
     1,
-    1
+    2
    ]
   },
   {
@@ -148,7 +148,7 @@
   {
    "step": "retract the arm from the cabinet",
    "who": "S1",
-   "why": "9 of 9",
+   "why": "12 of 12",
    "continue": [
     0,
     12
@@ -158,12 +158,12 @@
     0
    ],
    "rounds": [
-    9,
+    12,
     0,
     0
    ],
    "rounds_pattern": [
-    9,
+    12,
     0,
     0
    ]

@@ -10,7 +10,7 @@
   {
    "step": "back the base up slightly",
    "who": "S1",
-   "why": "29 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -20,20 +20,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "reach to the fridge door handle",
-   "who": "S1-CHECK",
-   "why": "as part of 'reach and grasp the fridge door handle': 8 of 11",
+   "who": "S1",
+   "why": "7 of 8",
    "continue": [
     0,
     0
@@ -48,8 +48,8 @@
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    7,
+    1,
     0
    ]
   },
@@ -71,7 +71,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
@@ -94,7 +94,7 @@
     0
    ],
    "rounds_pattern": [
-    0,
+    5,
     0,
     0
    ]
@@ -102,7 +102,7 @@
   {
    "step": "move the base forward",
    "who": "S1",
-   "why": "21 of 21",
+   "why": "few tries seen",
    "continue": [
     0,
     0
@@ -112,20 +112,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    2,
+    1,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    1,
     0
    ]
   },
   {
    "step": "reach to the lemon wedge",
    "who": "S1",
-   "why": "10 of 11",
+   "why": "3 of 3",
    "continue": [
     0,
     1
@@ -135,20 +135,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    7,
+    1,
     0
    ]
   },
   {
    "step": "grasp the lemon wedge",
    "who": "S1",
-   "why": "15 of 17",
+   "why": "3 of 3",
    "continue": [
     0,
     2
@@ -158,12 +158,12 @@
     1
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
@@ -171,7 +171,7 @@
   {
    "step": "lift the lemon wedge",
    "who": "S1",
-   "why": "as part of 'lift and retract the lemon wedge': 18 of 18",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -181,20 +181,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
   },
   {
    "step": "retract the lemon wedge",
-   "who": "S1",
-   "why": "as part of 'lift and retract the lemon wedge': 18 of 18",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     0,
     0
@@ -204,20 +204,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    4,
+    2,
     0
    ]
   },
   {
    "step": "search for the glass of lemonade on the counter",
    "who": "S1",
-   "why": "8 of 8",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -227,20 +227,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "go to the glass of lemonade on the counter",
-   "who": "S1-CHECK",
-   "why": "8 of 10",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     2,
     0
@@ -250,20 +250,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "carry the lemon wedge to the glass of lemonade",
-   "who": "YOU",
-   "why": "System1 14 of 29",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     14,
     1
@@ -273,20 +273,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
   },
   {
    "step": "lower the lemon wedge into the glass",
-   "who": "S1",
-   "why": "as part of 'lower and release the lemon wedge into the glass': 21 of 21",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     0,
     0
@@ -296,20 +296,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    4,
     0
    ]
   },
   {
    "step": "release the lemon wedge",
    "who": "S1",
-   "why": "as part of 'lower and release the lemon wedge into the glass': 21 of 21",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -319,12 +319,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -332,7 +332,7 @@
   {
    "step": "retract the arm from the glass",
    "who": "S1",
-   "why": "15 of 15",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -342,12 +342,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
@@ -355,7 +355,7 @@
   {
    "step": "reposition the base to the ice bowl",
    "who": "S1",
-   "why": "5 of 5",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -365,20 +365,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    3,
     0,
     0
    ]
   },
   {
    "step": "reach to an ice cube",
-   "who": "S1",
-   "why": "7 of 8",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     1,
     0
@@ -388,20 +388,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    1,
+    2,
     0
    ]
   },
   {
    "step": "grasp the ice cube",
    "who": "S1",
-   "why": "28 of 30",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -411,12 +411,12 @@
     2
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    11,
     0,
     0
    ]
@@ -424,7 +424,7 @@
   {
    "step": "lift the ice cube",
    "who": "S1",
-   "why": "29 of 29",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -434,20 +434,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
   },
   {
    "step": "carry the ice cube to the glass of lemonade",
-   "who": "S1-CHECK",
-   "why": "17 of 28",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     10,
     1
@@ -457,20 +457,20 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
   },
   {
    "step": "lower the ice cube into the glass",
-   "who": "S1",
-   "why": "as part of 'lower and release the ice cube into the glass': 16 of 16",
+   "who": "YOU",
+   "why": "System1 1 of 3",
    "continue": [
     0,
     0
@@ -480,20 +480,20 @@
     0
    ],
    "rounds": [
-    0,
-    0,
+    1,
+    2,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    2,
+    4,
     0
    ]
   },
   {
    "step": "release the ice cube",
    "who": "S1",
-   "why": "as part of 'lower and release the ice cube into the glass': 16 of 16",
+   "why": "3 of 3",
    "continue": [
     0,
     0
@@ -503,12 +503,12 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
+    6,
     0,
     0
    ]
@@ -516,7 +516,7 @@
   {
    "step": "retract the arm",
    "who": "S1",
-   "why": "35 of 41",
+   "why": "3 of 3",
    "continue": [
     5,
     1
@@ -526,13 +526,13 @@
     0
    ],
    "rounds": [
-    0,
+    3,
     0,
     0
    ],
    "rounds_pattern": [
-    0,
-    0,
+    4,
+    2,
     0
    ]
   }

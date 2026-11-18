@@ -3,8 +3,8 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 
 | # | step | who | check after it |
 |---|---|---|---|
-| 1 | `reach to the eggplant` | System1 | the open hand is just at the eggplant, not touching or pushing it |
-| 2 | `grasp the eggplant` | System1 | the fingers are closed around the eggplant (`state().holding`, the wrist picture) |
+| 1 | `reach to the eggplant` | System1, check closely | the open hand is just at the eggplant, not touching or pushing it |
+| 2 | `grasp the eggplant` | System1, check closely | the fingers are closed around the eggplant (`state().holding`, the wrist picture) |
 | 3 | `lift the eggplant` | System1 | the eggplant is clear of what it stood on, still in the fingers |
 | 4 | `carry the eggplant to the bowl` | System1 | the eggplant is still held and near the bowl - not yet in place: the next step puts it there |
 | 5 | `lower the eggplant into the bowl` | System1 | the eggplant is down inside the bowl, still in the fingers |
@@ -19,7 +19,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 14 | `release the bowl` | System1 | the fingers are open and the bowl stayed where it was set |
 | 15 | `retract the arm from the microwave` | System1 | the hand is clear of the fixture, nothing came with it |
 | 16 | `reach to the microwave door` | System1 | the open hand is just at the microwave door, not touching or pushing it |
-| 17 | `push the microwave door closed` | System1 | the microwave door is fully shut, no gap |
+| 17 | `push the microwave door closed` | you | the microwave door is fully shut, no gap |
 | 18 | `retract the arm from the door` | System1 | the hand is clear of the fixture, nothing came with it |
 | 19 | `reach to the microwave start button` | System1 once, then you | the hand is at the microwave start button, the one the task names - not a neighbouring one |
 
@@ -32,7 +32,7 @@ If a step goes wrong:
 - `lower the eggplant into the bowl` stopped partway: `continue to lower the eggplant into the bowl`
 - `search for the microwave` stopped partway: `continue to search for the microwave`
 - `go to the microwave` stopped partway: `continue to go to the microwave`
-- `push the microwave door closed` left a gap (the door not latched): one System1 try with `press the microwave door firmly closed`, then finish it yourself
+- `reach to the microwave start button` went to the wrong one or did not take: do it yourself, no retry with System1
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
 One System1 step per cell, then look:

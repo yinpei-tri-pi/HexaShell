@@ -6,15 +6,15 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 | 1 | `reach to the toaster lever` | System1 once, then you | the hand is at the toaster lever, the one the task names - not a neighbouring one |
 | 2 | `push the toaster lever down` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
 | 3 | `retract the arm from the toaster lever` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
-| 4 | `move over the toaster` | you | the open hand is just at the toaster, not touching or pushing it |
+| 4 | `move over the toaster` | System1 | the open hand is just at the toaster, not touching or pushing it |
 | 5 | `wait for the bread` | you | what you wait for happened (look between `robot.wait(n)` calls of 50-100 steps) |
 | 6 | `reach to the bread` | System1 | the open hand is just at the bread, not touching or pushing it |
 | 7 | `grasp the bread` | System1 | the fingers are closed around the bread (`state().holding`, the wrist picture) |
 | 8 | `lift the bread` | System1 | the bread is clear of what it stood on, still in the fingers |
-| 9 | `search for the plate on the dining counter` | System1 | the plate is ahead of the base, in view of the cameras |
-| 10 | `go to the plate on the dining counter` | System1 | the plate is ahead of the base, in view of the cameras |
-| 11 | `carry the bread to the plate` | you | the bread is still held and near the plate - not yet in place: the next step puts it there |
-| 12 | `lower the bread onto the plate` | System1 | the bread is down on the plate, still in the fingers |
+| 9 | `search for the plate on the dining counter` | System1, often needs one `continue to` | the plate is ahead of the base, in view of the cameras |
+| 10 | `go to the plate on the dining counter` | System1, often needs one `continue to` | the plate is ahead of the base, in view of the cameras |
+| 11 | `carry the bread to the plate` | System1 | the bread is still held and near the plate - not yet in place: the next step puts it there |
+| 12 | `lower the bread onto the plate` | you | the bread is down on the plate, still in the fingers |
 | 13 | `release the bread` | System1 | the fingers are open and the bread stayed where it was set |
 | 14 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 
