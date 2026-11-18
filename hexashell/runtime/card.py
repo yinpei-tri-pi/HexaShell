@@ -40,6 +40,10 @@ def system_prompt(bench: str, variant: str | None = None) -> str:
     if variant:
         parts = [folder / f"{p.stem}.{variant}.md" if (folder / f"{p.stem}.{variant}.md").exists() else p
                  for p in parts]
+        # a part only that variant has (``<part>.<variant>.md`` with no ``<part>.md``) joins it, in file-name order
+        stems = {p.stem.split(".")[0] for p in parts}
+        extra = [p for p in sorted(folder.glob(f"*.{variant}.md")) if p.stem.split(".")[0] not in stems]
+        parts = sorted(parts + extra, key=lambda p: p.name)
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in parts) + "\n"
 
 

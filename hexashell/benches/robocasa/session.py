@@ -21,13 +21,21 @@ from .host import FINGER_STROKE_M, CasaHost
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "skills" / "robocasa"
+S1_SKILLS = ROOT / "skills" / "robocasa_s1"
+S1_MODE_TEXT = {
+    "first": ("System1 first: for every step these notes mark S1, call robot.s1 with that step first; take the step "
+              "over with the other calls only when System1 failed at it (after one more try, if the first one came "
+              "close). Steps marked YOU you do yourself from the start."),
+    "guide": ("System1 is one more way to move: the notes say which steps it has done well and which it has not. "
+              "Choose for each step whichever way you expect to work best."),
+}
 CAMERA_WORDS = {"left": "high up behind the base on its left, looking ahead and down",
                 "right": "high up behind the base on its right, looking ahead and down",
                 "wrist": "on the hand, looking where the fingers point"}
 
 
-def skill(task: str) -> str | None:
-    path = SKILLS / f"{task}.md"
+def skill(task: str, folder: Path = SKILLS) -> str | None:
+    path = folder / f"{task}.md"
     return path.read_text(encoding="utf-8").strip() if path.exists() else None
 
 
@@ -44,9 +52,24 @@ class CasaSession(ArmSession):
         self.seed = int(info["eval_seed"])
         self.split = P.split_of(info.get("split"))
         P.task_set(self.task)
+        self.record_trajectory = False
 
     def open_args(self) -> dict[str, Any]:
-        return {"task": self.task, "seed": self.seed, "split": self.split}
+        args = {"task": self.task, "seed": self.seed, "split": self.split}
+        if self.record_trajectory and self.rec is not None:
+            args["record_dir"] = str(Path(self.rec.dir).resolve())
+        return args
+
+    def open(self, settings, rec, attach) -> None:
+        mode = str(settings.s1 or "").strip().lower()
+        self.record_trajectory = bool(settings.trajectory or settings.subgoal_labels
+                                      or mode not in ("", "off", "no", "false", "0", "none"))
+        super().open(settings, rec, attach)
+        self.host.configure(s1=settings.s1, s1_url=settings.s1_url, labels=settings.subgoal_labels)
+
+    def prompt_variant(self) -> str | None:
+        """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``)."""
+        return "s1" if self.host is not None and self.host.s1_mode else None
 
     # -- names -----------------------------------------------------------------------------------
     def record_name(self) -> str | None:
@@ -80,6 +103,13 @@ class CasaSession(ArmSession):
             if text:
                 lines += ["", "## Notes for this task", "", text]
                 used["skill"] = True
+        if host.s1_mode:
+            used["s1"] = host.s1_mode
+            lines += ["", "## System1 on this task", "", S1_MODE_TEXT[host.s1_mode]]
+            text = skill(self.task, S1_SKILLS)
+            if text:
+                lines += ["", text]
+                used["s1_skill"] = True
         return "\n".join(lines) + "\n", used
 
     def result_fields(self, verdict: dict) -> dict[str, Any]:
@@ -91,4 +121,7 @@ class CasaSession(ArmSession):
 
     # -- records ---------------------------------------------------------------------------------
     def row_extra(self, rest: np.ndarray) -> dict[str, Any]:
-        return {"base": [round(float(rest[0]), 5), round(float(rest[1]), 5), round(math.degrees(float(rest[2])), 3)]}
+        out = {"base": [round(float(rest[0]), 5), round(float(rest[1]), 5), round(math.degrees(float(rest[2])), 3)]}
+        if self.host is not None and self.host.label is not None:
+            out["subgoal"], out["by"] = self.host.label, self.host.label_by
+        return out

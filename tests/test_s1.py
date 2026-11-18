@@ -1,0 +1,207 @@
+"""System1 in RoboCasa (robot.s1, subgoal labels): the host against the fake kitchen and a fake System1.
+
+Run from the checkout, in the policy environment: ``python -m pytest -q tests/test_s1.py``.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from hexashell.benches import results as R  # noqa: E402
+from hexashell.benches.robocasa import s1 as S1  # noqa: E402
+from hexashell.kernel.host import CallFailed  # noqa: E402
+from hexashell.runtime import card  # noqa: E402
+from hexashell.runtime.episode import Settings  # noqa: E402
+from hexashell.runtime.records import Records  # noqa: E402
+
+
+def _open(s1="first", labels=False, horizon=600, fake=None):
+    import fakes_casa as F
+
+    out = Path(tempfile.mkdtemp(prefix="hexashell-s1-"))
+    session = F.FakeCasaSession(sam3=False, kitchen=F.FakeKitchen(horizon=horizon, size=256))
+    rec = Records(out, session.info, name=session.record_name())
+    session.open(Settings(s1=s1, s1_url="ws://fake", subgoal_labels=labels), rec, lambda *a: None)
+    if fake is not None:
+        session.host.s1_client = fake
+    return session, rec, out
+
+
+def _failed(call, kind):
+    try:
+        call()
+    except CallFailed as exc:
+        assert exc.kind == kind, (exc.kind, exc.text)
+        return exc
+    raise AssertionError(f"no {kind}")
+
+
+def _states(rec) -> list[dict]:
+    path = Path(rec.dir) / "states.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def test_s1_off_needs_no_labels():
+    session, rec, _ = _open(s1="off")
+    try:
+        host = session.host
+        assert host.s1_mode == "" and not host.labels_required and session.prompt_variant() is None
+        m = host.dispatch("goto", (), {"by": (0, 0, 0.02)})
+        assert m.ok
+        exc = _failed(lambda: host.dispatch("s1", ("pull the cabinet door open",), {}), "ValueError")
+        assert "not part of this run" in exc.text
+    finally:
+        session.close()
+
+
+def test_labels_required_and_sticky():
+    session, rec, _ = _open(s1="off", labels=True)
+    try:
+        host = session.host
+        exc = _failed(lambda: host.dispatch("goto", (), {"by": (0, 0, 0.02)}), "RobotError")
+        assert "subgoal=" in exc.text and session.step == 0
+        m = host.dispatch("goto", (), {"by": (0, 0, 0.02), "subgoal": "lift the box"})
+        assert m.ok and host.label == "lift the box" and session.kitchen.label == ("lift the box", "agent")
+        host.dispatch("wait", (3,), {})  # no subgoal: the last one goes on
+        g = host.dispatch("gripper", ("close",), {"subgoal": "Grasp The Box"})
+        assert any("lowercase" in n for n in g.notes), g.notes
+        sg = host.dispatch("subgoal", (), {})
+        assert isinstance(sg, R.Subgoal) and sg.text == "Grasp The Box"
+        rows = _states(rec)
+        assert rows and all(r.get("subgoal") for r in rows), rows[:2]
+        assert {r["subgoal"] for r in rows} == {"lift the box", "Grasp The Box"}
+    finally:
+        session.close()
+
+
+def test_s1_runs_and_hands_back():
+    import fakes_casa as F
+
+    fake = F.FakeS1(up=0.5, grip=-1.0, rate=0.05)
+    session, rec, _ = _open(s1="first", fake=fake)
+    try:
+        host = session.host
+        assert host.labels_required and session.prompt_variant() == "s1"
+        z0 = float(host._tcp()[2, 3])
+        r = host.dispatch("s1", ("lift the box",), {})
+        assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
+        assert float(host._tcp()[2, 3]) > z0 + 0.03, (z0, host._tcp()[2, 3])
+        assert "System1 judged it done" in str(r) and "steps left" in str(r)
+        # the request is System1's training contract
+        q = fake.requests[0]
+        assert q["prompt"] == "lift the box" and q["task_goal"] == "pick up the red box from the counter"
+        assert q["quality"] == "Success" and q["executed_step"] == 0 and q["gripper_flag"] == "Open"
+        assert q["est_length"] == S1.est_length("lift the box")[0]
+        assert q["observation/wrist"].shape == (224, 224, 3) and q["observation/anchor_wrist"].shape == (224, 224, 3)
+        assert q["observation/state"].shape == (16,) and q["observation/anchor_state"].shape == (16,)
+        if len(fake.requests) > 1:  # later queries keep the anchor of the call's start
+            assert np.array_equal(fake.requests[1]["observation/anchor_state"], q["observation/anchor_state"])
+            assert fake.requests[1]["executed_step"] == S1.REPLAN_STEPS
+        # rows of System1's steps carry its subgoal and who moved
+        rows = _states(rec)
+        assert rows and all(x["subgoal"] == "lift the box" and x["by"] == "s1" for x in rows), rows[:2]
+        # the next motion (no subgoal: the same one goes on, by the agent) starts where System1 left the hand
+        at = host._tcp()[:3, 3].copy()
+        m = host.dispatch("goto", (), {"by": (0, 0, 0.0)})
+        assert m.ok and np.allclose(m.at, at, atol=0.003), (m.at, at)
+        assert _states(rec)[-1]["by"] == "agent" and _states(rec)[-1]["subgoal"] == "lift the box"
+    finally:
+        session.close()
+
+
+def test_s1_budget_gripper_and_unavailable():
+    import fakes_casa as F
+
+    fake = F.FakeS1(up=0.2, grip=1.0, rate=0.0)  # never done; closes the fingers
+    session, rec, _ = _open(s1="guide", fake=fake)
+    try:
+        host = session.host
+        r = host.dispatch("s1", ("grasp the box",), {"steps": 30})
+        assert r.stop == "budget" and not r.done and r.steps == 30 and r.budget == 30, r
+        assert host.grip_goal == 0.0 and any("budget" in n for n in r.notes), (host.grip_goal, r.notes)
+        assert fake.requests[-1]["gripper_flag"] == "Close"  # the fingers were commanded closed
+        _failed(lambda: host.dispatch("s1", ("grasp the box",), {"steps": 999}), "ValueError")
+        _failed(lambda: host.dispatch("s1", ("",), {}), "ValueError")
+        fake.fail = True
+        exc = _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "RobotError")
+        assert "not reachable" in exc.text and "other robot calls" in exc.text
+    finally:
+        session.close()
+
+
+def test_s1_ends_with_the_episode():
+    import fakes_casa as F
+
+    fake = F.FakeS1(up=0.3, grip=-1.0, rate=0.0)
+    session, rec, _ = _open(s1="first", fake=fake, horizon=25)
+    try:
+        from hexashell.kernel.host import Stop
+
+        try:
+            session.host.dispatch("s1", ("lift the box",), {})
+            raise AssertionError("no Stop")
+        except Stop:
+            pass
+        assert session.step == 25 and session.over
+    finally:
+        session.close()
+
+
+def test_est_length_and_style():
+    assert S1.est_length("pull the cabinet door open") == (200, "trained")
+    assert S1.est_length("continue to pull the cabinet door open")[0] in (50, 75, 100, 125, 150, 175, 200)
+    assert S1.est_length("grasp the cabinet door handle again")[1] == "trained"
+    assert S1.est_length("pull the zorblax open")[1] == "verb"
+    assert S1.est_length("xyzzy")[1] == "default"
+    assert S1.style_notes("reach to the stove front-left knob") == []
+    notes = S1.style_notes("Open the door and then close it")
+    assert any("lowercase" in n for n in notes) and any("one step" in n for n in notes), notes
+    assert any("not a verb" in n for n in S1.style_notes("the knob please"))
+
+
+def test_stop_tracker_matches_the_rule():
+    t = S1.StopTracker()
+    still = np.zeros(12)
+    still[6] = -1.0
+    for i in range(4):
+        t.update(still, np.full(20, 0.96) if i == 0 else None, raw16=np.r_[np.zeros(14), 0.04, -0.04])
+        assert not t.should_stop()  # not yet `window` quiet steps
+    t.update(still, None, raw16=np.r_[np.zeros(14), 0.04, -0.04])
+    assert t.should_stop()
+    moving = still.copy()
+    moving[0] = 0.5
+    t.update(moving, None)
+    assert not t.should_stop() and not t.should_stop_lookahead(np.tile(moving, (20, 1)))
+    assert t.should_stop_lookahead(np.tile(still, (20, 1)))
+
+
+def test_s1_prompt_part_only_with_s1():
+    plain = card.system_prompt("robocasa")
+    with_s1 = card.system_prompt("robocasa", variant="s1")
+    assert "robot.s1" not in plain
+    assert "robot.s1" in with_s1 and with_s1.startswith(plain.split("\n", 1)[0])
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    failed = 0
+    for name, fn in tests:
+        try:
+            fn()
+            print(f"ok    {name}")
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            import traceback
+
+            print(f"FAIL  {name}: {type(exc).__name__}: {exc}")
+            traceback.print_exc()
+    sys.exit(1 if failed else 0)

@@ -255,6 +255,53 @@ class Waited:
 
 
 @dataclass
+class S1Run:
+    """What System1 did with one subgoal."""
+    subgoal: str
+    stop: str  # 'progress' (it judged the subgoal done), 'budget', 'over', 'unavailable'
+    steps: int
+    progress: float | None = None
+    est_length: int = 0
+    budget: int = 0
+    at: tuple[float, float, float] | None = None
+    gripper: float | None = None
+    holding: bool | None = None
+    steps_left: int | None = None
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def done(self) -> bool:
+        """System1's own judgement that the subgoal is complete (its progress at the stop threshold).  Check the
+        pictures: it can be wrong."""
+        return self.stop == "progress"
+
+    def __repr__(self) -> str:
+        prog = "" if self.progress is None else f", progress {self.progress:.2f}"
+        what = {"progress": "System1 judged it done", "budget": f"NOT done - stopped at its budget of {self.budget}",
+                "over": "the episode ended during it"}.get(self.stop, self.stop)
+        hand = "" if self.at is None else f"; hand at {_xyz(self.at)}"
+        grip = "" if self.gripper is None else (f", gripper {self.gripper:.2f}"
+                                                + (" holding" if self.holding else ""))
+        head = f"S1 '{self.subgoal}': {what}{prog}  {self.steps} steps{hand}{grip}{_left(self.steps_left)}"
+        return "\n".join([head] + [f"  note: {n}" for n in self.notes])
+
+    __str__ = __repr__
+
+
+@dataclass
+class Subgoal:
+    text: str | None
+    step: int | None = None
+    notes: list[str] = field(default_factory=list)
+
+    def __repr__(self) -> str:
+        head = "Subgoal: none set" if self.text is None else f"Subgoal: '{self.text}'"
+        return "\n".join([head] + [f"  note: {n}" for n in self.notes])
+
+    __str__ = __repr__
+
+
+@dataclass
 class Status:
     step: int | None
     step_limit: int | None

@@ -21,7 +21,23 @@ class Robot:
         self._call = call
 
     # -- motion (uses the step budget) -----------------------------------------------------------
-    def goto(self, xyz=None, *, by=None, pitch=None, yaw=None, roll=None, grip=None, speed=None, dry_run=False):
+    # every motion takes subgoal='...': the step it serves, in System1's words (see the System1 part of the
+    # prompt); it stays in force for the motions after it until another is given
+    def s1(self, subgoal, *, steps=None):
+        """Let System1, a learned policy, do one step: ``subgoal`` is that step in System1's words, e.g.
+        'pull the left cabinet door open'.  It runs closed-loop from the cameras until it judges the step
+        done, or for at most its budget (about twice the step's usual length, at most 400 steps; ``steps``
+        caps it lower).  Returns an S1Run (.done: System1's own judgement - check the pictures, .stop,
+        .steps, .progress, .at, .gripper, .holding).  The robot then holds where System1 left it; any call
+        goes on from there."""
+        return self._call("s1", (subgoal,), dict(steps=steps))
+
+    def subgoal(self, text=None):
+        """Set the step the motions after it serve (as subgoal= does), or with no text, say which is set."""
+        return self._call("subgoal", (text,), {})
+
+    def goto(self, xyz=None, *, by=None, pitch=None, yaw=None, roll=None, grip=None, speed=None, dry_run=False,
+             subgoal=None):
         """Move the grasp point (between the finger pads) to ``xyz`` with the given angles, in a
         straight line.
 
@@ -37,9 +53,9 @@ class Robot:
         from where the base is raises NotExecuted (nothing moves); a dry run reports it instead.
         """
         return self._call("goto", (xyz,), dict(by=by, pitch=pitch, yaw=yaw, roll=roll, grip=grip,
-                                               speed=speed, dry_run=dry_run))
+                                               speed=speed, dry_run=dry_run, subgoal=subgoal))
 
-    def arc(self, center, angle, *, axis=(0, 0, 1), grip=None, speed=None, dry_run=False):
+    def arc(self, center, angle, *, axis=(0, 0, 1), grip=None, speed=None, dry_run=False, subgoal=None):
         """Swing the grasp point by ``angle`` degrees around the line through ``center`` along
         ``axis`` ('x', 'y', 'z' or a direction), turning the hand with it by the same angle about
         the same axis - the path of a door handle about its hinge.  + turns counter-clockwise seen
@@ -49,9 +65,11 @@ class Robot:
         faster, the bar slips out of the fingers as the door starts to open.  Returns a Move;
         raises NotExecuted when the arc leaves the arm's reach.  At most 180 degrees at a time.
         """
-        return self._call("arc", (center, angle), dict(axis=axis, grip=grip, speed=speed, dry_run=dry_run))
+        return self._call("arc", (center, angle), dict(axis=axis, grip=grip, speed=speed, dry_run=dry_run,
+                                                     subgoal=subgoal))
 
-    def push_arc(self, center, angle, *, axis=(0, 0, 1), push=None, press=0.03, tilt=25, dry_run=False):
+    def push_arc(self, center, angle, *, axis=(0, 0, 1), push=None, press=0.03, tilt=25, dry_run=False,
+                 subgoal=None):
         """Push a hinged part the hand touches (a lid, a head, a door's free edge) by up to ``angle``
         degrees around its hinge, the line through ``center`` along ``axis`` (as for arc).  The hand
         first goes along ``push`` (a direction into the part; None: along the hand's circle about the
@@ -64,9 +82,10 @@ class Robot:
         did not start.
         """
         return self._call("push_arc", (center, angle),
-                          dict(axis=axis, push=push, press=press, tilt=tilt, dry_run=dry_run))
+                          dict(axis=axis, push=push, press=press, tilt=tilt, dry_run=dry_run, subgoal=subgoal))
 
-    def rim_pick(self, target, *, pitch=45, inset=0.012, under=0.015, lift=0.10, outer=False, dry_run=False):
+    def rim_pick(self, target, *, pitch=45, inset=0.012, under=0.015, lift=0.10, outer=False, dry_run=False,
+                 subgoal=None):
         """Pick a round open dish (a bowl, a deep plate, a pot without handles) by the near side of
         its rim: ``target`` is what measure takes (a Thing, a Mask, words, (cam, (x, y))) or a point
         (x, y, z) on it.  From the depth points around it, it finds the rim's outer edge on the side
@@ -82,26 +101,27 @@ class Robot:
         (.holding, .width_m, .center, .radius, .top, .pinch); raises NotExecuted when it did not
         start."""
         return self._call("rim_pick", (target,),
-                          dict(pitch=pitch, inset=inset, under=under, lift=lift, outer=outer, dry_run=dry_run))
+                          dict(pitch=pitch, inset=inset, under=under, lift=lift, outer=outer, dry_run=dry_run, subgoal=subgoal))
 
-    def gripper(self, opening):
+    def gripper(self, opening, *, subgoal=None):
         """Open or close the gripper: 'open', 'close', 'light' or 0..1 (1 = fully open, 8 cm between
         the pads).  Returns a Grip (.holding: True when the fingers stopped on something, False,
         None while they are still moving; .width_m).  Closing keeps squeezing until changed;
         'light' closes, then sets the fingers a little under what they stopped on (small soft food:
         squeezed hard, it slides out along the fingers while carried)."""
-        return self._call("gripper", (opening,), {})
+        return self._call("gripper", (opening,), dict(subgoal=subgoal))
 
-    def home(self):
+    def home(self, *, subgoal=None):
         """Lift (if low) and bring the arm back to its start pose relative to the base.  Returns a
         Homing.  The gripper is left as it is."""
-        return self._call("home", (), {})
+        return self._call("home", (), dict(subgoal=subgoal))
 
-    def wait(self, n):
+    def wait(self, n, *, subgoal=None):
         """Hold everything still for n steps (one step = 0.05 s of simulated time), n <= 400."""
-        return self._call("wait", (n,), {})
+        return self._call("wait", (n,), dict(subgoal=subgoal))
 
-    def drive(self, forward=0.0, left=0.0, turn=0.0, *, to=None, heading=None, about=None, dry_run=False):
+    def drive(self, forward=0.0, left=0.0, turn=0.0, *, to=None, heading=None, about=None, dry_run=False,
+              subgoal=None):
         """Drive the base: ``forward`` / ``left`` (m) and ``turn`` (degrees, + to the left) from
         where it is, or ``to=(x, y)`` and/or ``heading=`` (degrees) in the start frame.  The arm
         keeps its pose relative to the base (it moves with it).  ``turn`` with ``about=(x, y)``
@@ -111,7 +131,7 @@ class Robot:
         would end (and, with ``about``, which way the hand first goes): no motion, no steps.
         Returns a Drive (.reached, .blocked, .at, .heading)."""
         return self._call("drive", (), dict(forward=forward, left=left, turn=turn, to=to, heading=heading,
-                                            about=about, dry_run=dry_run))
+                                            about=about, dry_run=dry_run, subgoal=subgoal))
 
     # -- perception (free: no steps) -------------------------------------------------------------
     def find(self, cam, text=None, *, at=None, points=None, labels=None, box=None):
@@ -188,5 +208,5 @@ class Robot:
         return self._call("things", (), {})
 
     def __repr__(self) -> str:
-        return ("robot: goto, arc, push_arc, gripper, home, wait, drive | find, measure, to_world, to_pixel | "
+        return ("robot: s1, subgoal | goto, arc, push_arc, gripper, home, wait, drive | find, measure, to_world, to_pixel | "
                 "task, state, image, depth, look, camera, things")

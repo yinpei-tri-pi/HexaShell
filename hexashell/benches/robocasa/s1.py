@@ -1,0 +1,368 @@
+"""System1: our subgoal-conditioned pi0.5 policy (openpi, progress-as-action) as one more way to move.
+
+The agent gives only a short language subgoal (``robot.s1("pull the left cabinet door open")``); this
+module supplies everything else System1 was trained with, exactly as the sys1_sys2 evaluation loop does
+(``sim/s1_io.py:_obs_dict`` and ``sim/combined_eval.py:run_s1_segment``):
+
+- ``task_goal``: the episode's instruction (System1's prompt lowercases it and drops the final period);
+- the anchor: the three cameras and the raw 16-d state at the moment the call starts (a new call, a new
+  anchor; ``executed_step`` starts at 0);
+- the current three cameras rendered at 256 x 256 (upright), resized with padding to 224;
+- the raw 16-d state (robosuite's ``robot0_base_pos/base_quat/base_to_eef_pos/base_to_eef_quat/
+  gripper_qpos``) and the base reference taken once at the start of the episode;
+- ``est_length``: what System1 saw with this subgoal in training (``s1_est.json``), else by its first
+  word, else 50; the call's step budget is min(400, 2 x est_length);
+- quality "Success", the gripper flag from the last gripper command, 16 of every 20 predicted actions
+  executed before the next query, and the stop rule of ``sim/stop_criterion.py`` (progress at 0.95 with
+  the arm quiescent and the fingers settled).
+
+Runs on the episode side (the policy environment has websockets and msgpack; the simulator server only
+steps the actions it is given).  The stop rule below is ``sim/stop_criterion.py`` of sys1_sys2, trimmed
+to the progress-as-action case and otherwise unchanged.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import re
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+#: System1's action chunk (pi05) and how much of it runs before the next query
+HORIZON = 20
+REPLAN_STEPS = 16
+#: picture size rendered for System1, and the size its server takes them at
+RENDER_SIZE = 256
+RESIZE_SIZE = 224
+DEFAULT_EST = 50
+EST_MULT = 2.0
+MAX_STEPS = 400
+#: robosuite-native action layout: [0:3] eef pos, [3:6] eef rot, [6] gripper, [7:11] base, [11] mode
+SIM_GRIP_IDX = 6
+SIM_CTRL_IDX = 11
+EST_TABLE = Path(__file__).with_name("s1_est.json")
+CAMS = (("left", "scene_left"), ("right", "scene_right"), ("wrist", "wrist"))
+
+
+# -- the wire: msgpack with numpy arrays, as openpi_client.msgpack_numpy ------------------------------------
+def _pack_array(obj):
+    if isinstance(obj, (np.ndarray, np.generic)) and obj.dtype.kind in ("V", "O", "c"):
+        raise ValueError(f"Unsupported dtype: {obj.dtype}")
+    if isinstance(obj, np.ndarray):
+        return {b"__ndarray__": True, b"data": obj.tobytes(), b"dtype": obj.dtype.str, b"shape": obj.shape}
+    if isinstance(obj, np.generic):
+        return {b"__npgeneric__": True, b"data": obj.item(), b"dtype": obj.dtype.str}
+    return obj
+
+
+def _unpack_array(obj):
+    if b"__ndarray__" in obj:
+        return np.ndarray(buffer=obj[b"data"], dtype=np.dtype(obj[b"dtype"]), shape=obj[b"shape"])
+    if b"__npgeneric__" in obj:
+        return np.dtype(obj[b"dtype"]).type(obj[b"data"])
+    return obj
+
+
+class S1Unavailable(Exception):
+    """System1's server cannot be reached or answered with an error."""
+
+
+class S1Client:
+    """openpi's WebsocketClientPolicy, connecting once (no waiting loop: a missing server is reported)."""
+
+    def __init__(self, url: str, timeout_s: float = 60.0):
+        self.url = url if url.startswith("ws") else f"ws://{url}"
+        self.timeout_s = timeout_s
+        self.ws = None
+        self.metadata: dict = {}
+
+    def connect(self) -> None:
+        import msgpack
+        import websockets.sync.client
+
+        try:
+            self.ws = websockets.sync.client.connect(self.url, compression=None, max_size=None,
+                                                     open_timeout=10, close_timeout=5)
+            self.metadata = msgpack.unpackb(self.ws.recv(timeout=self.timeout_s), object_hook=_unpack_array)
+        except Exception as exc:  # noqa: BLE001 - whatever stops the connection, the agent hears it alike
+            self.ws = None
+            raise S1Unavailable(f"System1 at {self.url} is not reachable ({type(exc).__name__}: {exc})") from None
+
+    def infer(self, obs: dict) -> dict:
+        import msgpack
+
+        if self.ws is None:
+            self.connect()
+        try:
+            self.ws.send(msgpack.packb(obs, default=_pack_array))
+            reply = self.ws.recv(timeout=self.timeout_s)
+        except Exception as exc:  # noqa: BLE001
+            self.close()
+            raise S1Unavailable(f"System1 at {self.url} stopped answering ({type(exc).__name__}: {exc})") from None
+        if isinstance(reply, str):
+            raise S1Unavailable(f"System1's server failed: {reply.strip().splitlines()[-1][:300]}")
+        return msgpack.unpackb(reply, object_hook=_unpack_array)
+
+    def close(self) -> None:
+        if self.ws is not None:
+            try:
+                self.ws.close()
+            except Exception:  # noqa: BLE001
+                pass
+        self.ws = None
+
+
+# -- observation and action ------------------------------------------------------------------------------
+def resize_with_pad(image: np.ndarray, size: int) -> np.ndarray:
+    """openpi_client.image_tools.resize_with_pad for one uint8 image (PIL, bilinear)."""
+    from PIL import Image
+
+    h, w = image.shape[:2]
+    if (h, w) == (size, size):
+        return image
+    ratio = max(w / size, h / size)
+    rh, rw = int(h / ratio), int(w / ratio)
+    resized = Image.fromarray(image).resize((rw, rh), resample=Image.BILINEAR)
+    out = Image.new(resized.mode, (size, size), 0)
+    out.paste(resized, (max(0, int((size - rw) / 2)), max(0, int((size - rh) / 2))))
+    return np.asarray(out)
+
+
+def lerobot_action_to_sim(a) -> np.ndarray:
+    """System1's 12-d action (LeRobot column order) in robosuite's native order."""
+    a = np.asarray(a, dtype=np.float64).reshape(-1)
+    out = np.empty(12, dtype=np.float64)
+    out[0:3] = a[5:8]
+    out[3:6] = a[8:11]
+    out[6] = a[11]
+    out[7:11] = a[0:4]
+    out[11] = a[4]
+    return out
+
+
+def element(obs: dict, anchor: dict, *, base_ref, subgoal: str, task_goal: str, est_length: int,
+            executed: int, gripper_flag: str, resize: int = RESIZE_SIZE) -> dict:
+    """The request System1's served RobocasaInputs transform expects (s1_io._obs_dict)."""
+    out = {}
+    for cam, key in CAMS:
+        out[f"observation/{key}"] = resize_with_pad(np.asarray(obs["images"][cam], np.uint8), resize)
+    for cam, key in CAMS:
+        out[f"observation/anchor_{key}"] = resize_with_pad(np.asarray(anchor["images"][cam], np.uint8), resize)
+    out["observation/state"] = np.asarray(obs["raw16"], np.float32)
+    out["observation/anchor_state"] = np.asarray(anchor["raw16"], np.float32)
+    out["observation/base_pos_ref"] = np.asarray(base_ref[0], np.float32)
+    out["observation/base_yaw_ref"] = np.float32(base_ref[1])
+    out.update(prompt=subgoal, task_goal=task_goal, quality="Success", est_length=int(est_length),
+               executed_step=int(executed), gripper_flag=gripper_flag)
+    return out
+
+
+# -- est_length and style --------------------------------------------------------------------------------
+@functools.lru_cache(maxsize=1)
+def _table() -> dict:
+    try:
+        return json.loads(EST_TABLE.read_text())
+    except (OSError, ValueError):
+        return {"subgoals": {}, "verbs": {}}
+
+
+def normalize(subgoal: str) -> str:
+    return re.sub(r"\s+", " ", str(subgoal)).strip().rstrip(".").strip()
+
+
+def est_length(subgoal: str) -> tuple[int, str]:
+    """(est_length, where it came from): the subgoal as trained, without 'continue to'/'again', its first word,
+    else DEFAULT_EST."""
+    t = _table()
+    s = normalize(subgoal).lower()
+    if s in t["subgoals"]:
+        return int(t["subgoals"][s]), "trained"
+    base = re.sub(r"\s+again$", "", re.sub(r"^continue to\s+", "", s))
+    if base in t["subgoals"]:
+        return int(t["subgoals"][base]), "trained"
+    verb = s.split(" ", 1)[0] if s else ""
+    if verb in t["verbs"]:
+        return int(t["verbs"][verb]), "verb"
+    return DEFAULT_EST, "default"
+
+
+def known_verbs() -> set[str]:
+    return set(_table()["verbs"])
+
+
+def style_notes(subgoal: str) -> list[str]:
+    """Where a subgoal strays from the style System1 was trained on (empty: it fits)."""
+    s = normalize(subgoal)
+    notes = []
+    if not s:
+        return ["the subgoal is empty"]
+    words = s.split()
+    if s != s.lower():
+        notes.append("System1's subgoals are lowercase")
+    verbs = known_verbs()
+    if verbs and words[0].lower() not in verbs:
+        notes.append(f"'{words[0]}' is not a verb System1 was trained with: start with one such as reach, grasp, "
+                     "pull, push, lift, carry, lower, release, retract, turn, press, go, search")
+    if len(words) > 16:
+        notes.append(f"{len(words)} words: System1's subgoals are one step, about 4-10 words")
+    if any(c in s for c in ";\n") or re.search(r"\b(then|and then|after that)\b", s.lower()):
+        notes.append("one step per subgoal: give the next step in its own call")
+    return notes
+
+
+# -- the stop rule (sys1_sys2 sim/stop_criterion.py, progress-as-action) -----------------------------------
+def motion_norm(a) -> float:
+    """Arm + base motion of a robosuite-native action (the gripper and the mode left out)."""
+    a = np.asarray(a, dtype=np.float64).reshape(-1)
+    return float(np.linalg.norm(np.concatenate([a[0:6], a[7:11]])))
+
+
+def gripper_width(raw16) -> float | None:
+    q = np.asarray(raw16, dtype=np.float64).reshape(-1)
+    return float(abs(q[14] - q[15])) if q.size >= 16 else None
+
+
+@dataclass
+class StopConfig:
+    progress_thresh: float = 0.95
+    eps: float = 0.03
+    window: int = 5
+    grip_eps: float = 0.001
+    grip_flip_window: int = 5
+
+
+@dataclass
+class StopTracker:
+    cfg: StopConfig = field(default_factory=StopConfig)
+    _norms: deque = field(init=False)
+    _chunk: list | None = field(default=None, init=False)
+    _off: int = field(default=0, init=False)
+    _grip_sign: int | None = field(default=None, init=False)
+    _since_flip: int = field(default=10 ** 6, init=False)
+    _widths: deque = field(init=False)
+
+    def __post_init__(self):
+        self._norms = deque(maxlen=max(1, self.cfg.window))
+        self._widths = deque(maxlen=max(2, self.cfg.window + 1))
+
+    def update(self, action, progress_chunk=None, raw16=None) -> None:
+        a = np.asarray(action, dtype=np.float64).reshape(-1)
+        self._norms.append(motion_norm(a))
+        sign = 1 if float(a[SIM_GRIP_IDX]) > 0 else -1
+        self._since_flip = 0 if (self._grip_sign is not None and sign != self._grip_sign) else self._since_flip + 1
+        self._grip_sign = sign
+        w = None if raw16 is None else gripper_width(raw16)
+        if w is not None:
+            self._widths.append(w)
+        if progress_chunk is not None:
+            self._chunk, self._off = list(progress_chunk), 0
+        else:
+            self._off += 1
+
+    def progress_now(self) -> float | None:
+        if not self._chunk:
+            return None
+        return float(self._chunk[min(self._off, len(self._chunk) - 1)])
+
+    def progress_done(self) -> bool:
+        p = self.progress_now()
+        return p is not None and p >= self.cfg.progress_thresh
+
+    def quiescent(self) -> bool:
+        return len(self._norms) >= self.cfg.window and all(n < self.cfg.eps for n in self._norms)
+
+    def _gripper_ok(self) -> bool:
+        if self._since_flip >= self.cfg.grip_flip_window:
+            return True
+        if len(self._widths) < self.cfg.window + 1:
+            return False
+        w = list(self._widths)
+        return all(abs(w[i] - w[i - 1]) < self.cfg.grip_eps for i in range(len(w) - self.cfg.window, len(w)))
+
+    def should_stop(self) -> bool:
+        return self.progress_done() and self.quiescent() and self._gripper_ok()
+
+    def should_stop_lookahead(self, chunk_sim) -> bool:
+        """Before stepping a fresh chunk: progress at the threshold for the step just executed (the previous
+        chunk's), the new chunk's next ``window`` actions quiescent, the fingers settled if they flipped."""
+        arr = np.asarray(chunk_sim, dtype=np.float64)
+        if not self.progress_done() or arr.ndim != 2 or arr.shape[0] < self.cfg.window:
+            return False
+        return all(motion_norm(arr[i]) < self.cfg.eps for i in range(self.cfg.window)) and self._gripper_ok()
+
+
+# -- one call ----------------------------------------------------------------------------------------------
+@dataclass
+class Segment:
+    subgoal: str
+    est_length: int
+    est_from: str
+    budget: int
+    steps: int = 0
+    queries: int = 0
+    stop: str = "budget"  # 'progress' | 'progress_lookahead' | 'budget' | 'over' | 'error'
+    progress: float | None = None
+    error: str = ""
+    prompts: list[str] = field(default_factory=list)
+    infer_s: float = 0.0
+
+
+def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_cap: int | None = None,
+                cfg: StopConfig | None = None, log=None) -> Segment:
+    """Run System1 on one subgoal.  ``call(op, **args)`` reaches the simulator server (``s1_obs``, ``s1_step``)
+    and returns its reply.  The first ``s1_obs`` gives the anchor, the episode's base reference and the
+    gripper's command level (+1 closed .. -1 open), whose sign is the first gripper flag."""
+    est, src = est_length(subgoal)
+    budget = int(min(MAX_STEPS, max(1, round(est * EST_MULT))))
+    if steps_cap is not None:
+        budget = max(1, min(budget, int(steps_cap)))
+    seg = Segment(subgoal=subgoal, est_length=est, est_from=src, budget=budget)
+    tracker = StopTracker(cfg or StopConfig())
+    first = call("s1_obs", size=RENDER_SIZE)
+    anchor = obs = first["obs"]
+    base_ref = first["base_ref"]
+    last_grip = float(first["level"])
+    plan: deque = deque()
+    while seg.steps < budget:
+        chunk_prog = None
+        if not plan:
+            if seg.steps > 0:
+                obs = call("s1_obs", size=RENDER_SIZE)["obs"]
+            req = element(obs, anchor, base_ref=base_ref, subgoal=subgoal, task_goal=task_goal, est_length=est,
+                          executed=seg.steps, gripper_flag="Close" if last_grip > 0 else "Open")
+            t0 = time.perf_counter()
+            result = client.infer(req)
+            seg.infer_s += time.perf_counter() - t0
+            seg.queries += 1
+            chunk = np.stack([lerobot_action_to_sim(a) for a in np.asarray(result["actions"])], axis=0)
+            chunk_prog = np.asarray(result.get("progress", []), dtype=np.float64).reshape(-1)
+            text = result.get("prompt_text") if isinstance(result, dict) else None
+            if text and (not seg.prompts or seg.prompts[-1] != text):
+                seg.prompts.append(str(text))
+            if log is not None:
+                log({"kind": "s1_query", "subgoal": subgoal, "executed": seg.steps,
+                     "progress": [round(float(p), 3) for p in chunk_prog],
+                     "chunk": np.round(chunk, 4).tolist()})
+            if tracker.should_stop_lookahead(chunk):
+                seg.stop, seg.progress = "progress_lookahead", tracker.progress_now()
+                break
+            plan.extend(chunk[:REPLAN_STEPS])
+        a = plan.popleft()
+        last_grip = float(a[SIM_GRIP_IDX])
+        reply = call("s1_step", action=np.asarray(a, np.float64))
+        seg.steps += 1
+        res = reply["result"]
+        if not res.get("alive", True):
+            seg.stop = "over"
+            break
+        tracker.update(a, chunk_prog if chunk_prog is not None and chunk_prog.size else None, raw16=res.get("raw16"))
+        seg.progress = tracker.progress_now()
+        if tracker.should_stop():
+            seg.stop = "progress"
+            break
+    return seg

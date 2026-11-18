@@ -33,6 +33,9 @@ FINGER_STROKE_M = 0.08
 TORSO_JOINT = "mobilebase0_joint_torso_height"
 ROBOT_PREFIXES = ("robot0_", "gripper0_", "mobilebase0_")
 SITE_TO_TOOL = A.PANDA_SITE_TO_TOOL
+#: System1's raw 16-d state, in this order (sys1_sys2 sim/subtask_env.py STATE_OBS_KEYS)
+S1_STATE_KEYS = ("robot0_base_pos", "robot0_base_quat", "robot0_base_to_eef_pos", "robot0_base_to_eef_quat",
+                 "robot0_gripper_qpos")
 #: stream that keeps the reset's unseeded generators apart from env.rng (seeded with the bare seed)
 FALLBACK_STREAM = 0x5EED
 
@@ -85,6 +88,63 @@ def _seeded_fallbacks(seed: int):
         np.random.default_rng = original
 
 
+class Trajectory:
+    """Every control step of an episode, for System1's training data: the three cameras at ``size`` (JPEG) and
+    System1's raw state just before the step, the 12-d action stepped, the gripper's command level, and the
+    subgoal the step served and who moved (``agent``: the robot calls, ``s1``: System1).  Written to
+    ``folder`` in chunks (``steps_NNNNN.npz``: arrays per step; the JPEG bytes of all three cameras end to end
+    in ``jpeg`` with their ``offsets``) and an index ``trajectory.json``."""
+
+    def __init__(self, folder, size: int = 256, every: int = 100, quality: int = 95):
+        from pathlib import Path
+
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.size, self.every, self.quality = int(size), int(every), int(quality)
+        self.rows: list[dict] = []
+        self.chunks: list[str] = []
+        self.labels: list[list] = []  # [first step, subgoal, by]
+
+    def add(self, step: int, images: dict, raw16, action, level: float, label, by: str) -> None:
+        import io
+
+        from PIL import Image
+
+        jpegs = []
+        for cam in P.CAMERAS:
+            buf = io.BytesIO()
+            Image.fromarray(np.asarray(images[cam], np.uint8)).save(buf, format="JPEG", quality=self.quality)
+            jpegs.append(buf.getvalue())
+        if not self.labels or self.labels[-1][1:] != [label, by]:
+            self.labels.append([int(step), label, by])
+        self.rows.append({"step": int(step), "jpegs": jpegs, "raw16": np.asarray(raw16, np.float32),
+                          "action": np.asarray(action, np.float32), "level": float(level)})
+        if len(self.rows) >= self.every:
+            self.flush()
+
+    def flush(self, final: dict | None = None) -> None:
+        import json
+
+        if self.rows:
+            blobs = [b for r in self.rows for b in r["jpegs"]]
+            offsets = np.cumsum([0] + [len(b) for b in blobs]).astype(np.int64)
+            name = f"steps_{self.rows[0]['step']:05d}.npz"
+            np.savez(self.folder / name, step=np.array([r["step"] for r in self.rows], np.int32),
+                     raw16=np.stack([r["raw16"] for r in self.rows]), action=np.stack([r["action"] for r in self.rows]),
+                     level=np.array([r["level"] for r in self.rows], np.float32),
+                     jpeg=np.frombuffer(b"".join(blobs), np.uint8), offsets=offsets,
+                     cams=np.array(list(P.CAMERAS)))
+            self.chunks.append(name)
+            self.rows = []
+        index = {"size": self.size, "cams": list(P.CAMERAS), "chunks": self.chunks, "labels": self.labels,
+                 "action_layout": "robosuite: [0:3] eef pos, [3:6] eef rot (OSC delta), [6] gripper, [7:10] base, "
+                                  "[10] torso, [11] mode (-1 arm, +1 base)",
+                 "state_layout": "raw16: " + ", ".join(S1_STATE_KEYS)}
+        if final:
+            index.update(final)
+        (self.folder / "trajectory.json").write_text(json.dumps(index))
+
+
 class CasaSim:
     """One task's environment; ``reset(seed)`` starts an episode."""
 
@@ -99,6 +159,10 @@ class CasaSim:
         self.success = False
         self.drawn = False  # a picture rendered since the episode began
         self.facts: dict = {}
+        #: the step-by-step record (None: not kept), and the subgoal the steps serve and who moves
+        self.trajectory: Trajectory | None = None
+        self.label: str | None = None
+        self.label_by = "agent"
 
     # -- episode ---------------------------------------------------------------------------------
     def reset(self, seed: int) -> dict:
@@ -166,6 +230,11 @@ class CasaSim:
         Returns False once the episode is over."""
         if self.over:
             return False
+        if self.trajectory is not None:
+            n = self.trajectory.size
+            images = {cam: np.ascontiguousarray(self.picture(cam, size=n)[::-1]) for cam in P.CAMERAS}
+            level = float(np.asarray(self.env.robots[0].gripper["right"].current_action).reshape(-1)[-1])
+            self.trajectory.add(self.steps, images, self.raw16(), action, level, self.label, self.label_by)
         self.env.step(np.asarray(action, dtype=np.float64))
         self.steps += 1
         if bool(self.env._check_success()):
@@ -242,11 +311,13 @@ class CasaSim:
         return {"pose": self.to_start @ pose, "focal": 0.5 * self.size / np.tan(0.5 * fovy),
                 "width": self.size, "height": self.size}
 
-    def picture(self, cam: str, **kw):
+    def picture(self, cam: str, size: int | None = None, **kw):
         """robosuite's picture of camera ``cam`` (``depth=True``: with depth; ``segmentation=True``: of the
-        geoms), when the GPU drew it in time (gpucheck.check_time)."""
+        geoms), when the GPU drew it in time (gpucheck.check_time).  ``size``: another square size than the
+        episode's (System1 takes 256; the renderer draws it in a corner of its larger buffer)."""
         t0 = time.time()
-        out = self.env.sim.render(width=self.size, height=self.size, camera_name=P.CAMERAS[cam], **kw)
+        n = self.size if size is None else int(size)
+        out = self.env.sim.render(width=n, height=n, camera_name=P.CAMERAS[cam], **kw)
         check_time(time.time() - t0, cam, first=not self.drawn)
         self.drawn = True
         return out
@@ -273,6 +344,25 @@ class CasaSim:
             out["cameras"][cam] = self.camera(cam)
         out["proprio"] = self.proprio()
         return out
+
+    # -- System1 ---------------------------------------------------------------------------------------
+    def raw16(self) -> np.ndarray:
+        """System1's raw state: robosuite's base position and quaternion, the hand relative to the base
+        (position, quaternion) and the two finger joints (sys1_sys2 sim/subtask_env.py STATE_OBS_KEYS)."""
+        obs = self.env._get_observations(force_update=True)
+        return np.concatenate([np.asarray(obs[k], np.float32).reshape(-1) for k in S1_STATE_KEYS])
+
+    def base_ref(self) -> tuple[list[float], float]:
+        """The base's position and yaw (robosuite's world frame) now: System1's episode reference."""
+        obs = self.env._get_observations(force_update=True)
+        pos = np.asarray(obs["robot0_base_pos"], np.float64).reshape(-1)[:3]
+        x, y, z, w = (float(v) for v in np.asarray(obs["robot0_base_quat"], np.float64).reshape(-1)[:4])
+        return [float(v) for v in pos], float(np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z)))
+
+    def s1_obs(self, size: int = 256) -> dict:
+        """The three cameras at ``size`` (upright RGB) and the raw state, for System1."""
+        images = {cam: np.ascontiguousarray(self.picture(cam, size=size)[::-1]) for cam in P.CAMERAS}
+        return {"images": images, "raw16": self.raw16(), "step": self.steps}
 
     def close(self) -> None:
         try:

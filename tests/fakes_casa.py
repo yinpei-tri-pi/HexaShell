@@ -499,6 +499,38 @@ class FakeKitchen:
                             "gave_way_back": stretched, "gave_way_m": 0.06 if stretched else 0.05 * jammed,
                             "err_deg": abs(math.degrees(_wrap(self.base[2] - target[2]))), "over": self.over}, rows)
 
+    # -- System1 ---------------------------------------------------------------------------------------
+    def op_label(self, text, by="agent") -> dict:
+        self.label = (text, by)
+        return {}
+
+    def raw16(self) -> np.ndarray:
+        tcp = self.tcp_base
+        half = self.width / 2.0
+        return np.r_[self.base[0], self.base[1], 0.7, 0.0, 0.0, 0.0, 1.0, tcp[:3, 3], 0.0, 0.0, 0.0, 1.0,
+                     half, -half].astype(np.float32)
+
+    def op_s1_obs(self, size=256) -> dict:
+        images = {cam: np.full((int(size), int(size), 3), 100 + 10 * self.steps % 100, np.uint8) for cam in CAMS}
+        return {"obs": {"images": images, "raw16": self.raw16(), "step": self.steps},
+                "base_ref": [[0.0, 0.0, 0.7], 0.0], "level": self.level}
+
+    def op_s1_step(self, action, zero_arm_in_base=True) -> dict:
+        """The hand moves 1 cm per unit of the action's position part (base frame); the gripper part closes
+        (> 0) or opens the fingers when its sign changes."""
+        a = np.asarray(action, float).reshape(-1)
+        self.s1_actions = getattr(self, "s1_actions", []) + [a]
+        self.tcp_base[:3, 3] += 0.01 * a[0:3]
+        closed = self.level > 0
+        if (a[6] > 0) != closed:
+            self._set_grip(0.0 if a[6] > 0 else 1.0)
+        rows = []
+        alive = self._tick(rows)
+        return self._reply({"alive": alive, "raw16": self.raw16(), "success": self.success}, rows)
+
+    def op_s1_end(self) -> dict:
+        return self._reply({"level": self.level, "width": self.width, "at_limit": []}, [])
+
     def op_close(self) -> dict:
         self.closed = True
         return {}
@@ -607,6 +639,32 @@ def _segment(mask: np.ndarray, score: float) -> Segment:
     ys, xs = np.nonzero(mask)
     return Segment(mask=mask, score=float(score), box=(int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())),
                    area=int(mask.sum()))
+
+
+class FakeS1:
+    """System1's server: each query returns HORIZON actions (LeRobot order) moving the hand ``up`` per step
+    (1 cm units) with the gripper at ``grip``, and progress rising by ``rate`` per step from where it was."""
+
+    def __init__(self, up=0.5, grip=-1.0, rate=0.02, fail=False):
+        self.up, self.grip, self.rate, self.fail = up, grip, rate, fail
+        self.requests: list[dict] = []
+        self.done = 0.0
+
+    def infer(self, obs: dict) -> dict:
+        from hexashell.benches.robocasa.s1 import S1Unavailable
+
+        if self.fail:
+            raise S1Unavailable("System1 at ws://fake is not reachable (ConnectionRefusedError)")
+        self.requests.append(obs)
+        acts = np.zeros((20, 12))
+        prog = np.minimum(1.0, self.done + self.rate * np.arange(20))
+        acts[:, 7] = np.where(prog < 0.95, self.up, 0.0)  # eef z (LeRobot order: 5:8 eef pos)
+        acts[:, 11] = self.grip
+        self.done = float(prog[16]) if len(prog) > 16 else float(prog[-1])
+        return {"actions": acts, "progress": prog, "prompt_text": f"Task: x; Current Subgoal: {obs['prompt']}"}
+
+    def close(self) -> None:
+        pass
 
 
 class FakeCasaSession(CasaSession):

@@ -108,6 +108,17 @@ class Settings:
     #: a file of cells to run instead of asking the model (see runtime/script.py); {task}, {seed} and
     #: {layout} in the path are filled in per episode
     script: str = ""
+    #: RoboCasa: System1 (our subgoal-conditioned pi0.5 policy, robot.s1): "off", "first" (the prompt asks the
+    #: model to give System1 the steps its task notes mark for it, and to take over when it fails) or "guide"
+    #: (the notes only advise); s1_url is its openpi websocket server
+    s1: str = "off"
+    s1_url: str = "ws://127.0.0.1:8060"
+    #: RoboCasa: every motion says which step it serves (subgoal=..., kept until changed), for System1's training
+    #: data; on whenever s1 is
+    subgoal_labels: bool = False
+    #: RoboCasa: keep every control step (cameras at 256, System1's state, the action, the subgoal) in
+    #: trajectory/ of the episode's record; on whenever s1 or subgoal_labels is
+    trajectory: bool = False
 
     @classmethod
     def from_config(cls, cfg: dict[str, Any]) -> "Settings":

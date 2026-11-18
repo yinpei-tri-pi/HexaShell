@@ -18,10 +18,15 @@ from ...robot import results as RR
 from ...vision.rim import rim_of
 from .. import results as R
 from ..arm import planar_pose
-from ..armhost import ARM_CALLS, GIVE_WAY_CM, ArmHost, brief, camera_checker, describe, gave_way_how, number, point_of  # noqa: F401  (describe: for the session)
+from ..armhost import ARM_CALLS, GIVE_WAY_CM, HOLD_MIN_M, ArmHost, brief, camera_checker, describe, gave_way_how, no_roll, number, point_of  # noqa: F401  (describe: for the session)
+from ..pose import shown_angles
 from . import protocol as P
+from . import s1 as S1
 
-PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick")
+PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick", "s1", "subgoal")
+#: the calls that move the robot: each takes subgoal= (the step it serves, in System1's words), kept until changed
+MOTION_CALLS = ("goto", "arc", "push_arc", "gripper", "home", "wait", "drive", "rim_pick")
+S1_MODES = ("", "first", "guide")
 CAMS = tuple(P.CAMERAS)
 ALIASES = {"agentview_left": "left", "robot0_agentview_left": "left", "agentview_right": "right",
            "robot0_agentview_right": "right", "eye_in_hand": "wrist", "robot0_eye_in_hand": "wrist", "hand": "wrist"}
@@ -100,6 +105,141 @@ class CasaHost(ArmHost):
         super().__init__(session, opened, **kwargs)
         self.start_base = np.asarray(opened["start"]["base"], float)
         self.start_tcp_base = np.linalg.inv(planar_pose(*self.start_base)) @ self.start_tcp
+        #: System1 (configure): '' off, 'first' or 'guide' (how the prompt asks for it), its server
+        self.s1_mode = ""
+        self.s1_url = ""
+        self.s1_client: S1.S1Client | None = None
+        #: the subgoal the robot's motions serve now, and who moves it ('agent' or 's1'); with labels_required a
+        #: motion is refused until one is set
+        self.label: str | None = None
+        self.label_by = "agent"
+        self.labels_required = False
+
+    def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False) -> None:
+        mode = str(s1 or "").strip().lower()
+        if mode in ("off", "no", "false", "0", "none"):
+            mode = ""
+        if mode in ("on", "yes", "true", "1"):
+            mode = "first"
+        if mode not in S1_MODES:
+            raise ValueError(f"setting s1: one of off, first, guide (not {s1!r})")
+        self.s1_mode, self.s1_url = mode, str(s1_url or "")
+        self.labels_required = bool(mode) or bool(labels)
+        if mode and not self.s1_url:
+            raise ValueError("setting s1 is on but s1_url is empty")
+
+    # -- subgoal labels ----------------------------------------------------------------------------
+    def dispatch(self, name: str, args: tuple, kwargs: dict):
+        if name in MOTION_CALLS:
+            kwargs = dict(kwargs)
+            text = kwargs.pop("subgoal", None)
+            notes = []
+            if text is not None:
+                text = S1.normalize(text)
+                if not text:
+                    raise CallFailed("ValueError", f"robot.{name}(subgoal=...): a short instruction in System1's "
+                                     "words, e.g. 'grasp the cabinet door handle'")
+                if text != self.label:
+                    notes = S1.style_notes(text)
+                self._set_label(text, "agent")
+            elif self.labels_required and self.label is None and not self.session.over:
+                raise CallFailed("RobotError", f"robot.{name}: say which step this motion serves first - "
+                                 f"robot.{name}(..., subgoal='reach to the cabinet door handle') or "
+                                 "robot.subgoal('...'); it stays in force for the motions after it until you change it")
+            else:
+                self.label_by = "agent"
+            out = super().dispatch(name, args, kwargs)
+            if notes and hasattr(out, "notes"):
+                out.notes = list(out.notes) + [f"subgoal style: {n}" for n in notes]
+            return out
+        return super().dispatch(name, args, kwargs)
+
+    def _set_label(self, text: str, by: str) -> None:
+        changed = text != self.label or by != self.label_by
+        self.label, self.label_by = text, by
+        if changed and not self.session.over:
+            self.log({"kind": "subgoal", "text": text, "by": by, "step": self.session.step})
+            self._call("label", text=text, by=by)
+
+    def _subgoal(self, text=None):
+        if text is None:
+            return R.Subgoal(self.label, self.session.step)
+        t = S1.normalize(text)
+        if not t:
+            raise Refused("subgoal(text): a short instruction in System1's words, e.g. 'grasp the cabinet door handle'")
+        notes = S1.style_notes(t) if t != self.label else []
+        self._set_label(t, "agent")
+        return R.Subgoal(t, self.session.step, notes)
+
+    # -- System1 -----------------------------------------------------------------------------------
+    def _s1(self, subgoal, *, steps=None):
+        if not self.s1_mode:
+            raise Refused("System1 is not part of this run: do this step with goto, arc, gripper and the other calls")
+        text = S1.normalize(subgoal) if isinstance(subgoal, str) else ""
+        if not text:
+            raise Refused("s1(subgoal): one short step in System1's words, e.g. 'pull the left cabinet door open'")
+        cap = None
+        if steps is not None:
+            try:
+                cap = int(steps)
+            except (TypeError, ValueError):
+                raise Refused(f"s1(steps=...): a whole number 1..{S1.MAX_STEPS}") from None
+            if not 0 < cap <= S1.MAX_STEPS:
+                raise Refused(f"s1(steps=...): a whole number 1..{S1.MAX_STEPS}")
+        notes = S1.style_notes(text)
+        self._set_label(text, "s1")
+        if self.s1_client is None:
+            self.s1_client = S1.S1Client(self.s1_url)
+        seg, error, step0 = None, None, self.session.step or 0
+        try:
+            seg = S1.run_segment(client=self.s1_client, call=self._call, subgoal=text,
+                                 task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log)
+        except S1.S1Unavailable as exc:
+            error = str(exc)
+        finally:
+            self.label_by = "agent"
+            end = self._call("s1_end")["result"]
+            self._after_s1(float(end["level"]))
+        ran = (self.session.step or 0) - step0
+        if error is not None:
+            self.log({"kind": "s1", "subgoal": text, "error": error, "steps": ran})
+            raise CallFailed("RobotError", f"{error}; {ran} steps ran. Do this step with the other robot calls")
+        stop = "progress" if seg.stop.startswith("progress") else seg.stop
+        if stop == "budget":
+            notes.append(f"System1 used its whole budget ({seg.budget} steps) without judging the subgoal done: look "
+                         "where things are, then finish the step yourself or give System1 the step that is left")
+        tcp = self._tcp()
+        width = self._width()
+        res = R.S1Run(subgoal=text, stop=stop, steps=seg.steps,
+                      progress=None if seg.progress is None else round(float(seg.progress), 3),
+                      est_length=seg.est_length, budget=seg.budget, at=tuple(round(float(v), 3) for v in tcp[:3, 3]),
+                      gripper=round(min(1.0, max(0.0, width / self.finger_stroke_m)), 2), holding=self.holding,
+                      steps_left=self._left(), notes=notes)
+        self.log({"kind": "s1", "subgoal": text, "stop": seg.stop, "steps": seg.steps, "queries": seg.queries,
+                  "progress": res.progress, "est_length": seg.est_length, "est_from": seg.est_from,
+                  "budget": seg.budget, "infer_s": round(seg.infer_s, 2), "prompts": seg.prompts[:3],
+                  "holding": self.holding})
+        return res
+
+    def _after_s1(self, level: float) -> None:
+        """The host's view of the arm after System1 moved it: the angles it holds, the gripper's command, and
+        whether the fingers hold something (closed and stopped apart)."""
+        tcp = self._tcp()
+        width = self._width()
+        self.asked = no_roll(shown_angles(tcp[:3, :3]))
+        self.grip_goal = round((1.0 - level) / 2.0, 2)
+        holding = level > 0.0 and width > HOLD_MIN_M
+        self.holding = holding
+        self.hold_gap = None
+        self.held_width = self.grasp_width = width if holding else None
+        self.carry_width = self.slip_limit = None
+        self.slip_stopped = False
+        self.swung = []  # doors System1 turned are not counted
+        if self.scene is not None:
+            if holding:
+                self.scene.grasped(tcp)
+            else:
+                self.scene.released(tcp)
 
     def _base(self) -> tuple[float, float, float]:
         x, y, yaw = (float(v) for v in self.proprio["base"])
