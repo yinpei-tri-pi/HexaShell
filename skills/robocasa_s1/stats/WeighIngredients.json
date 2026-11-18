@@ -1,0 +1,154 @@
+{
+ "task": "WeighIngredients",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": false,
+ "episodes": {
+  "n": 30,
+  "success": 4
+ },
+ "steps": [
+  {
+   "step": "reach to the jam",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the jam",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the jam to the digital scale",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the jam onto the digital scale",
+   "who": "S1",
+   "why": "as part of 'lower the jam onto the digital scale and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the jam",
+   "who": "S1",
+   "why": "as part of 'lower the jam onto the digital scale and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the digital scale",
+   "who": "S1",
+   "why": "20 of 20",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the right cabinet door",
+   "who": "S1",
+   "why": "8 of 9",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the right cabinet door closed",
+   "who": "S1",
+   "why": "9 of 9",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the right cabinet door",
+   "who": "S1",
+   "why": "7 of 7",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the left cabinet door",
+   "who": "S1",
+   "why": "8 of 9",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the left cabinet door closed",
+   "who": "YOU",
+   "why": "System1 4 of 9",
+   "continue": [
+    1,
+    10
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

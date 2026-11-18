@@ -1,0 +1,102 @@
+{
+ "task": "PickPlaceSinkToCounter",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 25
+ },
+ "steps": [
+  {
+   "step": "reach for the eggplant in the sink",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the eggplant",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    2,
+    0
+   ]
+  },
+  {
+   "step": "lift the eggplant out of the sink",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the eggplant to the plate on the counter",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the eggplant onto the plate",
+   "who": "S1",
+   "why": "as part of 'lower the eggplant onto the plate and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the eggplant",
+   "who": "S1",
+   "why": "as part of 'lower the eggplant onto the plate and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the plate",
+   "who": "S1",
+   "why": "14 of 14",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

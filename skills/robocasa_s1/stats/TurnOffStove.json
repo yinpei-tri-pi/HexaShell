@@ -1,0 +1,50 @@
+{
+ "task": "TurnOffStove",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 19
+ },
+ "steps": [
+  {
+   "step": "reach to the stove rear-right knob",
+   "who": "S1-ONCE",
+   "why": "System1 4 of 6",
+   "continue": [
+    2,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the stove rear-right knob",
+   "who": "S1-ONCE",
+   "why": "System1 3 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    1,
+    0
+   ]
+  },
+  {
+   "step": "turn the stove rear-right knob clockwise",
+   "who": "S1-ONCE",
+   "why": "System1 3 of 6",
+   "continue": [
+    2,
+    9
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

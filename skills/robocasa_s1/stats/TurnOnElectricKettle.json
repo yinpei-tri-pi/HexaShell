@@ -1,0 +1,37 @@
+{
+ "task": "TurnOnElectricKettle",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 25
+ },
+ "steps": [
+  {
+   "step": "reach to the kettle switch",
+   "who": "S1-ONCE",
+   "why": "System1 14 of 18",
+   "continue": [
+    3,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "press the kettle switch down",
+   "who": "S1-ONCE",
+   "why": "System1 10 of 17",
+   "continue": [
+    3,
+    23
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

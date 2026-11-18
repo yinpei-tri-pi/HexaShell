@@ -1,0 +1,271 @@
+{
+ "task": "SeparateFreezerRack",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": false,
+ "episodes": {
+  "n": 30,
+  "success": 2
+ },
+ "steps": [
+  {
+   "step": "reach to the vegetable container",
+   "who": "S1-CHECK",
+   "why": "as part of 'reach and grasp the vegetable container': 18 of 26",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the vegetable container",
+   "who": "S1",
+   "why": "8 of 8",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    1,
+    0
+   ]
+  },
+  {
+   "step": "lift the vegetable container",
+   "who": "S1",
+   "why": "26 of 26",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the freezer",
+   "who": "S1",
+   "why": "56 of 57",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    27,
+    0
+   ]
+  },
+  {
+   "step": "go to the freezer",
+   "who": "S1",
+   "why": "52 of 54",
+   "continue": [
+    2,
+    0
+   ],
+   "again": [
+    24,
+    1
+   ]
+  },
+  {
+   "step": "carry the vegetable container to the highest rack of the freezer",
+   "who": "S1",
+   "why": "22 of 24",
+   "continue": [
+    1,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the vegetable container onto the highest rack",
+   "who": "S1",
+   "why": "as part of 'lower the vegetable container onto the highest rack and release': 23 of 23",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the vegetable container",
+   "who": "S1",
+   "why": "as part of 'lower the vegetable container onto the highest rack and release': 23 of 23",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the freezer",
+   "who": "YOU",
+   "why": "System1 35 of 60",
+   "continue": [
+    4,
+    45
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the counter",
+   "who": "S1",
+   "why": "28 of 28",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the counter",
+   "who": "S1",
+   "why": "28 of 28",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the meat container",
+   "who": "S1-CHECK",
+   "why": "as part of 'reach and grasp the meat container': 23 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the meat container",
+   "who": "S1-CHECK",
+   "why": "as part of 'reach and grasp the meat container': 23 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the meat container",
+   "who": "S1",
+   "why": "25 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the freezer",
+   "who": "S1",
+   "why": "56 of 57",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    27,
+    0
+   ]
+  },
+  {
+   "step": "go back to the freezer",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the meat container to the second highest rack of the freezer",
+   "who": "S1-CHECK",
+   "why": "12 of 16",
+   "continue": [
+    3,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the meat container onto the second highest rack",
+   "who": "S1",
+   "why": "as part of 'lower the meat container onto the second highest rack and release': 24 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the meat container",
+   "who": "S1",
+   "why": "as part of 'lower the meat container onto the second highest rack and release': 24 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the freezer",
+   "who": "YOU",
+   "why": "System1 35 of 60",
+   "continue": [
+    4,
+    45
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

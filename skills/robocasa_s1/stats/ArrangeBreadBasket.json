@@ -1,0 +1,219 @@
+{
+ "task": "ArrangeBreadBasket",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": false,
+ "episodes": {
+  "n": 30,
+  "success": 10
+ },
+ "steps": [
+  {
+   "step": "reach to the cabinet door handle",
+   "who": "S1-CHECK",
+   "why": "9 of 11",
+   "continue": [
+    2,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the cabinet door handle",
+   "who": "S1",
+   "why": "9 of 10",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    1
+   ]
+  },
+  {
+   "step": "pull the cabinet door open",
+   "who": "S1-CHECK",
+   "why": "11 of 16",
+   "continue": [
+    5,
+    3
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the bread in the cabinet",
+   "who": "S1",
+   "why": "22 of 24",
+   "continue": [
+    1,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the bread",
+   "who": "S1",
+   "why": "24 of 27",
+   "continue": [
+    0,
+    4
+   ],
+   "again": [
+    0,
+    1
+   ]
+  },
+  {
+   "step": "lift the bread out of the cabinet",
+   "who": "S1",
+   "why": "18 of 18",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the bread to the basket",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the bread into the basket",
+   "who": "S1",
+   "why": "as part of 'lower the bread into the basket and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the bread",
+   "who": "S1",
+   "why": "as part of 'lower the bread into the basket and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the basket",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the basket': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the basket",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the basket': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the basket",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the dining counter",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the dining counter",
+   "who": "S1",
+   "why": "29 of 30",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the basket to the dining counter",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the dining counter",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

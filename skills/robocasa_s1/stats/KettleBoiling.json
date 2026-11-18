@@ -1,0 +1,128 @@
+{
+ "task": "KettleBoiling",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 12
+ },
+ "steps": [
+  {
+   "step": "reach to the kettle",
+   "who": "S1",
+   "why": "24 of 24",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the kettle",
+   "who": "S1-CHECK",
+   "why": "27 of 32",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    4,
+    1
+   ]
+  },
+  {
+   "step": "lift the kettle",
+   "who": "S1-CHECK",
+   "why": "as part of 'lift and carry the kettle to the front-left stove burner': 16 of 19",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the kettle to the front-left stove burner",
+   "who": "S1-CHECK",
+   "why": "as part of 'lift and carry the kettle to the front-left stove burner': 16 of 19",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the kettle onto the front-left stove burner",
+   "who": "S1",
+   "why": "20 of 20",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the kettle",
+   "who": "S1",
+   "why": "25 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the stove front-left knob",
+   "who": "S1-ONCE",
+   "why": "System1 15 of 16",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the stove front-left knob",
+   "who": "S1-ONCE",
+   "why": "System1 19 of 19",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "turn the stove front-left knob counterclockwise",
+   "who": "S1-ONCE",
+   "why": "System1 7 of 18",
+   "continue": [
+    1,
+    46
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

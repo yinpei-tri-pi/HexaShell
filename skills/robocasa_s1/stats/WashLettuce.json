@@ -1,0 +1,115 @@
+{
+ "task": "WashLettuce",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 20
+ },
+ "steps": [
+  {
+   "step": "reach to the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "System1 29 of 30",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "turn on the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "System1 23 of 30",
+   "continue": [
+    3,
+    9
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the faucet",
+   "who": "S1-ONCE",
+   "why": "System1 19 of 19",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the colander",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the colander",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the colander",
+   "who": "S1",
+   "why": "18 of 18",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the colander to the sink",
+   "who": "S1",
+   "why": "17 of 18",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "hold the colander under the running water",
+   "who": "YOU",
+   "why": "System1 10 of 19",
+   "continue": [
+    3,
+    31
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

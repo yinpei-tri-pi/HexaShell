@@ -1,0 +1,37 @@
+{
+ "task": "SlideDishwasherRack",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 21
+ },
+ "steps": [
+  {
+   "step": "reach to the top dishwasher rack",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the rack into the dishwasher",
+   "who": "S1-CHECK",
+   "why": "9 of 11",
+   "continue": [
+    1,
+    5
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

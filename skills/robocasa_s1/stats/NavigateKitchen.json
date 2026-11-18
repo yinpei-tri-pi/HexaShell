@@ -1,0 +1,37 @@
+{
+ "task": "NavigateKitchen",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 15
+ },
+ "steps": [
+  {
+   "step": "search for the shelves",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the shelves",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    4
+   ],
+   "again": [
+    0,
+    1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "task": "CloseFridge",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 26
+ },
+ "steps": [
+  {
+   "step": "reach to the fridge door handle",
+   "who": "S1",
+   "why": "16 of 16",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the fridge door closed",
+   "who": "S1",
+   "why": "15 of 16",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

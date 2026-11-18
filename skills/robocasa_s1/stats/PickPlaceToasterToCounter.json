@@ -1,0 +1,102 @@
+{
+ "task": "PickPlaceToasterToCounter",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 27
+ },
+ "steps": [
+  {
+   "step": "reach to the toast in the toaster",
+   "who": "S1",
+   "why": "20 of 21",
+   "continue": [
+    1,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the toast",
+   "who": "YOU",
+   "why": "System1 27 of 50",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    25,
+    0
+   ]
+  },
+  {
+   "step": "lift the toast",
+   "who": "S1",
+   "why": "as part of 'lift and carry the toast to the plate on the left': 8 of 8",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the toast to the plate on the left",
+   "who": "S1",
+   "why": "as part of 'lift and carry the toast to the plate on the left': 8 of 8",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the toast to the plate",
+   "who": "S1",
+   "why": "21 of 21",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the toast on the plate",
+   "who": "S1",
+   "why": "20 of 20",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the plate",
+   "who": "S1",
+   "why": "21 of 22",
+   "continue": [
+    1,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

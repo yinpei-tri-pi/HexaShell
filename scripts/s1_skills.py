@@ -106,27 +106,76 @@ def mark(step: str, stats) -> tuple[str, str]:
     return ("YOU", "precise contact") if precise else ("S1", "few tries seen" if n else "not seen in our runs")
 
 
-WHAT = {"S1": "give it to System1",
-        "S1-ONCE": ("a knob, button, faucet or switch: one System1 try, then check by eye that it was the right one and "
-                    "that it took; if not, do it yourself (no continue / again)"),
-        "S1-CHECK": "System1 mostly does it: look closely after, finish or redo it yourself if needed",
-        "YOU": "do it yourself with the other calls (still name it with subgoal=)"}
+WHO = {"S1": "System1", "S1-CHECK": "System1, check closely", "S1-ONCE": "System1 once, then you",
+       "YOU": "you"}
 
 
-def draft(task: str, ep, vocab, seqs) -> str:
+def _thing(step: str) -> str:
+    return S1._thing(step)
+
+
+def _dest(step: str) -> tuple[str, str] | None:
+    """(preposition, place) at the end of a step: ('under', 'the coffee machine dispenser')."""
+    m = re.search(r"\b(to|into|onto|on|under|inside|in|over|beside|next to) (the [a-z\- ]+)$", step)
+    return (m.group(1), m.group(2)) if m else None
+
+
+def _where(dest, held: bool) -> str:
+    prep, place = dest
+    if prep in ("into", "in", "inside"):
+        return f"inside {place}"
+    if prep == "under":
+        return f"under {place}"
+    if prep in ("beside", "next to"):
+        return f"beside {place}"
+    return f"above {place}" if held else f"on {place}"
+
+
+def check_of(step: str) -> str:
+    """What to see after the step, from its motion."""
+    verb = step.split()[0]
+    thing, dest = _thing(step), _dest(step)
+    if S1.is_control_step(step):
+        if verb == "reach":
+            return f"the hand is at {thing}, the one the task names - not a neighbouring one"
+        if verb == "grasp":
+            return f"the fingers are on {thing}, the one the task names"
+        return "the one the task names changed: the pointer turned, the light or display changed, or water runs"
+    if verb in ("reach", "move"):
+        return f"the open hand is just at {thing}, not touching or pushing it"
+    if verb == "grasp":
+        return f"the fingers are closed around {thing} (`state().holding`, the wrist picture)"
+    if verb in ("pull", "open", "slide"):
+        return f"{thing} is open wide" if re.search(r"\bopen\b", step) else f"{thing} came out"
+    if verb in ("push", "close", "shut"):
+        return f"{thing} is fully shut, no gap" if re.search(r"\b(closed|shut)\b", step) else f"{thing} moved in"
+    if verb == "lift":
+        return f"{thing} is clear of what it stood on, still in the fingers"
+    if verb in ("carry", "bring"):
+        return f"{thing} is still held, {_where(dest, True)}" if dest else f"{thing} is still held"
+    if verb == "lower":
+        return f"{thing} is down {_where(dest, False)}, still in the fingers" if dest else f"{thing} is down"
+    if verb in ("release", "drop"):
+        return f"the fingers are open and {thing} stayed where it was set"
+    if verb in ("retract", "back"):
+        return "the hand is clear of the fixture, nothing came with it"
+    if verb in ("go", "search", "navigate"):
+        return f"{thing} is ahead of the base, in view of the cameras"
+    return "it did what the words say"
+
+
+def draft(task: str, ep, vocab, seqs) -> tuple[str, dict]:
+    """(the task's System1 notes for the model, the numbers behind them for us)."""
     stats = ep["steps"] if ep else {}
     if ep and ep["seqs"]:
-        seq = list(ep["seqs"].most_common(1)[0][0])
-        source = f"the order that worked most often in our runs ({ep['seqs'].most_common(1)[0][1]} episodes)"
+        seq, source = list(ep["seqs"].most_common(1)[0][0]), "our runs: the order that worked most often"
     elif seqs.get(task):
         seq = [base_form(s) for s in seqs[task][0]["sequence"] if not is_continue(base_form(s))]
-        source = "the most common order in System1's training"
+        source = "System1's training: the most common order"
     elif ep and ep["all_seqs"]:
-        seq = list(ep["all_seqs"].most_common(1)[0][0])
-        source = "the steps our runs tried most often (no run of this task succeeded)"
+        seq, source = list(ep["all_seqs"].most_common(1)[0][0]), "our runs: the steps tried most often (none succeeded)"
     else:
-        seq = []
-        source = ""
+        seq, source = [], ""
     fine, came_from = [], {}
     for step in seq:
         parts = S1.fine_steps(step)
@@ -137,57 +186,65 @@ def draft(task: str, ep, vocab, seqs) -> str:
             if len(parts) > 1:
                 came_from.setdefault(part, step)
     seq = fine
-    lines = [f"<!-- draft from scripts/s1_skills.py: review before use -->"]
-    if ep:
-        lines.append(f"With a small planner choosing System1's steps, this task succeeded in {ep['ok']} of {ep['n']} "
-                     "of our episodes.")
-    trained = bool(vocab.get(task))
-    if not trained:
-        lines.append("System1 was not trained on this task: its steps here are ones it learned on other tasks.")
-    if seq:
-        lines += ["", f"Steps in System1's words, in {source}. S1: {WHAT['S1']}; S1-CHECK: {WHAT['S1-CHECK']}; "
-                      f"S1-ONCE: {WHAT['S1-ONCE']}; YOU: {WHAT['YOU']}.", ""]
-        marks = []
-        for i, step in enumerate(seq, 1):
-            m, why = mark(step, stats)
-            ok, fail = stats.get(step, (0, 0))
-            if step in came_from and ok + fail < MIN_N:  # judged as part of the compound step our runs gave
-                m, why = mark(came_from[step], stats)
-                why = f"as part of '{came_from[step]}': {why}"
-            marks.append(m)
-            extra = ""
-            c_ok, c_fail = (ep["cont"].get(step, (0, 0)) if ep and not S1.is_control_step(step) else (0, 0))
-            if c_ok + c_fail >= 3:
-                c_rate = c_ok / (c_ok + c_fail)
-                extra += (f"; stopped partway, `{S1.continue_step(step)}` finished it {c_ok} of {c_ok + c_fail} times"
-                          + (" - finish it yourself instead" if c_rate < 0.3 else ""))
-            a_ok, a_fail = (ep["again"].get(step, (0, 0)) if ep and not S1.is_control_step(step) else (0, 0))
-            if a_ok + a_fail >= 3:
-                extra += f"; failed, `{S1.again_step(step)}` did it {a_ok} of {a_ok + a_fail} times"
-            lines.append(f"{i}. `{step}` - {m} ({why}){extra}")
-        # the example: one System1 step per cell, then look; the first step marked for System1
+    record = {"task": task, "order_from": source, "trained_on_task": bool(vocab.get(task)),
+              "episodes": None if not ep else {"n": ep["n"], "success": ep["ok"]}, "steps": []}
+    lines = []
+    if not vocab.get(task):
+        lines += ["System1 has not done this task as a whole; it knows each of its steps from other tasks.", ""]
+    marks = []
+    rows = []
+    for step in seq:
+        m, why = mark(step, stats)
+        ok, fail = stats.get(step, (0, 0))
+        if step in came_from and ok + fail < MIN_N:
+            m, why = mark(came_from[step], stats)
+            why = f"as part of '{came_from[step]}': {why}"
+        cont = ep["cont"].get(step, (0, 0)) if ep else (0, 0)
+        again = ep["again"].get(step, (0, 0)) if ep else (0, 0)
+        marks.append(m)
+        rows.append((step, m))
+        record["steps"].append({"step": step, "who": m, "why": why, "continue": list(cont), "again": list(again)})
+    if rows:
+        lines += ["Steps, in System1's words. Do them in this order, adapting the words to what you see (which",
+                  "door, which side); \"you\" means with your own calls, naming the step with `subgoal=`.", "",
+                  "| # | step | who | check after it |", "|---|---|---|---|"]
+        for i, (step, m) in enumerate(rows, 1):
+            lines.append(f"| {i} | `{step}` | {WHO[m]} | {check_of(step)} |")
+        # what to do when a step goes wrong, per kind of step this task has
+        wrong = []
+        for (step, m), rec in zip(rows, record["steps"]):
+            if m == "YOU":
+                continue
+            verb = step.split()[0]
+            c_ok, c_fail = rec["continue"]
+            if m == "S1-ONCE":
+                wrong.append(f"`{step}` went to the wrong one or did not take: do it yourself, no retry with System1")
+            elif verb == "grasp":
+                wrong.append(f"`{step}` missed or slipped: open the fingers, then `{S1.again_step(step)}`")
+            elif c_ok + c_fail >= MIN_N and c_ok / (c_ok + c_fail) < 0.3:
+                wrong.append(f"`{step}` stopped partway: finish it yourself (System1 seldom finishes it from there)")
+            elif verb in ("reach", "pull", "push", "carry", "lower", "go", "search", "lift"):
+                wrong.append(f"`{step}` stopped partway: `{S1.continue_step(step)}`")
+        seen, uniq = set(), []
+        for w in wrong:
+            key = w.split("`")[1].split()[0] + w.split(":")[1][:12]
+            if key not in seen:
+                seen.add(key)
+                uniq.append(w)
+        if uniq:
+            lines += ["", "If a step goes wrong:", ""] + [f"- {w}" for w in uniq[:8]]
+        lines += ["- a step still wrong after one retry: do it yourself, then give System1 the next step"]
         first = next((j for j, m in enumerate(marks) if m != "YOU"), None)
         if first is not None:
-            step = seq[first]
-            lines += ["", "One System1 step per cell, then look and decide (for example, step "
-                      f"{first + 1}):", "", "```python", f"r = robot.s1('{step}')", "print(r)",
-                      "print(robot.state())", "robot.look()", "```", "",
-                      f"Next reply: done - step {first + 2 if first + 1 < len(seq) else 'none: check the task'}; "
-                      f"partway - `{S1.continue_step(step)}`; failed - `{S1.again_step(step)}` "
-                      "(after putting things right); no better after that - do it yourself."]
-            controls = [j + 1 for j, m in enumerate(marks) if m == "S1-ONCE"]
-            if controls:
-                lines += ["", f"Step{'s' if len(controls) > 1 else ''} {', '.join(map(str, controls))} "
-                          f"{'are' if len(controls) > 1 else 'is'} on a control: no continue or again there - after "
-                          "System1's one try, check it chose the one the task names and that it took, else do it "
-                          "yourself."]
+            lines += ["", "One System1 step per cell, then look:", "", "```python",
+                      f"r = robot.s1('{seq[first]}')", "print(r)", "print(robot.state())", "robot.look()", "```"]
     lines += wordings(task, seq, vocab, stats)
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n", record
 
 
 #: how a step's first word groups it, in the order the groups are listed
-GROUPS = (("reach", ("reach",)), ("grasp", ("grasp", "pick", "hook")), ("pull", ("pull", "open", "slide")),
-          ("push", ("push", "close", "shut")), ("lift", ("lift", "raise")), ("carry", ("carry", "move", "bring")),
+GROUPS = (("reach", ("reach", "move")), ("grasp", ("grasp", "pick", "hook")), ("pull", ("pull", "open", "slide")),
+          ("push", ("push", "close", "shut")), ("lift", ("lift", "raise")), ("carry", ("carry", "bring")),
           ("lower / release", ("lower", "place", "put", "set", "release", "drop")), ("turn", ("turn", "rotate", "twist")),
           ("press", ("press",)), ("retract", ("retract", "back")), ("navigate", ("go", "search", "navigate", "drive")))
 
@@ -211,7 +268,7 @@ def one_motion(s: str) -> bool:
     return len(S1.fine_steps(s)) == 1 and " and " not in s
 
 
-PER_GROUP = 8
+PER_GROUP = 5
 OBJECT = re.compile(r"\bthe ((?:[a-z]+[- ]){0,4}?[a-z]+?)(?= (?:to|into|onto|on|in|under|inside|over|from|out|open|"
                     r"closed|shut|clockwise|counterclockwise|down|up|off|toward|towards|with|by)\b|$)")
 
@@ -253,12 +310,10 @@ def wordings(task: str, seq, vocab, stats) -> list[str]:
         keep[group].append(s)
     if not keep:
         return []
-    out = ["", "More of System1's own wordings for this task's things, by motion (most trained first; pick the one "
-           "that says what you see):", ""]
+    out = ["", "Other wordings System1 knows for this task's things (pick the one that says what you see):", ""]
     for group, _ in GROUPS:
         if keep.get(group):
             out.append(f"- {group}: " + ", ".join(f"`{x}`" for x in keep[group]))
-    out.append("- a retry: `continue to <step>` (it stopped partway), `<step> again` (it failed; mostly grasps)")
     return out
 
 
@@ -273,8 +328,11 @@ def main() -> None:
     vocab = json.loads(a.vocab.read_text())
     seqs = {t: v for t, v in json.loads(a.sequences.read_text()).items()}
     a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "stats").mkdir(exist_ok=True)
     for task in P.HORIZON:
-        (a.out / f"{task}.md").write_text(draft(task, eps.get(task), vocab, seqs))
+        text, record = draft(task, eps.get(task), vocab, seqs)
+        (a.out / f"{task}.md").write_text(text)
+        (a.out / "stats" / f"{task}.json").write_text(json.dumps(record, indent=1) + "\n")
     print(f"{len(P.HORIZON)} drafts in {a.out}")
 
 

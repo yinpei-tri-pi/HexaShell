@@ -1,0 +1,37 @@
+{
+ "task": "OpenStandMixerHead",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 28
+ },
+ "steps": [
+  {
+   "step": "reach to the stand mixer head",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the stand mixer head open",
+   "who": "S1-CHECK",
+   "why": "21 of 30",
+   "continue": [
+    8,
+    5
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

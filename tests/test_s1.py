@@ -67,6 +67,9 @@ def test_labels_required_and_sticky():
     session, rec, _ = _open(s1="off", labels=True)
     try:
         host = session.host
+        assert session.prompt_variant() == "labels"
+        labels = card.system_prompt("robocasa", "labels")
+        assert "Saying the step" in labels and "robot.s1" not in labels
         exc = _failed(lambda: host.dispatch("goto", (), {"by": (0, 0, 0.02)}), "RobotError")
         assert "subgoal=" in exc.text and session.step == 0
         m = host.dispatch("goto", (), {"by": (0, 0, 0.02), "subgoal": "lift the box"})
@@ -91,6 +94,7 @@ def test_s1_runs_and_hands_back():
     try:
         host = session.host
         assert host.labels_required and session.prompt_variant() == "s1"
+        assert "robot.s1" in card.system_prompt("robocasa", "s1") and "Saying the step" in card.system_prompt("robocasa", "s1")
         z0 = float(host._tcp()[2, 3])
         r = host.dispatch("s1", ("lift the box",), {})
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
@@ -240,7 +244,7 @@ def test_card_has_the_s1_notes():
     session, rec, _ = _open(s1="first")
     try:
         text, used = session.card(Settings(skills=True, s1="first"))
-        assert "## System1 on this task" in text and "System1 first" in text and used.get("s1") == "first"
+        assert "## System1 on this task" in text and "who" in text and used.get("s1") == "first"
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
             assert used.get("s1_skill") and "robot.s1('" in text and "for step in" not in text and "<!--" not in text
     finally:

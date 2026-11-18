@@ -1,0 +1,50 @@
+{
+ "task": "OpenCabinet",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 29
+ },
+ "steps": [
+  {
+   "step": "reach to the cabinet door handle",
+   "who": "S1",
+   "why": "16 of 16",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the cabinet door handle",
+   "who": "S1-CHECK",
+   "why": "16 of 23",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    7,
+    0
+   ]
+  },
+  {
+   "step": "pull the cabinet door open",
+   "who": "S1",
+   "why": "15 of 16",
+   "continue": [
+    0,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

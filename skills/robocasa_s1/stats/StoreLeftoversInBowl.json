@@ -1,0 +1,284 @@
+{
+ "task": "StoreLeftoversInBowl",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 10
+ },
+ "steps": [
+  {
+   "step": "reach for the carrot",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the carrot",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the carrot",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the carrot to the bowl",
+   "who": "S1",
+   "why": "few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the carrot into the bowl",
+   "who": "S1",
+   "why": "as part of 'lower the carrot into the bowl and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the carrot",
+   "who": "S1",
+   "why": "as part of 'lower the carrot into the bowl and release': few tries seen",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach for the chicken drumstick",
+   "who": "S1",
+   "why": "20 of 22",
+   "continue": [
+    2,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the chicken drumstick",
+   "who": "S1",
+   "why": "27 of 29",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    2
+   ]
+  },
+  {
+   "step": "lift the chicken drumstick",
+   "who": "S1",
+   "why": "10 of 10",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the chicken drumstick to the bowl",
+   "who": "S1",
+   "why": "23 of 25",
+   "continue": [
+    2,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the chicken drumstick into the bowl",
+   "who": "S1",
+   "why": "as part of 'lower the chicken drumstick into the bowl and release': 9 of 9",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the chicken drumstick",
+   "who": "S1",
+   "why": "as part of 'lower the chicken drumstick into the bowl and release': 9 of 9",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach for the bowl",
+   "who": "S1-CHECK",
+   "why": "24 of 29",
+   "continue": [
+    5,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the bowl",
+   "who": "S1",
+   "why": "29 of 32",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    3
+   ]
+  },
+  {
+   "step": "lift the bowl",
+   "who": "S1",
+   "why": "30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the fridge",
+   "who": "S1",
+   "why": "29 of 29",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the open fridge",
+   "who": "S1-CHECK",
+   "why": "19 of 26",
+   "continue": [
+    7,
+    3
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the bowl into the fridge",
+   "who": "S1",
+   "why": "26 of 30",
+   "continue": [
+    3,
+    1
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the bowl onto the shelf",
+   "who": "S1",
+   "why": "as part of 'lower the bowl onto the shelf and release': 25 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the bowl",
+   "who": "S1",
+   "why": "as part of 'lower the bowl onto the shelf and release': 25 of 25",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the fridge",
+   "who": "YOU",
+   "why": "System1 9 of 26",
+   "continue": [
+    2,
+    26
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

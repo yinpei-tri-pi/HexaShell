@@ -24,15 +24,12 @@ ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "skills" / "robocasa"
 S1_SKILLS = ROOT / "skills" / "robocasa_s1"
 S1_MODE_TEXT = {
-    "first": ("System1 first: for every step these notes mark S1 or S1-CHECK, give the step to robot.s1 first, one "
-              "step per cell, and look at what it did before the next; when it stopped partway or failed, try "
-              "'continue to <step>' or '<step> again' once, and take the step over with the other calls when that did "
-              "not do it either. Steps marked S1-ONCE (knobs, buttons, faucets, switches) get one System1 try: check by "
-              "eye that it was the right one and that it took, else do the step yourself. Steps marked YOU you do "
-              "yourself from the start."),
-    "guide": ("System1 is one more way to move: the notes say which steps it has done well and which it has not. "
-              "Choose for each step whichever way you expect to work best; a System1 step is one per cell, looked at "
-              "before the next."),
+    "first": ("Follow the \"who\" column below. \"System1\" and \"System1, check closely\": give the step to robot.s1, "
+              "one step per cell, and look at what it did; if it stopped partway or failed, one retry ('continue to "
+              "<step>' or '<step> again'), then do it yourself if it is still wrong. \"System1 once, then you\": one "
+              "System1 try, checked by eye, else do it yourself. \"you\": do it yourself from the start."),
+    "guide": ("The \"who\" column below says who has done each step well. Choose for each step whichever way you expect "
+              "to work best; a System1 step is one per cell, looked at before the next."),
 }
 CAMERA_WORDS = {"left": "high up behind the base on its left, looking ahead and down",
                 "right": "high up behind the base on its right, looking ahead and down",
@@ -77,8 +74,11 @@ class CasaSession(ArmSession):
             self.host.cell = number
 
     def prompt_variant(self) -> str | None:
-        """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``)."""
-        return "s1" if self.host is not None and self.host.s1_mode else None
+        """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``); with only the subgoal labels,
+        the part on naming the steps (``*.labels.md``)."""
+        if self.host is None:
+            return None
+        return "s1" if self.host.s1_mode else ("labels" if self.host.labels_required else None)
 
     # -- names -----------------------------------------------------------------------------------
     def record_name(self) -> str | None:
@@ -117,7 +117,7 @@ class CasaSession(ArmSession):
             lines += ["", "## System1 on this task", "", S1_MODE_TEXT[host.s1_mode]]
             text = skill(self.task, S1_SKILLS)
             if text:
-                # review marks in the files (<!-- ... -->) are for us, not for the model
+                # notes for us in the files (<!-- ... -->) are not for the model
                 text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.S).strip()
             if text:
                 lines += ["", text]

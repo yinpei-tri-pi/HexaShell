@@ -1,0 +1,50 @@
+{
+ "task": "TurnOnMicrowave",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 23
+ },
+ "steps": [
+  {
+   "step": "reach to the microwave start button",
+   "who": "S1-ONCE",
+   "why": "System1 30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "press the start button",
+   "who": "S1-ONCE",
+   "why": "System1 30 of 30",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "27 of 30",
+   "continue": [
+    0,
+    6
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

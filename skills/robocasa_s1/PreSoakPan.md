@@ -1,23 +1,34 @@
-<!-- draft from scripts/s1_skills.py: review before use -->
-With a small planner choosing System1's steps, this task succeeded in 25 of 30 of our episodes.
+Steps, in System1's words. Do them in this order, adapting the words to what you see (which
+door, which side); "you" means with your own calls, naming the step with `subgoal=`.
 
-Steps in System1's words, in the order that worked most often in our runs (4 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; S1-ONCE: a knob, button, faucet or switch: one System1 try, then check by eye that it was the right one and that it took; if not, do it yourself (no continue / again); YOU: do it yourself with the other calls (still name it with subgoal=).
+| # | step | who | check after it |
+|---|---|---|---|
+| 1 | `reach to the pan` | System1 | the open hand is just at the pan, not touching or pushing it |
+| 2 | `grasp the pan` | System1 | the fingers are closed around the pan (`state().holding`, the wrist picture) |
+| 3 | `carry the pan to the sink` | System1 | the pan is still held, above the sink |
+| 4 | `lower the pan into the sink` | System1 | the pan is down inside the sink, still in the fingers |
+| 5 | `release the pan` | System1 | the fingers are open and the pan stayed where it was set |
+| 6 | `reach to the sponge` | System1 | the open hand is just at the sponge, not touching or pushing it |
+| 7 | `grasp the sponge` | System1 | the fingers are closed around the sponge (`state().holding`, the wrist picture) |
+| 8 | `carry the sponge to the sink` | System1, check closely | the sponge is still held, above the sink |
+| 9 | `lower the sponge into the sink` | System1 | the sponge is down inside the sink, still in the fingers |
+| 10 | `release the sponge` | System1 | the fingers are open and the sponge stayed where it was set |
+| 11 | `reach for the sink faucet handle` | System1 once, then you | the hand is at the sink faucet handle, the one the task names - not a neighbouring one |
+| 12 | `grasp the sink faucet handle` | System1 once, then you | the fingers are on the sink faucet handle, the one the task names |
+| 13 | `turn on the sink faucet handle` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
 
-1. `reach to the pan` - S1 (25 of 25)
-2. `grasp the pan` - S1 (29 of 32); failed, `grasp the pan again` did it 1 of 3 times
-3. `carry the pan to the sink` - S1 (23 of 24)
-4. `lower the pan into the sink` - S1 (as part of 'lower the pan into the sink and release': 29 of 29)
-5. `release the pan` - S1 (as part of 'lower the pan into the sink and release': 29 of 29)
-6. `reach to the sponge` - S1 (28 of 28)
-7. `grasp the sponge` - S1 (30 of 30)
-8. `carry the sponge to the sink` - S1-CHECK (8 of 13); stopped partway, `continue to carry the sponge to the sink` finished it 4 of 5 times
-9. `lower the sponge into the sink` - S1 (as part of 'lower and release the sponge into the sink': 7 of 8)
-10. `release the sponge` - S1 (as part of 'lower and release the sponge into the sink': 7 of 8)
-11. `reach for the sink faucet handle` - S1-ONCE (System1 20 of 20)
-12. `grasp the sink faucet handle` - S1-ONCE (System1 24 of 26)
-13. `turn on the sink faucet handle` - S1-ONCE (System1 21 of 30)
+If a step goes wrong:
 
-One System1 step per cell, then look and decide (for example, step 1):
+- `reach to the pan` stopped partway: `continue to reach to the pan`
+- `grasp the pan` missed or slipped: open the fingers, then `grasp the pan again`
+- `carry the pan to the sink` stopped partway: `continue to carry the pan to the sink`
+- `lower the pan into the sink` stopped partway: `continue to lower the pan into the sink`
+- `reach for the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
+- `grasp the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
+- `turn on the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
+- a step still wrong after one retry: do it yourself, then give System1 the next step
+
+One System1 step per cell, then look:
 
 ```python
 r = robot.s1('reach to the pan')
@@ -26,18 +37,13 @@ print(robot.state())
 robot.look()
 ```
 
-Next reply: done - step 2; partway - `continue to reach to the pan`; failed - `reach to the pan again` (after putting things right); no better after that - do it yourself.
+Other wordings System1 knows for this task's things (pick the one that says what you see):
 
-Steps 11, 12, 13 are on a control: no continue or again there - after System1's one try, check it chose the one the task names and that it took, else do it yourself.
-
-More of System1's own wordings for this task's things, by motion (most trained first; pick the one that says what you see):
-
-- reach: `reach to the sink faucet handle`, `reach for the pan`, `reach for the sponge`, `reach for the sink faucet handle`, `reach to the sponge`, `reach to the pan`, `reach toward the sink faucet handle`, `reach toward the pan`
+- reach: `reach to the sink faucet handle`, `reach for the pan`, `reach for the sponge`, `reach for the sink faucet handle`, `reach to the sponge`
 - grasp: `grasp the sponge`, `grasp the pan`, `grasp the sink faucet handle`, `grasp the pan handle`
 - push: `push the sink faucet handle to turn on the water`, `push the sink spout to swivel it`, `push the sink spout`
 - lift: `lift the pan`, `lift the sponge`
-- carry: `carry the pan to the sink`, `carry the sponge to the sink`, `carry the sponge to the pan in the sink`, `carry the pan into the sink`, `carry the sponge onto the pan in the sink`, `carry the sponge into the sink over the pan`, `move to the sink faucet handle`
-- lower / release: `release the pan into the sink`, `release the sponge onto the pan`, `release the pan`, `lower the pan into the sink`, `release the sponge`, `release the sponge into the sink`, `release the sponge onto the pan in the sink`, `lower the sponge into the sink`
+- carry: `carry the pan to the sink`, `carry the sponge to the sink`, `carry the sponge to the pan in the sink`, `carry the pan into the sink`, `carry the sponge onto the pan in the sink`
+- lower / release: `release the pan into the sink`, `release the sponge onto the pan`, `release the pan`, `lower the pan into the sink`, `release the sponge`
 - turn: `turn on the sink faucet handle`
-- retract: `retract the arm from the sink`, `retract the arm from the sponge`, `retract the arm`, `retract the arm from the pan`, `retract from the sink`, `retract the arm from the faucet`, `retract from the sink faucet handle`
-- a retry: `continue to <step>` (it stopped partway), `<step> again` (it failed; mostly grasps)
+- retract: `retract the arm from the sink`, `retract the arm from the sponge`, `retract the arm`, `retract the arm from the pan`, `retract from the sink`

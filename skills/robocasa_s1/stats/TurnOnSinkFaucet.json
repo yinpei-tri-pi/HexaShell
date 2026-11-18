@@ -1,0 +1,37 @@
+{
+ "task": "TurnOnSinkFaucet",
+ "order_from": "our runs: the order that worked most often",
+ "trained_on_task": true,
+ "episodes": {
+  "n": 30,
+  "success": 26
+ },
+ "steps": [
+  {
+   "step": "reach to the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "System1 27 of 30",
+   "continue": [
+    3,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ]
+  },
+  {
+   "step": "turn on the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "System1 23 of 30",
+   "continue": [
+    3,
+    28
+   ],
+   "again": [
+    0,
+    0
+   ]
+  }
+ ]
+}

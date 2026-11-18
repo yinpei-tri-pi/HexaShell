@@ -1,20 +1,30 @@
-<!-- draft from scripts/s1_skills.py: review before use -->
-With a small planner choosing System1's steps, this task succeeded in 28 of 30 of our episodes.
+Steps, in System1's words. Do them in this order, adapting the words to what you see (which
+door, which side); "you" means with your own calls, naming the step with `subgoal=`.
 
-Steps in System1's words, in the order that worked most often in our runs (3 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; S1-ONCE: a knob, button, faucet or switch: one System1 try, then check by eye that it was the right one and that it took; if not, do it yourself (no continue / again); YOU: do it yourself with the other calls (still name it with subgoal=).
+| # | step | who | check after it |
+|---|---|---|---|
+| 1 | `reposition the base to align with the drawer` | System1 | it did what the words say |
+| 2 | `reach to the drawer handle` | System1 | the open hand is just at the drawer handle, not touching or pushing it |
+| 3 | `pull the drawer open` | System1 | the drawer is open wide |
+| 4 | `reach to the measuring cup` | System1 | the open hand is just at the measuring cup, not touching or pushing it |
+| 5 | `grasp the measuring cup` | System1, check closely | the fingers are closed around the measuring cup (`state().holding`, the wrist picture) |
+| 6 | `lift the measuring cup out of the drawer` | System1 | the measuring cup is clear of what it stood on, still in the fingers |
+| 7 | `carry the measuring cup to the counter` | System1 | the measuring cup is still held, above the counter |
+| 8 | `lower the measuring cup to the counter` | System1 | the measuring cup is down on the counter, still in the fingers |
+| 9 | `release the measuring cup` | System1 | the fingers are open and the measuring cup stayed where it was set |
+| 10 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 
-1. `reposition the base to align with the drawer` - S1 (23 of 23)
-2. `reach to the drawer handle` - S1 (29 of 30)
-3. `pull the drawer open` - S1 (23 of 23)
-4. `reach to the measuring cup` - S1 (few tries seen)
-5. `grasp the measuring cup` - S1-CHECK (4 of 6)
-6. `lift the measuring cup out of the drawer` - S1 (few tries seen)
-7. `carry the measuring cup to the counter` - S1 (as part of 'carry and lower the measuring cup to the counter and release': few tries seen)
-8. `lower the measuring cup to the counter` - S1 (as part of 'carry and lower the measuring cup to the counter and release': few tries seen)
-9. `release the measuring cup` - S1 (as part of 'carry and lower the measuring cup to the counter and release': few tries seen)
-10. `retract the arm` - S1 (30 of 30)
+If a step goes wrong:
 
-One System1 step per cell, then look and decide (for example, step 1):
+- `reach to the drawer handle` stopped partway: `continue to reach to the drawer handle`
+- `pull the drawer open` stopped partway: `continue to pull the drawer open`
+- `grasp the measuring cup` missed or slipped: open the fingers, then `grasp the measuring cup again`
+- `lift the measuring cup out of the drawer` stopped partway: `continue to lift the measuring cup out of the drawer`
+- `carry the measuring cup to the counter` stopped partway: `continue to carry the measuring cup to the counter`
+- `lower the measuring cup to the counter` stopped partway: `continue to lower the measuring cup to the counter`
+- a step still wrong after one retry: do it yourself, then give System1 the next step
+
+One System1 step per cell, then look:
 
 ```python
 r = robot.s1('reposition the base to align with the drawer')
@@ -23,17 +33,14 @@ print(robot.state())
 robot.look()
 ```
 
-Next reply: done - step 2; partway - `continue to reposition the base to align with the drawer`; failed - `reposition the base to align with the drawer again` (after putting things right); no better after that - do it yourself.
+Other wordings System1 knows for this task's things (pick the one that says what you see):
 
-More of System1's own wordings for this task's things, by motion (most trained first; pick the one that says what you see):
-
-- reach: `reach to the drawer handle`, `reach to the drawer`, `reach for the drawer handle`, `reach to the whisk`, `reach to the wooden spoon`, `reach to the pizza cutter`, `reach to the measuring cup`, `reach for the dish brush`
-- grasp: `grasp the dish brush`, `grasp the tongs`, `grasp the peeler`, `grasp the whisk`, `grasp the measuring cup`, `grasp the wooden spoon`, `grasp the pizza cutter`, `grasp the rolling pin`
-- pull: `pull the drawer open`, `pull the drawer wider`, `pull the drawer further open`, `pull the drawer wider open`, `open the drawer wider`, `pull the drawer`
+- reach: `reach to the drawer handle`, `reach to the drawer`, `reach for the drawer handle`, `reach to the whisk`, `reach to the wooden spoon`
+- grasp: `grasp the dish brush`, `grasp the tongs`, `grasp the peeler`, `grasp the whisk`, `grasp the measuring cup`
+- pull: `pull the drawer open`, `pull the drawer wider`, `pull the drawer further open`, `pull the drawer wider open`, `open the drawer wider`
 - push: `push the drawer`, `push the drawer wider`
-- lift: `lift the dish brush out of the drawer`, `lift the tongs out of the drawer`, `lift the wooden spoon`, `lift the ladle out of the drawer`, `lift the whisk out of the drawer`, `lift the pizza cutter`, `lift the rolling pin out of the drawer`, `lift the measuring cup out of the drawer`
-- carry: `carry the tongs to the counter`, `carry the pizza cutter to the counter`, `carry the rolling pin to the counter`, `carry the dish brush to the counter`, `carry the whisk to the counter`, `move the arm back`, `carry the wooden spoon to the counter`, `carry the ladle to the counter`
-- lower / release: `release the drawer handle`, `lower the wooden spoon to the counter`, `release the wooden spoon`, `release the peeler onto the counter`, `release the peeler on the counter`, `place the ladle on the counter`, `release the wooden spoon on the counter`, `release the whisk on the counter`
-- retract: `retract the arm`, `retract from the drawer handle`, `back the base up slightly`, `retract the arm from the peeler`, `back the base up`, `retract the arm from the dish brush`, `retract the arm from the wooden spoon`, `retract the arm from the whisk`
-- navigate: `reposition the base to face the drawer`, `reposition the base to align with the drawer`, `rotate the base to face the drawer`, `reposition the base`, `go to the drawer`, `rotate the base right`, `search for the whisk in the drawer`, `reposition the base backward`
-- a retry: `continue to <step>` (it stopped partway), `<step> again` (it failed; mostly grasps)
+- lift: `lift the dish brush out of the drawer`, `lift the tongs out of the drawer`, `lift the wooden spoon`, `lift the ladle out of the drawer`, `lift the whisk out of the drawer`
+- carry: `carry the tongs to the counter`, `carry the pizza cutter to the counter`, `carry the rolling pin to the counter`, `carry the dish brush to the counter`, `carry the whisk to the counter`
+- lower / release: `release the drawer handle`, `lower the wooden spoon to the counter`, `release the wooden spoon`, `release the peeler onto the counter`, `release the peeler on the counter`
+- retract: `retract the arm`, `retract from the drawer handle`, `back the base up slightly`, `retract the arm from the peeler`, `back the base up`
+- navigate: `reposition the base to face the drawer`, `reposition the base to align with the drawer`, `rotate the base to face the drawer`, `reposition the base`, `go to the drawer`

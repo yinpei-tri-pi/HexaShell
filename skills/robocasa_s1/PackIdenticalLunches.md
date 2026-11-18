@@ -1,52 +1,63 @@
-<!-- draft from scripts/s1_skills.py: review before use -->
-With a small planner choosing System1's steps, this task succeeded in 10 of 30 of our episodes.
+Steps, in System1's words. Do them in this order, adapting the words to what you see (which
+door, which side); "you" means with your own calls, naming the step with `subgoal=`.
 
-Steps in System1's words, in the order that worked most often in our runs (1 episodes). S1: give it to System1; S1-CHECK: System1 mostly does it: look closely after, finish or redo it yourself if needed; S1-ONCE: a knob, button, faucet or switch: one System1 try, then check by eye that it was the right one and that it took; if not, do it yourself (no continue / again); YOU: do it yourself with the other calls (still name it with subgoal=).
+| # | step | who | check after it |
+|---|---|---|---|
+| 1 | `reach for the lime on the right` | System1 | the open hand is just at the lime, not touching or pushing it |
+| 2 | `grasp the lime` | System1 | the fingers are closed around the lime (`state().holding`, the wrist picture) |
+| 3 | `lift the lime` | System1 | the lime is clear of what it stood on, still in the fingers |
+| 4 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 5 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 6 | `carry the lime to the left tupperware` | System1 | the lime is still held, above the left tupperware |
+| 7 | `lower the lime into the left tupperware` | System1 | the lime is down inside the left tupperware, still in the fingers |
+| 8 | `release the lime` | System1 | the fingers are open and the lime stayed where it was set |
+| 9 | `retract the arm from the left tupperware` | System1 | the hand is clear of the fixture, nothing came with it |
+| 10 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 11 | `go to the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 12 | `reach for the chicken drumstick on the left` | System1, check closely | the open hand is just at the chicken drumstick, not touching or pushing it |
+| 13 | `grasp the chicken drumstick` | System1 | the fingers are closed around the chicken drumstick (`state().holding`, the wrist picture) |
+| 14 | `retract the arm with the chicken drumstick` | System1 | the hand is clear of the fixture, nothing came with it |
+| 15 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 16 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 17 | `carry the drumstick to the left tupperware` | System1 | the drumstick is still held, above the left tupperware |
+| 18 | `lower the drumstick into the left tupperware` | System1 | the drumstick is down inside the left tupperware, still in the fingers |
+| 19 | `release the drumstick` | System1 | the fingers are open and the drumstick stayed where it was set |
+| 20 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
+| 21 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 22 | `go to the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 23 | `reach for the remaining lime` | System1 | the open hand is just at the remaining lime, not touching or pushing it |
+| 24 | `grasp the lime` | System1 | the fingers are closed around the lime (`state().holding`, the wrist picture) |
+| 25 | `lift the lime` | System1 | the lime is clear of what it stood on, still in the fingers |
+| 26 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 27 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 28 | `carry the lime to the right tupperware` | System1 | the lime is still held, above the right tupperware |
+| 29 | `lower the lime into the right tupperware` | System1 | the lime is down inside the right tupperware, still in the fingers |
+| 30 | `release the lime` | System1 | the fingers are open and the lime stayed where it was set |
+| 31 | `retract the arm from the tupperware` | System1 | the hand is clear of the fixture, nothing came with it |
+| 32 | `search for the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 33 | `go to the fridge` | System1 | the fridge is ahead of the base, in view of the cameras |
+| 34 | `reach for the remaining chicken drumstick` | System1 | the open hand is just at the remaining chicken drumstick, not touching or pushing it |
+| 35 | `grasp the chicken drumstick` | System1 | the fingers are closed around the chicken drumstick (`state().holding`, the wrist picture) |
+| 36 | `retract the arm with the chicken drumstick` | System1 | the hand is clear of the fixture, nothing came with it |
+| 37 | `search for the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 38 | `go to the tupperwares on the counter` | System1 | the tupperwares is ahead of the base, in view of the cameras |
+| 39 | `carry the chicken drumstick to the right tupperware` | System1 | the chicken drumstick is still held, above the right tupperware |
+| 40 | `lower the chicken drumstick into the right tupperware` | System1 | the chicken drumstick is down inside the right tupperware, still in the fingers |
+| 41 | `release the chicken drumstick` | System1 | the fingers are open and the chicken drumstick stayed where it was set |
+| 42 | `retract the arm from the right tupperware` | System1 | the hand is clear of the fixture, nothing came with it |
 
-1. `reach for the lime on the right` - S1 (few tries seen)
-2. `grasp the lime` - S1 (few tries seen)
-3. `lift the lime` - S1 (few tries seen)
-4. `search for the tupperwares on the counter` - S1 (40 of 40)
-5. `go to the tupperwares on the counter` - S1 (40 of 41)
-6. `carry the lime to the left tupperware` - S1 (few tries seen)
-7. `lower the lime into the left tupperware` - S1 (as part of 'lower the lime into the left tupperware and release': few tries seen)
-8. `release the lime` - S1 (as part of 'lower the lime into the left tupperware and release': few tries seen)
-9. `retract the arm from the left tupperware` - S1 (28 of 28)
-10. `search for the fridge` - S1 (76 of 76); failed, `search for the fridge again` did it 3 of 3 times
-11. `go to the fridge` - S1 (73 of 75); failed, `go to the fridge again` did it 3 of 3 times
-12. `reach for the chicken drumstick on the left` - S1-CHECK (11 of 13)
-13. `grasp the chicken drumstick` - S1 (29 of 32); failed, `grasp the chicken drumstick again` did it 0 of 3 times
-14. `retract the arm with the chicken drumstick` - S1 (6 of 6)
-15. `search for the tupperwares on the counter` - S1 (40 of 40)
-16. `go to the tupperwares on the counter` - S1 (40 of 41)
-17. `carry the drumstick to the left tupperware` - S1 (few tries seen)
-18. `lower the drumstick into the left tupperware` - S1 (as part of 'lower the drumstick into the left tupperware and release': few tries seen)
-19. `release the drumstick` - S1 (as part of 'lower the drumstick into the left tupperware and release': few tries seen)
-20. `retract the arm` - S1 (45 of 45)
-21. `search for the fridge` - S1 (76 of 76); failed, `search for the fridge again` did it 3 of 3 times
-22. `go to the fridge` - S1 (73 of 75); failed, `go to the fridge again` did it 3 of 3 times
-23. `reach for the remaining lime` - S1 (few tries seen)
-24. `grasp the lime` - S1 (few tries seen)
-25. `lift the lime` - S1 (few tries seen)
-26. `search for the tupperwares on the counter` - S1 (40 of 40)
-27. `go to the tupperwares on the counter` - S1 (40 of 41)
-28. `carry the lime to the right tupperware` - S1 (few tries seen)
-29. `lower the lime into the right tupperware` - S1 (as part of 'lower the lime into the right tupperware and release': few tries seen)
-30. `release the lime` - S1 (as part of 'lower the lime into the left tupperware and release': few tries seen)
-31. `retract the arm from the tupperware` - S1 (19 of 19)
-32. `search for the fridge` - S1 (76 of 76); failed, `search for the fridge again` did it 3 of 3 times
-33. `go to the fridge` - S1 (73 of 75); failed, `go to the fridge again` did it 3 of 3 times
-34. `reach for the remaining chicken drumstick` - S1 (few tries seen)
-35. `grasp the chicken drumstick` - S1 (29 of 32); failed, `grasp the chicken drumstick again` did it 0 of 3 times
-36. `retract the arm with the chicken drumstick` - S1 (6 of 6)
-37. `search for the tupperwares on the counter` - S1 (40 of 40)
-38. `go to the tupperwares on the counter` - S1 (40 of 41)
-39. `carry the chicken drumstick to the right tupperware` - S1 (7 of 7)
-40. `lower the chicken drumstick into the right tupperware` - S1 (as part of 'lower the chicken drumstick into the right tupperware and release': 13 of 13)
-41. `release the chicken drumstick` - S1 (as part of 'lower the chicken drumstick into the right tupperware and release': 13 of 13)
-42. `retract the arm from the right tupperware` - S1 (23 of 23)
+If a step goes wrong:
 
-One System1 step per cell, then look and decide (for example, step 1):
+- `reach for the lime on the right` stopped partway: `continue to reach for the lime on the right`
+- `grasp the lime` missed or slipped: open the fingers, then `grasp the lime again`
+- `lift the lime` stopped partway: `continue to lift the lime`
+- `search for the tupperwares on the counter` stopped partway: `continue to search for the tupperwares on the counter`
+- `go to the tupperwares on the counter` stopped partway: `continue to go to the tupperwares on the counter`
+- `carry the lime to the left tupperware` stopped partway: `continue to carry the lime to the left tupperware`
+- `lower the lime into the left tupperware` stopped partway: `continue to lower the lime into the left tupperware`
+- a step still wrong after one retry: do it yourself, then give System1 the next step
+
+One System1 step per cell, then look:
 
 ```python
 r = robot.s1('reach for the lime on the right')
@@ -55,18 +66,15 @@ print(robot.state())
 robot.look()
 ```
 
-Next reply: done - step 2; partway - `continue to reach for the lime on the right`; failed - `reach for the lime on the right again` (after putting things right); no better after that - do it yourself.
+Other wordings System1 knows for this task's things (pick the one that says what you see):
 
-More of System1's own wordings for this task's things, by motion (most trained first; pick the one that says what you see):
-
-- reach: `reach for the fish on the right`, `reach for the chicken drumstick on the right`, `reach for the fish on the left`, `reach for the chicken drumstick on the left`, `reach to the fish on the right`, `reach to the fish on the left`, `reach for the steak on the right`, `reach for the steak on the left`
-- grasp: `grasp the fish`, `grasp the chicken drumstick`, `grasp the tomato`, `grasp the steak`, `grasp the lime`, `grasp the lemon`, `grasp the carrot`, `grasp the bell pepper`
-- pull: `pull the chicken drumstick out of the fridge`, `pull the tomato out of the fridge`, `pull the squash out of the fridge`, `pull the fish out`, `pull the carrot out`, `pull the steak out of the fridge`
+- reach: `reach for the fish on the right`, `reach for the chicken drumstick on the right`, `reach for the fish on the left`, `reach for the chicken drumstick on the left`, `reach to the fish on the right`
+- grasp: `grasp the fish`, `grasp the chicken drumstick`, `grasp the tomato`, `grasp the steak`, `grasp the lime`
+- pull: `pull the chicken drumstick out of the fridge`, `pull the tomato out of the fridge`, `pull the squash out of the fridge`, `pull the fish out`, `pull the carrot out`
 - push: `push the right fridge door open`, `push the right fridge door`
-- lift: `lift the fish`, `lift the chicken drumstick`, `lift the steak`, `lift the onion out of the fridge`, `lift the chicken drumstick out of the fridge`, `lift the broccoli`, `lift the mushroom`, `lift the first fish`
-- carry: `carry the fish to the left tupperware`, `carry the fish to the right tupperware`, `carry the chicken drumstick to the right tupperware`, `carry the chicken drumstick to the left tupperware`, `carry the steak to the tupperware on the left`, `carry the steak to the tupperware on the right`, `carry the chicken drumstick to the tupperware on the left`, `carry the tomato to the right tupperware`
-- lower / release: `release the fish`, `release the chicken drumstick`, `release the fish into the left tupperware`, `release the fish into the right tupperware`, `release the chicken drumstick into the tupperware on the left`, `release the chicken drumstick into the tupperware on the right`, `lower the chicken drumstick into the right tupperware`, `lower the chicken drumstick into the left tupperware`
+- lift: `lift the fish`, `lift the chicken drumstick`, `lift the steak`, `lift the onion out of the fridge`, `lift the chicken drumstick out of the fridge`
+- carry: `carry the fish to the left tupperware`, `carry the fish to the right tupperware`, `carry the chicken drumstick to the right tupperware`, `carry the chicken drumstick to the left tupperware`, `carry the steak to the tupperware on the left`
+- lower / release: `release the fish`, `release the chicken drumstick`, `release the fish into the left tupperware`, `release the fish into the right tupperware`, `release the chicken drumstick into the tupperware on the left`
 - turn: `turn to face the fridge`
-- retract: `retract the arm`, `retract the arm from the tupperware`, `retract the arm from the left tupperware`, `retract the arm from the right tupperware`, `retract the arm with the fish`, `retract the arm with the steak`, `retract the arm with the chicken drumstick`, `retract the arm with the bell pepper`
-- navigate: `go to the tupperware on the counter`, `search for the fridge`, `go to the fridge`, `search for the tupperware on the counter`, `search for a tupperware on the counter`, `search for the tupperwares on the counter`, `go to the tupperwares on the counter`, `go back to the fridge`
-- a retry: `continue to <step>` (it stopped partway), `<step> again` (it failed; mostly grasps)
+- retract: `retract the arm`, `retract the arm from the tupperware`, `retract the arm from the left tupperware`, `retract the arm from the right tupperware`, `retract the arm with the fish`
+- navigate: `go to the tupperware on the counter`, `search for the fridge`, `go to the fridge`, `search for the tupperware on the counter`, `search for a tupperware on the counter`
