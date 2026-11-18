@@ -40,4 +40,4 @@ robot.look()
 # then by hand, as the notes above say: robot.goto(..., subgoal='retract the arm from the fridge')
 ```
 
-Other wordings System1 learned on this task: `go to the fridge`, `search for the open fridge`, `retract the arm`, `retract the arm from the bowl`, `lift and carry the chicken drumstick to the bowl`, `reach and grasp the bowl`, `lower and release the chicken drumstick into the bowl`, `reach and grasp the chicken drumstick`, `reach to the chicken drumstick`.
+Other wordings System1 learned on this task: `go to the fridge`, `search for the open fridge`, `retract the arm`, `retract the arm from the bowl`, `lower and release the chicken drumstick into the bowl`, `reach to the chicken drumstick`.

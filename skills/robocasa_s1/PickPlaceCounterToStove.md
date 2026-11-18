@@ -5,16 +5,18 @@ Steps in System1's words, in the order that worked most often in our runs (2 epi
 
 1. `reach for the mushroom on the plate` - S1 (few tries seen)
 2. `grasp the mushroom` - S1 (few tries seen)
-3. `lift and carry the mushroom to the pan` - S1 (few tries seen)
-4. `lower the mushroom into the pan and release` - S1 (few tries seen)
-5. `retract the arm from the pan` - S1 (12 of 13)
+3. `lift the mushroom` - S1 (as part of 'lift and carry the mushroom to the pan': few tries seen)
+4. `carry the mushroom to the pan` - S1 (as part of 'lift and carry the mushroom to the pan': few tries seen)
+5. `lower the mushroom into the pan and release` - S1 (few tries seen)
+6. `retract the arm from the pan` - S1 (12 of 13)
 
 For example:
 
 ```python
 for step in ['reach for the mushroom on the plate',
              'grasp the mushroom',
-             'lift and carry the mushroom to the pan',
+             'lift the mushroom',
+             'carry the mushroom to the pan',
              'lower the mushroom into the pan and release',
              'retract the arm from the pan']:
     r = robot.s1(step)
@@ -24,4 +26,4 @@ for step in ['reach for the mushroom on the plate',
 robot.look()
 ```
 
-Other wordings System1 learned on this task: `retract the arm`, `grasp the broccoli`, `grasp the broccoli again`, `grasp the hotdog bun`, `grasp the squash`, `grasp the kebab skewer`, `grasp the carrot`, `grasp the fish`, `lower the fish into the pan and release`, `lift and carry the broccoli to the pan`.
+Other wordings System1 learned on this task: `retract the arm`, `grasp the broccoli`, `grasp the broccoli again`, `grasp the hotdog bun`, `grasp the squash`, `grasp the kebab skewer`, `grasp the carrot`, `grasp the fish`, `lower the fish into the pan and release`, `grasp the egg`.

@@ -5,10 +5,11 @@ Steps in System1's words, in the order that worked most often in our runs (8 epi
 
 1. `reach to the toast in the toaster` - S1 (20 of 21)
 2. `grasp the toast` - YOU (System1 27 of 50)
-3. `lift and carry the toast to the plate on the left` - S1 (8 of 8)
-4. `lower the toast to the plate` - S1 (21 of 21)
-5. `release the toast on the plate` - S1 (20 of 20)
-6. `retract the arm from the plate` - S1 (21 of 22)
+3. `lift the toast` - S1 (as part of 'lift and carry the toast to the plate on the left': 8 of 8)
+4. `carry the toast to the plate on the left` - S1 (as part of 'lift and carry the toast to the plate on the left': 8 of 8)
+5. `lower the toast to the plate` - S1 (21 of 21)
+6. `release the toast on the plate` - S1 (20 of 20)
+7. `retract the arm from the plate` - S1 (21 of 22)
 
 For example:
 
@@ -22,4 +23,4 @@ robot.look()
 # then by hand, as the notes above say: robot.goto(..., subgoal='grasp the toast')
 ```
 
-Other wordings System1 learned on this task: `retract the arm`, `lift the toast out of the toaster`, `carry the toast to the plate`, `lower the toast onto the plate and release`, `reach and grasp the toast`, `lift and carry the toast to the plate`, `grasp the toasted item`, `reach and grasp the toasted item`, `carry the toasted item to the plate`, `release the toast onto the plate`.
+Other wordings System1 learned on this task: `retract the arm`, `lift the toast out of the toaster`, `carry the toast to the plate`, `lower the toast onto the plate and release`, `grasp the toasted item`, `carry the toasted item to the plate`, `release the toast onto the plate`, `lift the toasted item out of the toaster`, `lower the toasted item onto the plate and release`, `grasp the toasted item again`.

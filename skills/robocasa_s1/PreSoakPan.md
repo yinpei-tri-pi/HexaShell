@@ -6,14 +6,16 @@ Steps in System1's words, in the order that worked most often in our runs (4 epi
 1. `reach to the pan` - S1 (25 of 25)
 2. `grasp the pan` - S1 (29 of 32)
 3. `carry the pan to the sink` - S1 (23 of 24)
-4. `lower the pan into the sink and release` - S1 (29 of 29)
-5. `reach to the sponge` - S1 (28 of 28)
-6. `grasp the sponge` - S1 (30 of 30)
-7. `carry the sponge to the sink` - S1-CHECK (8 of 13)
-8. `lower and release the sponge into the sink` - S1 (7 of 8)
-9. `reach for the sink faucet handle` - S1 (20 of 20)
-10. `grasp the sink faucet handle` - S1 (24 of 26)
-11. `turn on the sink faucet handle` - YOU (System1 21 of 30); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+4. `lower the pan into the sink` - S1 (as part of 'lower the pan into the sink and release': 29 of 29)
+5. `release the pan` - S1 (as part of 'lower the pan into the sink and release': 29 of 29)
+6. `reach to the sponge` - S1 (28 of 28)
+7. `grasp the sponge` - S1 (30 of 30)
+8. `carry the sponge to the sink` - S1-CHECK (8 of 13)
+9. `lower the sponge into the sink` - S1 (as part of 'lower and release the sponge into the sink': 7 of 8)
+10. `release the sponge` - S1 (as part of 'lower and release the sponge into the sink': 7 of 8)
+11. `reach for the sink faucet handle` - S1 (20 of 20)
+12. `grasp the sink faucet handle` - S1 (24 of 26)
+13. `turn on the sink faucet handle` - YOU (System1 21 of 30); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
 
 For example:
 
@@ -21,16 +23,16 @@ For example:
 for step in ['reach to the pan',
              'grasp the pan',
              'carry the pan to the sink',
-             'lower the pan into the sink and release',
-             'reach to the sponge',
-             'grasp the sponge']:
+             'lower the pan into the sink',
+             'release the pan',
+             'reach to the sponge']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 4 System1 steps the same way, looking between them
+# then the next 6 System1 steps the same way, looking between them
 # then by hand, as the notes above say: robot.goto(..., subgoal='turn on the sink faucet handle')
 ```
 
-Other wordings System1 learned on this task: `reach to the sink faucet handle`, `reach for the pan`, `reach for the sponge`, `lift and carry the pan to the sink`, `release the pan into the sink`, `retract the arm from the sink`, `lower and release the pan into the sink`, `lower the sponge onto the pan and release`, `carry the sponge to the pan in the sink`.
+Other wordings System1 learned on this task: `reach to the sink faucet handle`, `reach for the pan`, `reach for the sponge`, `release the pan into the sink`, `retract the arm from the sink`, `lower the sponge onto the pan and release`, `carry the sponge to the pan in the sink`.

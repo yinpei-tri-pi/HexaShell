@@ -9,9 +9,11 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 3. `lift the pan` - S1 (19 of 19)
 4. `carry the pan to the plate` - S1 (20 of 21)
 5. `dump the vegetables onto the plate` - S1 (6 of 6)
-6. `lift and carry the pan to the stove` - S1 (few tries seen)
-7. `lower the pan onto the stove and release` - S1 (20 of 20)
-8. `retract the arm` - S1-CHECK (24 of 31)
+6. `lift the pan` - S1 (19 of 19)
+7. `carry the pan to the stove` - S1 (15 of 15)
+8. `lower the pan onto the stove` - S1 (7 of 8)
+9. `release the pan` - S1 (6 of 6)
+10. `retract the arm` - S1-CHECK (24 of 31)
 
 For example:
 
@@ -21,11 +23,11 @@ for step in ['reach for the pan',
              'lift the pan',
              'carry the pan to the plate',
              'dump the vegetables onto the plate',
-             'lift and carry the pan to the stove']:
+             'lift the pan']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 2 System1 steps the same way, looking between them
+# then the next 4 System1 steps the same way, looking between them
 ```

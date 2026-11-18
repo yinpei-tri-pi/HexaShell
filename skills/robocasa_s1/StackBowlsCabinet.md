@@ -5,29 +5,32 @@ Steps in System1's words, in the order that worked most often in our runs (10 ep
 
 1. `reach for the smaller bowl` - S1 (22 of 25)
 2. `grasp the smaller bowl` - S1 (30 of 31)
-3. `lift and carry the smaller bowl to the larger bowl` - S1 (30 of 30)
-4. `lower the smaller bowl into the larger bowl and release` - S1 (23 of 23)
-5. `reach for the larger bowl` - S1 (25 of 25)
-6. `grasp the larger bowl` - S1 (29 of 31)
-7. `lift and carry the stacked bowls to the open cabinet` - S1 (29 of 30)
-8. `lower the stacked bowls into the cabinet and release` - S1 (30 of 30)
-9. `retract the arm from the cabinet` - S1-CHECK (22 of 30)
+3. `lift the smaller bowl` - S1 (as part of 'lift and carry the smaller bowl to the larger bowl': 30 of 30)
+4. `carry the smaller bowl to the larger bowl` - S1 (as part of 'lift and carry the smaller bowl to the larger bowl': 30 of 30)
+5. `lower the smaller bowl into the larger bowl` - S1 (as part of 'lower the smaller bowl into the larger bowl and release': 23 of 23)
+6. `release the smaller bowl` - S1 (as part of 'lower the smaller bowl into the larger bowl and release': 23 of 23)
+7. `reach for the larger bowl` - S1 (25 of 25)
+8. `grasp the larger bowl` - S1 (29 of 31)
+9. `lift the stacked bowls` - S1 (as part of 'lift and carry the stacked bowls to the open cabinet': 29 of 30)
+10. `carry the stacked bowls to the open cabinet` - S1 (as part of 'lift and carry the stacked bowls to the open cabinet': 29 of 30)
+11. `lower the stacked bowls into the cabinet and release` - S1 (30 of 30)
+12. `retract the arm from the cabinet` - S1-CHECK (22 of 30)
 
 For example:
 
 ```python
 for step in ['reach for the smaller bowl',
              'grasp the smaller bowl',
-             'lift and carry the smaller bowl to the larger bowl',
-             'lower the smaller bowl into the larger bowl and release',
-             'reach for the larger bowl',
-             'grasp the larger bowl']:
+             'lift the smaller bowl',
+             'carry the smaller bowl to the larger bowl',
+             'lower the smaller bowl into the larger bowl',
+             'release the smaller bowl']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 3 System1 steps the same way, looking between them
+# then the next 6 System1 steps the same way, looking between them
 ```
 
-Other wordings System1 learned on this task: `retract the arm`, `reach and grasp the larger bowl`, `retract the arm from the open cabinet`, `lift the stacked bowls`, `reach and grasp the smaller bowl`, `lift and carry the smaller bowl to the larger bowl in the cabinet`, `carry the stacked bowls into the open cabinet`, `carry the smaller bowl to the larger bowl`, `lower the smaller bowl onto the larger bowl and release`, `lower and release the smaller bowl into the larger bowl`.
+Other wordings System1 learned on this task: `retract the arm`, `retract the arm from the open cabinet`, `carry the stacked bowls into the open cabinet`, `lower the smaller bowl onto the larger bowl and release`, `lower the stacked bowls into the open cabinet and release`, `retract the arm from the bowls`, `reach to the smaller bowl`, `go to the open cabinet`, `lower the stacked bowls onto the cabinet shelf and release`.

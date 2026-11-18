@@ -13,8 +13,9 @@ Steps in System1's words, in the order that worked most often in our runs (4 epi
 8. `search for the glass cup on the dining counter` - S1 (30 of 30)
 9. `go to the glass cup on the dining counter` - S1 (30 of 30)
 10. `carry the straw to the glass cup` - S1-CHECK (19 of 27)
-11. `lower the straw into the glass cup and release` - S1 (25 of 25)
-12. `retract the arm` - S1 (28 of 30)
+11. `lower the straw into the glass cup` - S1 (as part of 'lower the straw into the glass cup and release': 25 of 25)
+12. `release the straw` - S1 (as part of 'lower the straw into the glass cup and release': 25 of 25)
+13. `retract the arm` - S1 (28 of 30)
 
 For example:
 
@@ -30,7 +31,7 @@ for step in ['reposition the base to face the drawer',
     if not r.done:
         break
 robot.look()
-# then the next 6 System1 steps the same way, looking between them
+# then the next 7 System1 steps the same way, looking between them
 ```
 
-Other wordings System1 learned on this task: `carry and align the straw over the glass cup`, `reach and grasp the drawer handle`, `retract the arm from the glass cup`, `pull the drawer open`, `pull the drawer open and release the handle`, `reach to the straw`, `reach into the drawer to the straw`, `adjust the base to face the drawer`, `reach to the straw in the drawer`, `release the straw into the glass cup`.
+Other wordings System1 learned on this task: `carry and align the straw over the glass cup`, `retract the arm from the glass cup`, `pull the drawer open`, `pull the drawer open and release the handle`, `reach to the straw`, `reach into the drawer to the straw`, `adjust the base to face the drawer`, `reach to the straw in the drawer`, `release the straw into the glass cup`, `search for a glass cup on the dining counter`.

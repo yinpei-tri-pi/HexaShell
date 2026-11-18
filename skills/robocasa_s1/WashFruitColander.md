@@ -10,12 +10,13 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 4. `lower and release the colander in the sink` - S1 (17 of 17)
 5. `reach to the apple` - S1 (6 of 6)
 6. `grasp the apple` - S1 (8 of 8)
-7. `lift and carry the apple to the colander` - S1 (few tries seen)
-8. `lower the apple into the colander and release` - S1 (few tries seen)
-9. `retract the arm from the colander` - S1 (few tries seen)
-10. `reach to the sink faucet handle` - S1 (16 of 17)
-11. `grasp the sink faucet handle` - S1 (29 of 32)
-12. `turn on the sink faucet handle` - YOU (System1 18 of 30)
+7. `lift the apple` - S1 (as part of 'lift and carry the apple to the colander': few tries seen)
+8. `carry the apple to the colander` - S1 (as part of 'lift and carry the apple to the colander': few tries seen)
+9. `lower the apple into the colander and release` - S1 (few tries seen)
+10. `retract the arm from the colander` - S1 (few tries seen)
+11. `reach to the sink faucet handle` - S1 (16 of 17)
+12. `grasp the sink faucet handle` - S1 (29 of 32)
+13. `turn on the sink faucet handle` - YOU (System1 18 of 30)
 
 For example:
 
@@ -31,6 +32,6 @@ for step in ['reach for the colander',
     if not r.done:
         break
 robot.look()
-# then the next 5 System1 steps the same way, looking between them
+# then the next 6 System1 steps the same way, looking between them
 # then by hand, as the notes above say: robot.goto(..., subgoal='turn on the sink faucet handle')
 ```

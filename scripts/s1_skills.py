@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from hexashell.benches.robocasa import protocol as P  # noqa: E402
+from hexashell.benches.robocasa import s1 as S1  # noqa: E402
 
 RELIABLE, MOSTLY, MIN_N = 0.85, 0.6, 6
 PRECISE = re.compile(r"\b(knob|button|lever|switch|timer|stir|swivel|spout|dial)\b|turn (on|off) the sink faucet")
@@ -115,6 +116,16 @@ def draft(task: str, ep, vocab, seqs) -> str:
     else:
         seq = []
         source = ""
+    fine, came_from = [], {}
+    for step in seq:
+        parts = S1.fine_steps(step)
+        for part in parts:
+            if fine and fine[-1] == part:
+                continue
+            fine.append(part)
+            if len(parts) > 1:
+                came_from.setdefault(part, step)
+    seq = fine
     lines = [f"<!-- draft from scripts/s1_skills.py: review before use -->"]
     if ep:
         lines.append(f"With a small planner choosing System1's steps, this task succeeded in {ep['ok']} of {ep['n']} "
@@ -128,6 +139,10 @@ def draft(task: str, ep, vocab, seqs) -> str:
         marks = []
         for i, step in enumerate(seq, 1):
             m, why = mark(step, stats)
+            ok, fail = stats.get(step, (0, 0))
+            if step in came_from and ok + fail < MIN_N:  # judged as part of the compound step our runs gave
+                m, why = mark(came_from[step], stats)
+                why = f"as part of '{came_from[step]}': {why}"
             marks.append(m)
             extra = ""
             c_ok, c_fail = (ep["cont"].get(step, (0, 0)) if ep else (0, 0))
@@ -154,7 +169,8 @@ def draft(task: str, ep, vocab, seqs) -> str:
             lines.append(f"# then by hand, as the notes above say: robot.goto(..., subgoal='{seq[i]}')")
         lines.append("```")
     known = [v["subgoal"] for v in (vocab.get(task) or [])[:30]]
-    known = [k for k in known if base_form(k) not in set(seq) and not is_continue(k)][:10]
+    known = [k for k in known if base_form(k) not in set(seq) and not is_continue(k)
+             and len(S1.fine_steps(k)) == 1][:10]
     if known:
         lines += ["", "Other wordings System1 learned on this task: " + ", ".join(f"`{k}`" for k in known) + "."]
     return "\n".join(lines) + "\n"

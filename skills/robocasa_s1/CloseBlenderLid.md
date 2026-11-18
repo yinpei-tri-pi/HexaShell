@@ -28,4 +28,4 @@ robot.look()
 # then the next 1 System1 steps the same way, looking between them
 ```
 
-Other wordings System1 learned on this task: `lift and carry the lid to the blender pitcher`, `release the blender lid`, `reach to the blender lid`, `retract the arm from the blender`, `grasp the lid`, `lower the lid onto the pitcher and release`, `reach toward the blender lid`, `lift and carry the blender lid to the blender pitcher`, `carry the blender lid to the blender pitcher`, `lower the blender lid onto the blender pitcher`.
+Other wordings System1 learned on this task: `release the blender lid`, `reach to the blender lid`, `retract the arm from the blender`, `grasp the lid`, `reach toward the blender lid`, `carry the blender lid to the blender pitcher`, `lower the blender lid onto the blender pitcher`, `lower the lid onto the pitcher`, `retract the arm from the blender pitcher`, `carry the lid to the top of the blender pitcher`.

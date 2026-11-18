@@ -7,13 +7,14 @@ Steps in System1's words, in the order that worked most often in our runs (3 epi
 2. `push the toaster lever down` - S1 (30 of 30)
 3. `retract the arm from the toaster lever` - S1 (few tries seen)
 4. `move over the toaster and wait for the bread` - S1 (few tries seen)
-5. `reach and grasp the bread` - S1 (27 of 27)
-6. `lift the bread` - S1 (15 of 15)
-7. `search for the plate on the dining counter` - S1 (29 of 30)
-8. `go to the plate on the dining counter` - S1 (29 of 30)
-9. `carry the bread to the plate` - YOU (System1 16 of 27)
-10. `lower the bread onto the plate and release` - S1 (30 of 30)
-11. `retract the arm` - S1 (30 of 30)
+5. `reach to the bread` - S1 (as part of 'reach and grasp the bread': 27 of 27)
+6. `grasp the bread` - S1 (as part of 'reach and grasp the bread': 27 of 27)
+7. `lift the bread` - S1 (15 of 15)
+8. `search for the plate on the dining counter` - S1 (29 of 30)
+9. `go to the plate on the dining counter` - S1 (29 of 30)
+10. `carry the bread to the plate` - YOU (System1 16 of 27)
+11. `lower the bread onto the plate and release` - S1 (30 of 30)
+12. `retract the arm` - S1 (30 of 30)
 
 For example:
 
@@ -22,14 +23,14 @@ for step in ['reach to the toaster lever',
              'push the toaster lever down',
              'retract the arm from the toaster lever',
              'move over the toaster and wait for the bread',
-             'reach and grasp the bread',
-             'lift the bread']:
+             'reach to the bread',
+             'grasp the bread']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 2 System1 steps the same way, looking between them
+# then the next 3 System1 steps the same way, looking between them
 # then by hand, as the notes above say: robot.goto(..., subgoal='carry the bread to the plate')
 ```
 

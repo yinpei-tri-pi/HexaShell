@@ -9,14 +9,15 @@ Steps in System1's words, in the order that worked most often in our runs (3 epi
 3. `pull the microwave door open` - S1 (30 of 30)
 4. `reach to the bowl with the waffle` - S1 (27 of 28)
 5. `grasp the bowl` - S1 (23 of 23)
-6. `lift and carry the bowl to the microwave` - S1 (23 of 23)
-7. `lower the bowl into the microwave and release` - S1 (14 of 14)
-8. `retract the arm from the microwave` - S1 (28 of 28)
-9. `reach to the microwave door` - S1 (13 of 14)
-10. `push the microwave door closed` - S1 (29 of 30)
-11. `retract the arm from the microwave door` - S1 (15 of 15)
-12. `reach to the microwave start button` - S1 (27 of 30)
-13. `press the microwave start button` - YOU (System1 11 of 117)
+6. `lift the bowl` - S1 (as part of 'lift and carry the bowl to the microwave': 23 of 23)
+7. `carry the bowl to the microwave` - S1 (as part of 'lift and carry the bowl to the microwave': 23 of 23)
+8. `lower the bowl into the microwave and release` - S1 (14 of 14)
+9. `retract the arm from the microwave` - S1 (28 of 28)
+10. `reach to the microwave door` - S1 (13 of 14)
+11. `push the microwave door closed` - S1 (29 of 30)
+12. `retract the arm from the microwave door` - S1 (15 of 15)
+13. `reach to the microwave start button` - S1 (27 of 30)
+14. `press the microwave start button` - YOU (System1 11 of 117)
 
 For example:
 
@@ -26,12 +27,12 @@ for step in ['reach to the microwave door handle',
              'pull the microwave door open',
              'reach to the bowl with the waffle',
              'grasp the bowl',
-             'lift and carry the bowl to the microwave']:
+             'lift the bowl']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 6 System1 steps the same way, looking between them
+# then the next 7 System1 steps the same way, looking between them
 # then by hand, as the notes above say: robot.goto(..., subgoal='press the microwave start button')
 ```

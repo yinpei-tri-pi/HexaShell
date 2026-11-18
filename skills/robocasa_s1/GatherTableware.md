@@ -11,19 +11,20 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 5. `release the red mug in the cabinet` - S1 (few tries seen)
 6. `retract the arm from the cabinet` - S1 (29 of 29)
 7. `reposition the base to the red bowl` - S1 (few tries seen)
-8. `reach to the red bowl` - S1 (few tries seen)
+8. `reach to the red bowl` - S1 (as part of 'reach and grasp the red bowl': few tries seen)
 9. `grasp the red bowl` - S1-CHECK (5 of 6)
 10. `lift the red bowl` - S1 (few tries seen)
-11. `reach and grasp the red bowl` - S1 (few tries seen)
-12. `reposition the base to the cabinet` - S1 (few tries seen)
-13. `carry the red bowl to the cabinet` - S1 (few tries seen)
-14. `release the red bowl in the cabinet` - S1 (few tries seen)
-15. `retract the arm from the cabinet` - S1 (29 of 29)
-16. `reposition the base to the white glass cup` - S1 (few tries seen)
-17. `reach for the white glass cup` - S1 (few tries seen)
-18. `grasp the white glass cup` - S1 (few tries seen)
-19. `lift the white glass cup` - S1 (few tries seen)
-20. `reposition the base to the right side of the counter` - S1 (not seen in our runs)
+11. `reach to the red bowl` - S1 (as part of 'reach and grasp the red bowl': few tries seen)
+12. `grasp the red bowl` - S1-CHECK (5 of 6)
+13. `reposition the base to the cabinet` - S1 (few tries seen)
+14. `carry the red bowl to the cabinet` - S1 (few tries seen)
+15. `release the red bowl in the cabinet` - S1 (few tries seen)
+16. `retract the arm from the cabinet` - S1 (29 of 29)
+17. `reposition the base to the white glass cup` - S1 (few tries seen)
+18. `reach for the white glass cup` - S1 (few tries seen)
+19. `grasp the white glass cup` - S1 (few tries seen)
+20. `lift the white glass cup` - S1 (few tries seen)
+21. `reposition the base to the right side of the counter` - S1 (not seen in our runs)
 
 For example:
 
@@ -39,5 +40,5 @@ for step in ['reach for the red mug',
     if not r.done:
         break
 robot.look()
-# then the next 14 System1 steps the same way, looking between them
+# then the next 15 System1 steps the same way, looking between them
 ```

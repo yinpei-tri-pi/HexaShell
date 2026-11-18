@@ -6,16 +6,18 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 
 1. `reach for the peeler in the drawer` - S1 (few tries seen)
 2. `grasp the peeler` - S1-CHECK (15 of 20)
-3. `lift and carry the peeler to the cutting board` - S1 (11 of 11)
-4. `lower the peeler onto the cutting board and release` - S1 (12 of 12)
-5. `retract the arm` - S1 (39 of 42)
+3. `lift the peeler` - S1 (as part of 'lift and carry the peeler to the cutting board': 11 of 11)
+4. `carry the peeler to the cutting board` - S1 (as part of 'lift and carry the peeler to the cutting board': 11 of 11)
+5. `lower the peeler onto the cutting board and release` - S1 (12 of 12)
+6. `retract the arm` - S1 (39 of 42)
 
 For example:
 
 ```python
 for step in ['reach for the peeler in the drawer',
              'grasp the peeler',
-             'lift and carry the peeler to the cutting board',
+             'lift the peeler',
+             'carry the peeler to the cutting board',
              'lower the peeler onto the cutting board and release',
              'retract the arm']:
     r = robot.s1(step)

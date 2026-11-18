@@ -26,4 +26,4 @@ for step in ['reach for the eggplant in the sink',
 robot.look()
 ```
 
-Other wordings System1 learned on this task: `retract the arm`, `grasp the lime`, `grasp the lemon wedge`, `retract the arm from the plate on the counter`, `grasp the bell pepper`, `grasp the avocado`, `grasp the lime again`, `grasp the carrot again`, `grasp the cheese`, `reach and grasp the lemon`.
+Other wordings System1 learned on this task: `retract the arm`, `grasp the lime`, `grasp the lemon wedge`, `retract the arm from the plate on the counter`, `grasp the bell pepper`, `grasp the avocado`, `grasp the lime again`, `grasp the carrot again`, `grasp the cheese`, `grasp the milk`.

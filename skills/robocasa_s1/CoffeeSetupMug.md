@@ -5,17 +5,19 @@ Steps in System1's words, in the order that worked most often in our runs (11 ep
 
 1. `reach for the mug` - YOU (System1 11 of 19)
 2. `grasp the mug` - YOU (System1 5 of 19)
-3. `lift and carry the mug to the coffee machine dispenser` - S1 (17 of 17)
-4. `lower the mug under the coffee machine dispenser` - S1 (17 of 17)
-5. `release the mug` - S1 (18 of 18)
-6. `retract the arm` - S1-CHECK (22 of 28); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+3. `lift the mug` - S1 (as part of 'lift and carry the mug to the coffee machine dispenser': 17 of 17)
+4. `carry the mug to the coffee machine dispenser` - S1 (as part of 'lift and carry the mug to the coffee machine dispenser': 17 of 17)
+5. `lower the mug under the coffee machine dispenser` - S1 (17 of 17)
+6. `release the mug` - S1 (18 of 18)
+7. `retract the arm` - S1-CHECK (22 of 28); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
 
 For example:
 
 ```python
 robot.goto(..., subgoal='reach for the mug')  # by hand, as the notes above say
 robot.goto(..., subgoal='grasp the mug')  # by hand, as the notes above say
-for step in ['lift and carry the mug to the coffee machine dispenser',
+for step in ['lift the mug',
+             'carry the mug to the coffee machine dispenser',
              'lower the mug under the coffee machine dispenser',
              'release the mug',
              'retract the arm']:
@@ -26,4 +28,4 @@ for step in ['lift and carry the mug to the coffee machine dispenser',
 robot.look()
 ```
 
-Other wordings System1 learned on this task: `grasp the red mug`, `grasp the green mug`, `reach toward the mug`, `retract the arm from the coffee machine`, `reach and grasp the mug`, `carry and place the mug under the coffee machine dispenser`, `carry the mug to the coffee machine dispenser`, `grasp the red mug again`, `grasp the green mug again`, `lift the mug`.
+Other wordings System1 learned on this task: `grasp the red mug`, `grasp the green mug`, `reach toward the mug`, `retract the arm from the coffee machine`, `carry and place the mug under the coffee machine dispenser`, `grasp the red mug again`, `grasp the green mug again`, `reach to the mug`, `grasp the yellow mug`, `release the mug under the coffee machine dispenser`.

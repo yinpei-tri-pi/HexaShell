@@ -10,16 +10,18 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 4. `lower and release the dark bottle` - S1 (few tries seen)
 5. `reach for the tall bottle on the right` - S1 (few tries seen)
 6. `grasp the tall bottle` - S1 (few tries seen)
-7. `lift and carry the tall bottle to the glass group` - S1 (few tries seen)
-8. `lower the tall bottle` - S1 (few tries seen)
-9. `release the tall bottle` - S1 (few tries seen)
-10. `retract the arm` - S1 (39 of 45)
-11. `reach for the leftmost bottle` - S1 (few tries seen)
-12. `grasp the leftmost bottle` - S1 (few tries seen)
-13. `lift and carry the leftmost bottle to the glass group` - S1 (few tries seen)
-14. `lower the leftmost bottle to the glass group` - S1 (few tries seen)
-15. `release the leftmost bottle` - S1 (few tries seen)
-16. `retract the arm` - S1 (39 of 45)
+7. `lift the tall bottle` - S1 (as part of 'lift and carry the tall bottle to the glass group': few tries seen)
+8. `carry the tall bottle to the glass group` - S1 (as part of 'lift and carry the tall bottle to the glass group': few tries seen)
+9. `lower the tall bottle` - S1 (few tries seen)
+10. `release the tall bottle` - S1 (few tries seen)
+11. `retract the arm` - S1 (39 of 45)
+12. `reach for the leftmost bottle` - S1 (few tries seen)
+13. `grasp the leftmost bottle` - S1 (few tries seen)
+14. `lift the leftmost bottle` - S1 (as part of 'lift and carry the leftmost bottle to the glass group': few tries seen)
+15. `carry the leftmost bottle to the glass group` - S1 (as part of 'lift and carry the leftmost bottle to the glass group': few tries seen)
+16. `lower the leftmost bottle to the glass group` - S1 (few tries seen)
+17. `release the leftmost bottle` - S1 (few tries seen)
+18. `retract the arm` - S1 (39 of 45)
 
 For example:
 
@@ -35,5 +37,5 @@ for step in ['reach for the dark bottle',
     if not r.done:
         break
 robot.look()
-# then the next 10 System1 steps the same way, looking between them
+# then the next 12 System1 steps the same way, looking between them
 ```

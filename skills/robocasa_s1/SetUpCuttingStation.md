@@ -38,4 +38,4 @@ robot.look()
 # then the next 11 System1 steps the same way, looking between them
 ```
 
-Other wordings System1 learned on this task: `go to the cutting board on the counter`, `search for the cutting board on the counter`, `carry the knife to the cutting board`, `reach to the meat on the plate`, `retract the arm from the cutting board`, `lower and release the knife on the cutting board`, `carry the meat to the cutting board`, `lift the knife`, `lower the knife onto the cutting board and release`, `reposition the base to face the drawer`.
+Other wordings System1 learned on this task: `go to the cutting board on the counter`, `search for the cutting board on the counter`, `carry the knife to the cutting board`, `reach to the meat on the plate`, `retract the arm from the cutting board`, `lower and release the knife on the cutting board`, `carry the meat to the cutting board`, `lift the knife`, `reposition the base to face the drawer`, `reach to the knife`.

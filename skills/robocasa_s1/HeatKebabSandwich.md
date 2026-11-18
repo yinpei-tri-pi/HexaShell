@@ -6,31 +6,33 @@ Steps in System1's words, in the steps our runs tried most often (no run of this
 
 1. `reach to the kebab skewer` - S1 (18 of 18)
 2. `grasp the kebab skewer` - S1 (23 of 24)
-3. `lift and carry the kebab skewer to the toaster oven` - S1 (18 of 19)
-4. `lower the kebab skewer into the toaster oven and release` - S1 (27 of 27)
-5. `reach to the baguette bread` - S1 (16 of 17)
-6. `grasp the baguette bread` - S1 (26 of 28)
-7. `lift and carry the baguette bread to the toaster oven` - S1 (26 of 26)
-8. `lower the baguette bread into the toaster oven and release` - S1 (29 of 29)
-9. `reach to the toaster oven door handle` - S1 (24 of 27)
-10. `push the toaster oven door closed` - S1 (29 of 30)
-11. `reach to the toaster oven timer knob` - YOU (System1 15 of 30)
-12. `turn on the toaster oven timer knob` - YOU (System1 0 of 27); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
+3. `lift the kebab skewer` - S1 (as part of 'lift and carry the kebab skewer to the toaster oven': 18 of 19)
+4. `carry the kebab skewer to the toaster oven` - S1 (11 of 11)
+5. `lower the kebab skewer into the toaster oven and release` - S1 (27 of 27)
+6. `reach to the baguette bread` - S1 (16 of 17)
+7. `grasp the baguette bread` - S1 (26 of 28)
+8. `lift the baguette bread` - S1 (as part of 'lift and carry the baguette bread to the toaster oven': 26 of 26)
+9. `carry the baguette bread to the toaster oven` - S1 (as part of 'lift and carry the baguette bread to the toaster oven': 26 of 26)
+10. `lower the baguette bread into the toaster oven and release` - S1 (29 of 29)
+11. `reach to the toaster oven door handle` - S1 (24 of 27)
+12. `push the toaster oven door closed` - S1 (29 of 30)
+13. `reach to the toaster oven timer knob` - YOU (System1 15 of 30)
+14. `turn on the toaster oven timer knob` - YOU (System1 0 of 27); when it stops short, finishing it is yours (System1 seldom finishes a step it stopped in)
 
 For example:
 
 ```python
 for step in ['reach to the kebab skewer',
              'grasp the kebab skewer',
-             'lift and carry the kebab skewer to the toaster oven',
+             'lift the kebab skewer',
+             'carry the kebab skewer to the toaster oven',
              'lower the kebab skewer into the toaster oven and release',
-             'reach to the baguette bread',
-             'grasp the baguette bread']:
+             'reach to the baguette bread']:
     r = robot.s1(step)
     print(r)
     if not r.done:
         break
 robot.look()
-# then the next 4 System1 steps the same way, looking between them
+# then the next 6 System1 steps the same way, looking between them
 # then by hand, as the notes above say: robot.goto(..., subgoal='reach to the toaster oven timer knob')
 ```

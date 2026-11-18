@@ -23,4 +23,4 @@ robot.look()
 # then by hand, as the notes above say: robot.goto(..., subgoal='turn on the sink faucet handle')
 ```
 
-Other wordings System1 learned on this task: `swivel the sink spout`, `retract the arm from the faucet handle`, `reach and grasp the sink spout`, `release the sink faucet handle`, `reach and grasp the sink faucet handle`, `grasp the sink faucet handle`, `push the sink spout to the left`, `push the sink spout to the right`, `swivel the sink spout to the left`, `swivel the sink spout to the right`.
+Other wordings System1 learned on this task: `swivel the sink spout`, `retract the arm from the faucet handle`, `release the sink faucet handle`, `grasp the sink faucet handle`, `push the sink spout to the left`, `push the sink spout to the right`, `swivel the sink spout to the left`, `swivel the sink spout to the right`, `maneuver the sink spout`, `retract the arm from the sink faucet handle`.

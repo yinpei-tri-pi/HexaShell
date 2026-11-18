@@ -20,4 +20,4 @@ for step in ['reach to the cabinet door handle',
 robot.look()
 ```
 
-Other wordings System1 learned on this task: `pull the right cabinet door open`, `pull the left cabinet door open`, `reach and grasp the left cabinet door handle`, `reach and grasp the right cabinet door handle`, `grasp the right cabinet door handle`, `grasp the left cabinet door handle`, `grasp the left cabinet door handle again`, `reach to the left cabinet door handle`, `reach to the right cabinet door handle`, `grasp the right cabinet door handle again`.
+Other wordings System1 learned on this task: `pull the right cabinet door open`, `pull the left cabinet door open`, `grasp the right cabinet door handle`, `grasp the left cabinet door handle`, `grasp the left cabinet door handle again`, `reach to the left cabinet door handle`, `reach to the right cabinet door handle`, `grasp the right cabinet door handle again`, `reach for the cabinet door handle`, `reposition the gripper inside the right cabinet door and push it wider open`.

@@ -26,4 +26,4 @@ for step in ['grasp the sponge',
 robot.look()
 ```
 
-Other wordings System1 learned on this task: `lift the sponge`, `reach and grasp the sponge`, `release the sponge`, `lower the sponge to the cutting board`, `release the sponge on the cutting board`, `go to the cutting board on the counter`, `carry the sponge to the counter`, `release the sponge on the counter`, `press the sponge against the cutting board`, `lower the sponge onto the cutting board`.
+Other wordings System1 learned on this task: `lift the sponge`, `release the sponge`, `lower the sponge to the cutting board`, `release the sponge on the cutting board`, `go to the cutting board on the counter`, `carry the sponge to the counter`, `release the sponge on the counter`, `press the sponge against the cutting board`, `lower the sponge onto the cutting board`, `reach toward the sponge`.

@@ -12,12 +12,13 @@ Steps in System1's words, in the order that worked most often in our runs (1 epi
 6. `lift the bread out of the cabinet` - S1 (18 of 18)
 7. `carry the bread to the basket` - S1 (few tries seen)
 8. `lower the bread into the basket and release` - S1 (few tries seen)
-9. `reach and grasp the basket` - S1 (few tries seen)
-10. `lift the basket` - S1 (few tries seen)
-11. `search for the dining counter` - S1 (30 of 30)
-12. `go to the dining counter` - S1 (29 of 30)
-13. `lower the basket to the dining counter` - S1 (few tries seen)
-14. `release the dining counter` - S1 (few tries seen)
+9. `reach to the basket` - S1 (as part of 'reach and grasp the basket': few tries seen)
+10. `grasp the basket` - S1 (as part of 'reach and grasp the basket': few tries seen)
+11. `lift the basket` - S1 (few tries seen)
+12. `search for the dining counter` - S1 (30 of 30)
+13. `go to the dining counter` - S1 (29 of 30)
+14. `lower the basket to the dining counter` - S1 (few tries seen)
+15. `release the dining counter` - S1 (few tries seen)
 
 For example:
 
@@ -33,5 +34,5 @@ for step in ['reach to the cabinet door handle',
     if not r.done:
         break
 robot.look()
-# then the next 8 System1 steps the same way, looking between them
+# then the next 9 System1 steps the same way, looking between them
 ```

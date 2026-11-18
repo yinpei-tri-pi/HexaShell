@@ -29,4 +29,4 @@ robot.look()
 # then the next 2 System1 steps the same way, looking between them
 ```
 
-Other wordings System1 learned on this task: `press the coffee machine start button`, `retract the arm from the coffee machine`, `retract the arm from the mug`, `reach for the coffee machine start button`, `release the mug under the coffee machine dispenser`, `release the mug`, `reach for the mug in the cabinet`, `carry the mug under the coffee machine dispenser`, `align the mug under the coffee machine dispenser`, `reach and grasp the mug`.
+Other wordings System1 learned on this task: `press the coffee machine start button`, `retract the arm from the coffee machine`, `retract the arm from the mug`, `reach for the coffee machine start button`, `release the mug under the coffee machine dispenser`, `release the mug`, `reach for the mug in the cabinet`, `carry the mug under the coffee machine dispenser`, `align the mug under the coffee machine dispenser`, `grasp the red mug`.

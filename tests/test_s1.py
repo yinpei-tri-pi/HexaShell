@@ -166,6 +166,14 @@ def test_est_length_and_style():
     notes = S1.style_notes("Open the door and then close it")
     assert any("lowercase" in n for n in notes) and any("one step" in n for n in notes), notes
     assert any("not a verb" in n for n in S1.style_notes("the knob please"))
+    # fine-grained steps: reach, then grasp; lift, then carry; placing stays one step unless the lower step is known
+    assert S1.fine_steps("reach and grasp the cabinet door handle") == ["reach to the cabinet door handle",
+                                                                        "grasp the cabinet door handle"]
+    assert S1.fine_steps("lift and carry the kettle to the front-left stove burner") == [
+        "lift the kettle", "carry the kettle to the front-left stove burner"]
+    assert S1.fine_steps("lower the bowl into the microwave and release") == ["lower the bowl into the microwave and release"]
+    assert S1.fine_steps("pull the cabinet door open") == ["pull the cabinet door open"]
+    assert any("one motion per subgoal" in n for n in S1.style_notes("reach and grasp the mug"))
 
 
 def test_stop_tracker_matches_the_rule():

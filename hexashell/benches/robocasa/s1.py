@@ -212,7 +212,34 @@ def style_notes(subgoal: str) -> list[str]:
         notes.append(f"{len(words)} words: System1's subgoals are one step, about 4-10 words")
     if any(c in s for c in ";\n") or re.search(r"\b(then|and then|after that)\b", s.lower()):
         notes.append("one step per subgoal: give the next step in its own call")
+    split = fine_steps(s.lower())
+    if len(split) > 1:
+        notes.append("one motion per subgoal: " + ", then ".join(f"'{x}'" for x in split))
     return notes
+
+
+def fine_steps(subgoal: str, known=None) -> list[str]:
+    """A compound step in System1's finer steps: 'reach and grasp X' -> 'reach to X', 'grasp X'; 'lift and carry X
+    to Y' -> 'lift X', 'carry X to Y'; 'lower X ... and release' -> 'lower X ...', 'release X' only when System1
+    learned that 'lower' step on its own (it learned placing mostly as one step).  ``known``: the subgoals
+    System1 was trained with (default: the est_length table)."""
+    s = normalize(subgoal).lower()
+    known = _table()["subgoals"] if known is None else known
+    m = re.match(r"^(?:continue to )?reach and grasp (.+)$", s)
+    if m:
+        x = m.group(1)
+        reach = next((r for r in (f"reach to {x}", f"reach for {x}") if r in known), f"reach to {x}")
+        return [reach, f"grasp {x}"]
+    m = re.match(r"^(?:continue to )?lift and carry (.+?) (to|into|onto|over|under|toward|towards) (.+)$", s)
+    if m:
+        return [f"lift {m.group(1)}", f"carry {m.group(1)} {m.group(2)} {m.group(3)}"]
+    m = re.match(r"^(?:continue to )?lower (.+?) (onto|into|on|in|under|inside|over|to) (.+?) and release(?: it)?$", s)
+    if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
+        return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
+    m = re.match(r"^(?:continue to )?lower and release (.+?) (onto|into|on|in|under|inside|over|to) (.+)$", s)
+    if m and f"lower {m.group(1)} {m.group(2)} {m.group(3)}" in known:
+        return [f"lower {m.group(1)} {m.group(2)} {m.group(3)}", f"release {m.group(1)}"]
+    return [s]
 
 
 # -- the stop rule (sys1_sys2 sim/stop_criterion.py, progress-as-action) -----------------------------------
