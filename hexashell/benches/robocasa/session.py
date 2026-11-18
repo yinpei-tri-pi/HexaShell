@@ -9,6 +9,7 @@ files; ``states.jsonl`` has one line per control step.
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -107,6 +108,9 @@ class CasaSession(ArmSession):
             used["s1"] = host.s1_mode
             lines += ["", "## System1 on this task", "", S1_MODE_TEXT[host.s1_mode]]
             text = skill(self.task, S1_SKILLS)
+            if text:
+                # review marks in the files (<!-- ... -->) are for us, not for the model
+                text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.S).strip()
             if text:
                 lines += ["", text]
                 used["s1_skill"] = True

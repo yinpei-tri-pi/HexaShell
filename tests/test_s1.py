@@ -210,7 +210,7 @@ def test_card_has_the_s1_notes():
         text, used = session.card(Settings(skills=True, s1="first"))
         assert "## System1 on this task" in text and "System1 first" in text and used.get("s1") == "first"
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
-            assert used.get("s1_skill") and "robot.s1(step)" in text
+            assert used.get("s1_skill") and "robot.s1(step)" in text and "<!--" not in text
     finally:
         session.close()
     session, rec, _ = _open(s1="off")
