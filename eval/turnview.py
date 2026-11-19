@@ -47,6 +47,7 @@ def episodes(results: Path) -> list[dict]:
             cells = V._jsonl(ep / "cells.jsonl")
             s1 = sum(1 for c in cells if "s1" in [k.get("name") for k in c.get("calls") or []])
             out.append({"run": run.name, "episode": ep.name, "task": r.get("task"), "seed": r.get("seed"),
+                        "group": r.get("task_set"),
                         "success": bool(r.get("success")), "steps": r.get("step"), "step_limit": r.get("step_limit"),
                         "turns": r.get("turns"), "prompt_tokens": int((r.get("tokens") or {}).get("prompt") or 0),
                         "s1_turns": s1, "all_turns": len(cells)})
@@ -250,6 +251,8 @@ def compare(results: Path, a: list[str], b: list[str]) -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     results: Path = Path(".")
+    title: str = ""
+    compare: str | None = None
 
     def log_message(self, fmt, *args):
         pass
@@ -280,6 +283,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(PAGE.encode(), "text/html; charset=utf-8")
             if url.path == "/api/episodes":
                 return self._json(episodes(self.results))
+            if url.path == "/api/config":
+                return self._json({"title": self.title, "compare": self.compare})
             if url.path == "/api/compare":
                 a = [x for x in (q.get("a") or [""])[0].split(",") if NAME.match(x)]
                 b = [x for x in (q.get("b") or [""])[0].split(",") if NAME.match(x)]
@@ -368,9 +373,9 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
 <header><h1>Astra + System1 · turn by turn</h1><span class="mut">each turn: what Astra received → what it output (JSON) → who executed it
  · executed by <span class="pill s1">System1</span> <span class="pill ag">Harness</span> <span class="pill lk">nothing moved</span>
  · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button>
- <a href="#compare/turn1_s1first,full1_s1first/full2_s1first" style="margin-left:8px">compare runs</a></header>
+ <a id="cmplink" href="#compare/turn1_s1first,full1_s1first/full2_s1first" style="margin-left:8px">compare runs</a></header>
 <div id="cmp" style="display:none;padding:12px 18px"></div>
-<div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>turns executed by System1</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="list"><div id="summary" style="margin:0 0 10px;font-size:14px"></div><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>turns executed by System1</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="ep"><div id="facts" style="margin-bottom:8px"></div><div class="grid"><div>
 <div class="vwrap"><video id="vid" muted preload="auto"></video><canvas id="ov" width="768" height="256"></canvas></div>
 <div class="ctl"><button id="play">play</button><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
@@ -390,7 +395,12 @@ function textHtml(s){return esc(s).split('\n').map(l=>/EpisodeOver|episode is ov
 function jsonHtml(o){const keys=['thought','judge','subgoal','code'];const ks=[...keys.filter(k=>k in o),...Object.keys(o).filter(k=>!keys.includes(k))];
  return '{\n'+ks.map((k,i)=>{const v=o[k];const vs=v===null?'<span class="n">null</span>':(typeof v==='string'?`<span class="s">${esc(JSON.stringify(v))}</span>`:esc(JSON.stringify(v)));
   return `  <span class="k">"${esc(k)}"</span>: ${vs}${i<ks.length-1?',':''}`}).join('\n')+'\n}'}
-async function load(){const L=await (await fetch('/api/episodes')).json();
+async function load(){const L=await (await fetch('/api/episodes')).json();const cfg=await (await fetch('/api/config')).json();
+ if(cfg.title){document.title=cfg.title;document.querySelector('header h1').textContent=cfg.title}
+ if(cfg.compare===''){$('#cmplink').style.display='none'}else if(cfg.compare){$('#cmplink').href='#compare/'+cfg.compare}
+ const G={atomic_seen:[0,0,18],composite_seen:[0,0,16],composite_unseen:[0,0,16]};L.forEach(e=>{const g=G[e.group];if(g){g[0]+=e.success;g[1]++}});
+ let wt=0,ws=0;for(const k in G){const [ok,n,w]=G[k];if(n){wt+=w*ok/n;ws+=w}}
+ $('#summary').innerHTML=`<b>${L.length}</b> episodes finished · `+Object.entries(G).map(([k,[ok,n]])=>`${k} <b class="${n&&ok/n>=.9?'ok':''}">${ok}/${n}</b>${n?' ('+Math.round(100*ok/n)+'%)':''}`).join(' · ')+(ws?` · weighted (18/16/16) <b>${(100*wt/ws).toFixed(1)}</b>`:'')+` <span class="mut">(reload to update)</span>`;
  $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
 window.onhashchange=route;
@@ -489,8 +499,11 @@ def main() -> None:
     ap.add_argument("--results", type=Path, default=ROOT / "results")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8097)
+    ap.add_argument("--title", default="", help="the site's title")
+    ap.add_argument("--compare", default=None, help="the header's compare link, 'A runs/B runs'; '' hides it")
     a = ap.parse_args()
     Handler.results = a.results.resolve()
+    Handler.title, Handler.compare = a.title, a.compare
     server = ThreadingHTTPServer((a.host, a.port), Handler)
     print(f"serving {Handler.results} on http://{a.host}:{a.port}/", flush=True)
     server.serve_forever()
