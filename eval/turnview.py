@@ -37,6 +37,53 @@ def is_turn_format(ep: Path) -> bool:
     return any("judge" in c for c in V._jsonl(ep / "cells.jsonl"))
 
 
+#: Astra's API prices in dollars per 1M tokens (OpenAI standard tier, read 2026-11-19 from
+#: developers.openai.com/api/docs/pricing): input, cached input, output; requests over LONG prompt tokens pay the
+#: long-context row.  Output includes the reasoning tokens.  No cache-write charge (no extended cache retention set).
+PRICES = {"gpt-6.2-astra": {"short": (8.00, 0.40, 40.00), "long": (16.00, 0.80, 60.00)}}
+LONG = 272_000
+_api_cache: dict[str, tuple[float, dict]] = {}
+
+
+def _price(model: str, u: dict) -> float | None:
+    p = PRICES.get(model)
+    if p is None:
+        return None
+    prompt, cached, out = int(u.get("prompt") or 0), int(u.get("cached") or 0), int(u.get("completion") or 0)
+    inp, cin, o = p["long" if prompt > LONG else "short"]
+    return ((prompt - cached) * inp + cached * cin + out * o) / 1e6
+
+
+def api_use(ep: Path, r: dict) -> dict:
+    """Astra's cost (dollars, priced per request) and API latency (seconds per successful request, and the time
+    to the first streamed token) from events.jsonl; the cost from result.json's tokens if there are no events."""
+    f = ep / "events.jsonl"
+    key, mt = str(f), (f.stat().st_mtime if f.exists() else 0.0)
+    if key in _api_cache and _api_cache[key][0] == mt:
+        return _api_cache[key][1]
+    model = (r.get("settings") or {}).get("model", "")
+    cost, calls, secs, first, nfirst, fails = 0.0, 0, 0.0, 0.0, 0, 0
+    for e in V._jsonl(f) if f.exists() else []:
+        if e.get("kind") != "request":
+            continue
+        if e.get("status") != 200:
+            fails += 1
+            continue
+        calls += 1
+        secs += float(e.get("seconds") or 0)
+        if e.get("first_s") is not None:
+            first += float(e["first_s"])
+            nfirst += 1
+        c = _price(e.get("model") or model, e.get("usage") or {})
+        cost = cost + c if c is not None and cost is not None else None
+    if not calls:
+        cost = _price(model, r.get("tokens") or {})
+    out = {"cost": round(cost, 4) if cost is not None else None, "api_calls": calls, "api_seconds": round(secs, 2),
+           "api_first_s": round(first, 2), "api_first_n": nfirst, "api_failed": fails}
+    _api_cache[key] = (mt, out)
+    return out
+
+
 def episodes(results: Path) -> list[dict]:
     out = []
     for run in sorted(p for p in results.iterdir() if p.is_dir()):
@@ -56,7 +103,8 @@ def episodes(results: Path) -> list[dict]:
                         "s1_turns": s1, "all_turns": len(cells), "moving_turns": len(moving),
                         "s1_moving_turns": len(s1_moving),
                         "moved_steps": sum(c["step_after"] - c["step_before"] for c in moving),
-                        "s1_steps": sum(c["step_after"] - c["step_before"] for c in s1_moving)})
+                        "s1_steps": sum(c["step_after"] - c["step_before"] for c in s1_moving),
+                        **api_use(ep, r)})
     return out
 
 
@@ -244,6 +292,7 @@ def compare(results: Path, a: list[str], b: list[str]) -> dict:
                          "ok": sum(e["success"] for e in es.values()), "n": n,
                          "replies": round(sum(e["turns"] for e in es.values()) / n, 1) if n else None,
                          "tokens": round(sum(e["prompt_tokens"] for e in es.values()) / n) if n else None,
+                         "cost": round(sum(e.get("cost") or 0 for e in es.values()) / n, 2) if n else None,
                          "s1": round(sum(e["s1_turns"] / max(1, e["all_turns"]) for e in es.values()) / n, 2) if n else None}
         out.append(row)
     groups = {}
@@ -261,6 +310,10 @@ def compare(results: Path, a: list[str], b: list[str]) -> dict:
             u = usage.setdefault(grp, {"a": dict.fromkeys(keys, 0), "b": dict.fromkeys(keys, 0)})[side]
             for k in keys:
                 u[k] += int(e.get(k) or 0)
+            u["n"] = u.get("n", 0) + 1
+            u["cost"] = u.get("cost", 0.0) + (e.get("cost") or 0.0)
+            u["api_calls"] = u.get("api_calls", 0) + e.get("api_calls", 0)
+            u["api_seconds"] = u.get("api_seconds", 0.0) + e.get("api_seconds", 0.0)
     return {"a": a, "b": b, "rows": out, "groups": groups, "usage": usage}
 
 
@@ -299,7 +352,10 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/episodes":
                 return self._json(episodes(self.results))
             if url.path == "/api/config":
-                return self._json({"title": self.title, "compare": self.compare})
+                from hexashell.benches.robocasa import protocol as P
+                groups = ("atomic_seen", "composite_seen", "composite_unseen")
+                return self._json({"title": self.title, "compare": self.compare,
+                                   "tasks": {g: len(P.TASKS[g]) for g in groups}})
             if url.path == "/api/compare":
                 a = [x for x in (q.get("a") or [""])[0].split(",") if NAME.match(x)]
                 b = [x for x in (q.get("b") or [""])[0].split(",") if NAME.match(x)]
@@ -390,7 +446,7 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
  · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button>
  <a id="cmplink" href="#compare/turn1_s1first,full1_s1first/full2_s1first" style="margin-left:8px">compare runs</a></header>
 <div id="cmp" style="display:none;padding:12px 18px"></div>
-<div id="list"><div id="summary" style="margin:0 0 10px;font-size:14px"></div><div style="margin:0 0 6px">task type <select id="fgrp"><option value="">all</option><option value="atomic_seen">atomic-seen</option><option value="composite_seen">composite-seen</option><option value="composite_unseen">composite-unseen</option></select> result <select id="fres"><option value="">all</option><option value="1">success</option><option value="0">fail</option></select></div><table><thead><tr><th>run</th><th>task</th><th>task type</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="list"><div id="summary" style="margin:0 0 10px;font-size:14px"></div><div style="margin:0 0 6px">task type <select id="fgrp"><option value="">all</option><option value="atomic_seen">atomic-seen</option><option value="composite_seen">composite-seen</option><option value="composite_unseen">composite-unseen</option></select> result <select id="fres"><option value="">all</option><option value="1">success</option><option value="0">fail</option></select></div><table><thead><tr><th>run</th><th>task</th><th>task type</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>prompt tokens</th><th>Astra cost</th><th>Astra API latency</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="ep"><div id="facts" style="margin-bottom:8px"></div><div class="grid"><div>
 <div class="vwrap"><video id="vid" muted preload="auto"></video><canvas id="ov" width="768" height="256"></canvas></div>
 <div class="ctl"><button id="play">play</button><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
@@ -417,14 +473,15 @@ async function load(){const L=await (await fetch('/api/episodes')).json();const 
  const latest={};L.forEach(e=>{const k=e.run+'|'+e.task+'|'+e.seed;if(!latest[k]||e.t>latest[k].t)latest[k]=e});
  const E=Object.values(latest),run=E.filter(e=>e.end!=='error'),notrun=E.length-run.length;
  const W={atomic_seen:18,composite_seen:16,composite_unseen:16},G={};
- for(const k of [...Object.keys(W),'all'])G[k]={ok:0,n:0,s1t:0,t:0,s1m:0,m:0,s1s:0,st:0,rep:0,tok:0};
- run.forEach(e=>{for(const k of [e.group,'all']){const g=G[k];if(!g)continue;g.ok+=e.success;g.n++;g.s1t+=e.s1_turns||0;g.t+=e.all_turns||0;g.s1m+=e.s1_moving_turns||0;g.m+=e.moving_turns||0;g.s1s+=e.s1_steps||0;g.st+=e.moved_steps||0;g.rep+=e.turns||0;g.tok+=e.prompt_tokens||0}});
+ for(const k of [...Object.keys(W),'all'])G[k]={ok:0,n:0,s1t:0,t:0,s1m:0,m:0,s1s:0,st:0,rep:0,tok:0,usd:0,calls:0,sec:0,fs:0,fn:0,tasks:new Set()};
+ run.forEach(e=>{for(const k of [e.group,'all']){const g=G[k];if(!g)continue;g.ok+=e.success;g.n++;g.tasks.add(e.task);g.s1t+=e.s1_turns||0;g.t+=e.all_turns||0;g.s1m+=e.s1_moving_turns||0;g.m+=e.moving_turns||0;g.s1s+=e.s1_steps||0;g.st+=e.moved_steps||0;g.rep+=e.turns||0;g.tok+=e.prompt_tokens||0;g.usd+=e.cost||0;g.calls+=e.api_calls||0;g.sec+=e.api_seconds||0;g.fs+=e.api_first_s||0;g.fn+=e.api_first_n||0}});
  let wt=0,ws=0;for(const k in W){const g=G[k];if(g.n){wt+=W[k]*g.ok/g.n;ws+=W[k]}}
  const pc=(a,b)=>b?Math.round(100*a/b)+'%':'—',bar=(a,b)=>b?`<span class="pbar" style="width:70px"><i style="width:${100*a/b}%"></i></span>${pc(a,b)}`:'—';
- const row=(k,lab)=>{const g=G[k];return `<tr><td>${lab}</td><td class="${g.n&&g.ok===g.n?'ok':''}">${g.n?`${g.ok}/${g.n} (${pc(g.ok,g.n)})`:'—'}</td><td>${bar(g.s1t,g.t)} <span class="mut">(${g.s1t} of ${g.t})</span></td><td>${bar(g.s1s,g.st)}</td><td>${g.n?(g.rep/g.n).toFixed(1):'—'}</td><td>${g.n?Math.round(g.tok/g.n/1000)+'k':'—'}</td></tr>`};
- $('#summary').innerHTML=`<div style="display:flex;gap:18px;align-items:baseline;margin-bottom:6px"><span style="font-size:15px"><b>${run.length}</b> episodes finished${notrun?` · <span class="mut">${notrun} not run (the simulator could not build the kitchen)</span>`:''}</span>${ws?`<span style="font-size:15px">weighted score (18/16/16): <b style="font-size:18px">${(100*wt/ws).toFixed(1)}</b></span>`:''}<span class="mut">(reload to update)</span></div><table style="width:auto"><thead><tr><th>group</th><th>success</th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>Astra replies / episode</th><th>prompt tokens / episode</th></tr></thead><tbody>${row('atomic_seen','atomic seen')}${row('composite_seen','composite seen')}${row('composite_unseen','composite unseen')}${row('all','<b>all</b>')}</tbody></table>`;
+ const NT=cfg.tasks||{},nt=k=>k==='all'?Object.values(NT).reduce((a,b)=>a+b,0):NT[k];
+ const row=(k,lab)=>{const g=G[k],T=nt(k);return `<tr><td>${lab}</td><td class="${T&&g.tasks.size<T?'bad':''}">${g.tasks.size}${T?' of '+T:''}</td><td class="${g.n&&g.ok===g.n?'ok':''}">${g.n?`${g.ok}/${g.n} (${pc(g.ok,g.n)})`:'—'}</td><td>${bar(g.s1t,g.t)} <span class="mut">(${g.s1t} of ${g.t})</span></td><td>${bar(g.s1s,g.st)}</td><td>${g.n?(g.rep/g.n).toFixed(1):'—'}</td><td>${g.n?Math.round(g.tok/g.n/1000)+'k':'—'}</td><td>${g.n?'$'+(g.usd/g.n).toFixed(2):'—'} <span class="mut">($${g.usd.toFixed(0)} total)</span></td><td>${g.calls?(g.sec/g.calls).toFixed(1)+' s':'—'} <span class="mut">${g.fn?'(first token '+(g.fs/g.fn).toFixed(1)+' s)':''}</span></td></tr>`};
+ $('#summary').innerHTML=`<div style="display:flex;gap:18px;align-items:baseline;margin-bottom:6px"><span style="font-size:15px"><b>${run.length}</b> episodes finished${notrun?` · <span class="mut">${notrun} not run (the simulator could not build the kitchen)</span>`:''}</span>${ws?`<span style="font-size:15px">weighted score (18/16/16): <b style="font-size:18px">${(100*wt/ws).toFixed(1)}</b>${(()=>{const m=Object.keys(W).reduce((a,k)=>a+Math.max(0,(NT[k]||0)-G[k].tasks.size),0);return m?` <span class="bad" style="font-size:12px">(partial: ${m} task${m>1?'s':''} without a finished episode yet)</span>`:''})()}</span>`:''}<span style="font-size:15px">Astra cost: <b>$${G.all.usd.toFixed(0)}</b> <span class="mut">($${G.all.ok?(G.all.usd/G.all.ok).toFixed(2):'—'} per success)</span></span><span class="mut">(reload to update)</span></div><table style="width:auto"><thead><tr><th>group</th><th>tasks run</th><th>success (episodes)</th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>Astra replies / episode</th><th>prompt tokens / episode</th><th>Astra cost / episode</th><th>Astra API latency (avg per call)</th></tr></thead><tbody>${row('atomic_seen','atomic seen')}${row('composite_seen','composite seen')}${row('composite_unseen','composite unseen')}${row('all','<b>all</b>')}</tbody></table>`;
  const TT={atomic_seen:['atomic-seen','#5b6b7f'],composite_seen:['composite-seen','#2d7d46'],composite_unseen:['composite-unseen','#8a4fb3']};
- const rows=()=>{const fg=$('#fgrp').value,fr=$('#fres').value;$('#rows').innerHTML=L.filter(e=>(!fg||e.group===fg)&&(!fr||String(+e.success)===fr)).map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${TT[e.group]?`<span style="color:${TT[e.group][1]};font-weight:600">${TT[e.group][0]}</span>`:esc(e.group||'')}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td><span class="pbar" style="width:90px"><i style="width:${e.moved_steps?100*e.s1_steps/e.moved_steps:0}%"></i></span>${e.moved_steps?Math.round(100*e.s1_steps/e.moved_steps):0}%</td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
+ const rows=()=>{const fg=$('#fgrp').value,fr=$('#fres').value;$('#rows').innerHTML=L.filter(e=>(!fg||e.group===fg)&&(!fr||String(+e.success)===fr)).map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${TT[e.group]?`<span style="color:${TT[e.group][1]};font-weight:600">${TT[e.group][0]}</span>`:esc(e.group||'')}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td><span class="pbar" style="width:90px"><i style="width:${e.moved_steps?100*e.s1_steps/e.moved_steps:0}%"></i></span>${e.moved_steps?Math.round(100*e.s1_steps/e.moved_steps):0}%</td><td>${Math.round(e.prompt_tokens/1000)}k</td><td>${e.cost!=null?'$'+e.cost.toFixed(2):'—'}</td><td>${e.api_calls?(e.api_seconds/e.api_calls).toFixed(1)+' s':'—'}</td></tr>`).join('');
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`})};
  $('#fgrp').onchange=rows;$('#fres').onchange=rows;rows();
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
@@ -438,12 +495,12 @@ async function cmp(a,b){const d=await (await fetch(`/api/compare?a=${a}&b=${b||'
  <table style="width:auto;margin-bottom:10px"><tr><th>group</th><th>A</th><th>B</th></tr>${Object.entries(d.groups).map(([g,x])=>`<tr><td>${esc(g)}</td><td>${pct(x.a)}</td><td>${pct(x.b)}</td></tr>`).join('')}
  <tr><td><b>weighted (18/16/16)</b></td><td><b>${score('a')}</b></td><td><b>${score('b')}</b></td></tr></table>
  <h3 style="font-size:14px;margin:6px 0 4px">How much System1 is involved</h3>
- <table style="width:auto;margin-bottom:12px"><tr><th>group</th><th colspan="2">A</th><th colspan="2">B</th></tr>
- <tr><th></th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>decision turns executed by S1</th><th>env steps executed by S1</th></tr>
- ${['atomic_seen','composite_seen','composite_unseen','all'].filter(g=>d.usage[g]).map(g=>{const u=d.usage[g],f=(x,y)=>x[y]?`<span class="pbar" style="width:60px"><i style="width:${100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y]}%"></i></span>${Math.round(100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y])}%`:'—';
-  return `<tr><td>${g==='all'?'<b>all tasks</b>':esc(g)}</td><td>${f(u.a,'all_turns')}</td><td>${f(u.a,'moved_steps')}</td><td>${f(u.b,'all_turns')}</td><td>${f(u.b,'moved_steps')}</td></tr>`}).join('')}</table>
- <table><thead><tr><th>task</th><th>group</th><th>A seeds 0 1 2</th><th>A replies</th><th>A tokens</th><th>A decision turns by S1</th><th>B seeds 0 1 2</th><th>B replies</th><th>B tokens</th><th>B decision turns by S1</th><th>B−A</th></tr></thead><tbody>
- ${d.rows.map(r=>`<tr><td>${esc(r.task)}</td><td class="mut">${esc(r.group)}</td><td>${seeds(r.a)}</td><td>${r.a.replies??''}</td><td>${r.a.tokens!=null?Math.round(r.a.tokens/1000)+'k':''}</td><td>${r.a.s1!=null?Math.round(100*r.a.s1)+'%':''}</td><td>${seeds(r.b)}</td><td>${r.b.replies??''}</td><td>${r.b.tokens!=null?Math.round(r.b.tokens/1000)+'k':''}</td><td>${r.b.s1!=null?Math.round(100*r.b.s1)+'%':''}</td><td>${diff(r)}</td></tr>`).join('')}</tbody></table>`}$('#back').onclick=()=>{location.hash=''};
+ <table style="width:auto;margin-bottom:12px"><tr><th>group</th><th colspan="4">A</th><th colspan="4">B</th></tr>
+ <tr><th></th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>Astra cost / episode</th><th>Astra API latency</th><th>decision turns executed by S1</th><th>env steps executed by S1</th><th>Astra cost / episode</th><th>Astra API latency</th></tr>
+ ${['atomic_seen','composite_seen','composite_unseen','all'].filter(g=>d.usage[g]).map(g=>{const u=d.usage[g],$c=x=>x.n?'$'+(x.cost/x.n).toFixed(2):'—',$l=x=>x.api_calls?(x.api_seconds/x.api_calls).toFixed(1)+' s':'—',f=(x,y)=>x[y]?`<span class="pbar" style="width:60px"><i style="width:${100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y]}%"></i></span>${Math.round(100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y])}%`:'—';
+  return `<tr><td>${g==='all'?'<b>all tasks</b>':esc(g)}</td><td>${f(u.a,'all_turns')}</td><td>${f(u.a,'moved_steps')}</td><td>${$c(u.a)}</td><td>${$l(u.a)}</td><td>${f(u.b,'all_turns')}</td><td>${f(u.b,'moved_steps')}</td><td>${$c(u.b)}</td><td>${$l(u.b)}</td></tr>`}).join('')}</table>
+ <table><thead><tr><th>task</th><th>group</th><th>A seeds 0 1 2</th><th>A replies</th><th>A tokens</th><th>A cost</th><th>A decision turns by S1</th><th>B seeds 0 1 2</th><th>B replies</th><th>B tokens</th><th>B cost</th><th>B decision turns by S1</th><th>B−A</th></tr></thead><tbody>
+ ${d.rows.map(r=>`<tr><td>${esc(r.task)}</td><td class="mut">${esc(r.group)}</td><td>${seeds(r.a)}</td><td>${r.a.replies??''}</td><td>${r.a.tokens!=null?Math.round(r.a.tokens/1000)+'k':''}</td><td>${r.a.cost!=null?'$'+r.a.cost.toFixed(2):''}</td><td>${r.a.s1!=null?Math.round(100*r.a.s1)+'%':''}</td><td>${seeds(r.b)}</td><td>${r.b.replies??''}</td><td>${r.b.tokens!=null?Math.round(r.b.tokens/1000)+'k':''}</td><td>${r.b.cost!=null?'$'+r.b.cost.toFixed(2):''}</td><td>${r.b.s1!=null?Math.round(100*r.b.s1)+'%':''}</td><td>${diff(r)}</td></tr>`).join('')}</tbody></table>`}$('#back').onclick=()=>{location.hash=''};
 function route(){const h=location.hash.slice(1);$('#cmp').style.display='none';
  if(h.startsWith('compare/')){$('#ep').style.display='none';$('#list').style.display='none';$('#back').style.display='';$('#vid').pause();const [,a,b]=h.split('/');cmp(a,b);return}
  if(!h){$('#ep').style.display='none';$('#list').style.display='block';$('#back').style.display='none';$('#vid').pause();return}
