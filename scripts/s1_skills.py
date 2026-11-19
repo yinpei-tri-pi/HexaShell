@@ -315,8 +315,13 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
         lines += ["- a step still wrong after one retry: do it yourself, then give System1 the next step"]
         first = next((j for j, m in enumerate(marks) if m != "YOU"), None)
         if first is not None:
-            lines += ["", "One System1 step per cell, then look:", "", "```python",
-                      f"r = robot.s1('{seq[first]}')", "print(r)", "print(robot.state())", "robot.look()", "```"]
+            prev = seq[first - 1] if first > 0 else None
+            judge = "subgoal_complete" if prev else "task_begin"
+            lines += ["", f"A System1 turn (step {first + 1}):", "", "```json",
+                      json.dumps({"thought": ("<what the last step did>; " if prev else "") +
+                                  f"next, {seq[first]}, by System1: <why System1>",
+                                  "judge": judge, "subgoal": seq[first],
+                                  "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}), "```"]
     lines += wordings(task, seq, vocab, stats)
     return "\n".join(lines) + "\n", record
 

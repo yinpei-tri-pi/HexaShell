@@ -55,8 +55,8 @@
   },
   {
    "step": "retract the arm from the faucet",
-   "who": "S1-ONCE",
-   "why": "System1 19 of 19",
+   "who": "S1",
+   "why": "19 of 19",
    "continue": [
     0,
     0

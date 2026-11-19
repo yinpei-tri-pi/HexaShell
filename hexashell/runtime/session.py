@@ -49,8 +49,14 @@ class Session:
         """The system prompt's variant (its ``<part>.<variant>.md`` files replace those parts), if any."""
         return None
 
-    def cell_started(self, number: int) -> None:
-        """Called before each cell runs (``number`` counts from 1); for robots that limit what one cell may do."""
+    def cell_started(self, number: int, meta: dict | None = None) -> str | None:
+        """Called before each cell runs (``number`` counts from 1; ``meta``: the turn's thought, judge and subgoal
+        when the tool asks for them); a text refuses the cell (it is not run, the model gets the text)."""
+        return None
+
+    def cell_ended(self, number: int) -> str | None:
+        """A line to put before the cell's output (what the turn did), or None."""
+        return None
 
     def record_name(self) -> str | None:
         """The record folder's name before the time stamp; None: Records' own default."""

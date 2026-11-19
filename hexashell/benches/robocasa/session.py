@@ -25,15 +25,15 @@ SKILLS = ROOT / "skills" / "robocasa"
 S1_SKILLS = ROOT / "skills" / "robocasa_s1"
 S1_MODE_TEXT = {
     "first": ("Follow the \"who\" column below. \"System1\" and \"System1, check closely\": give the step to robot.s1, "
-              "one step per cell, and look at what it did; if it stopped partway or failed, one retry ('continue to "
+              "one step per turn, and look at what it did; if it stopped partway or failed, one retry ('continue to "
               "<step>' or '<step> again'), then do it yourself if it is still wrong. \"System1 once, then you\": one "
               "System1 try, checked by eye, else do it yourself. \"you\": do it yourself from the start."),
     "explore": ("This is a learning run, to find out what System1 can do here: give EVERY step to robot.s1 first, "
-                "also the steps the \"who\" column gives to you - one System1 try each, one step per cell, looked at "
+                "also the steps the \"who\" column gives to you - one System1 try each, one step per turn, looked at "
                 "closely. If it did the step, go on; if not, do that step yourself (a retry with 'continue to' or "
                 "'again' is fine where it came close), then give System1 the next step."),
     "guide": ("The \"who\" column below says who has done each step well. Choose for each step whichever way you expect "
-              "to work best; a System1 step is one per cell, looked at before the next."),
+              "to work best; a System1 step is one per turn, looked at before the next."),
 }
 CAMERA_WORDS = {"left": "high up behind the base on its left, looking ahead and down",
                 "right": "high up behind the base on its right, looking ahead and down",
@@ -73,9 +73,22 @@ class CasaSession(ArmSession):
         super().open(settings, rec, attach)
         self.host.configure(s1=settings.s1, s1_url=settings.s1_url, labels=settings.subgoal_labels)
 
-    def cell_started(self, number: int) -> None:
-        if self.host is not None:
-            self.host.cell = number
+    def cell_started(self, number: int, meta: dict | None = None) -> str | None:
+        if self.host is None:
+            return None
+        self.host.cell = number
+        if meta is not None and self.host.labels_required:
+            return self.host.begin_turn(number, meta)
+        return None
+
+    def cell_ended(self, number: int) -> str | None:
+        return self.host.end_turn() if self.host is not None else None
+
+    def tools(self) -> list[dict]:
+        """With System1 or the subgoal labels on, every reply is a turn: thought, judge, subgoal, code."""
+        from ...runtime.episode import TOOLS, TURN_TOOLS
+
+        return TURN_TOOLS if self.host is not None and self.host.labels_required else TOOLS
 
     def prompt_variant(self) -> str | None:
         """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``); with only the subgoal labels,

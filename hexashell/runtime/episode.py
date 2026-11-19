@@ -58,6 +58,34 @@ TOOLS = [
             "required": ["status", "summary"]}}},
 ]
 
+#: the python tool when every reply is a turn of a planner (RoboCasa with System1 or subgoal labels): what the last
+#: step did and why (thought), how it went (judge, as System2's), the one step this reply serves (subgoal), the cell
+JUDGE_VALUES = ("task_begin", "subgoal_complete", "subgoal_incomplete", "subgoal_failed", "task_finish")
+TURN_TOOLS = [
+    {"type": "function", "function": {
+        "name": "python",
+        "description": ("One turn: say what the step just executed did and why the next step follows (thought), judge "
+                        "that step (judge), name the one step this turn serves (subgoal), and give the Python code that "
+                        "does it (code; `robot`, `np` and `math` are defined; variables stay between turns). Returns what "
+                        "the code printed and any error; pictures from robot.look() follow the result."),
+        "parameters": {"type": "object", "properties": {
+            "thought": {"type": "string", "description": ("1-3 sentences: what the last step did, from the pictures "
+                                                          "and results; why the next step follows; and, where System1 "
+                                                          "is on, why System1 or your own calls execute it.")},
+            "judge": {"type": ["string", "null"], "enum": list(JUDGE_VALUES) + [None],
+                      "description": ("How the step executed in your previous turn went: task_begin (first turn), "
+                                      "subgoal_complete, subgoal_incomplete (partway: this turn's subgoal is 'continue "
+                                      "to <that step>'), subgoal_failed (fell short: '<that step> again' or another "
+                                      "recovery), task_finish (the task is done: the episode ends, code is not run); "
+                                      "null when the previous turn moved nothing.")},
+            "subgoal": {"type": "string", "description": ("The one step this turn serves, in System1's words (one "
+                                                          "fine-grained motion), e.g. 'grasp the kettle'. Every motion "
+                                                          "in the code serves it; robot.s1() executes it.")},
+            "code": {"type": "string", "description": "Python code to run."}},
+            "required": ["thought", "judge", "subgoal", "code"]}}},
+    TOOLS[1],
+]
+
 NUDGE = ("The episode is still running, so the task is not complete yet (it ends by itself the moment it is). "
          "Continue with the python tool; call finish only if nothing you can still do would raise the score.")
 
@@ -314,9 +342,16 @@ class Episode:
             return f"Could not read the arguments of {name}: {exc}. Send them as a JSON object."
         if name == "python":
             code = args.get("code")
+            meta = None
+            if any(k in args for k in ("thought", "judge", "subgoal")):
+                meta = {"thought": args.get("thought"), "judge": args.get("judge"), "subgoal": args.get("subgoal")}
+                if str(meta["judge"] or "").strip().lower() == "task_finish":
+                    self.finish = {"status": "task_finish", "summary": str(meta.get("thought") or "")}
+                    self.rec.event({"kind": "finish", **self.finish, "turn": self.turns})
+                    return self.session.finished_text()
             if not isinstance(code, str) or not code.strip():
                 return "python needs `code`: the Python source to run."
-            return self._cell(code)
+            return self._cell(code, meta)
         if name == "finish":
             status = str(args.get("status") or "")
             self.finish = {"status": status, "summary": str(args.get("summary") or "")}
@@ -325,12 +360,21 @@ class Episode:
         return f"There is no tool named {name!r}; use python or finish."
 
     # -- cells -----------------------------------------------------------------------------------
-    def _cell(self, code: str) -> str:
+    def _cell(self, code: str, meta: dict | None = None) -> str:
         self.cells += 1
         number = self.cells
         session = self.session
         before = session.step
-        session.cell_started(number)
+        refused = session.cell_started(number, meta)
+        turn = {} if meta is None else {k: meta.get(k) for k in ("thought", "judge", "subgoal")}
+        if refused:
+            # the turn is not run (nothing moved); the model hears why
+            self.rec.cell(number, code, {"output": "", "error": refused, "stopped": False, "restarted": False,
+                                         "seconds": 0.0, "calls": [], "step_before": before, "step_after": before,
+                                         "turn": self.turns, "refused": True, **turn})
+            status = [f"step {before} of {session.step_limit}" if before is not None else "",
+                      f"reply {self.turns} of {self.s.max_turns}"]
+            return refused + "\n— " + " · ".join(x for x in status if x)
         result = self.kernel.run(code)
         for c in result.calls:
             self.robot_calls[c["name"]] = self.robot_calls.get(c["name"], 0) + 1
@@ -338,6 +382,9 @@ class Episode:
         if result.error:
             text = (text.rstrip("\n") + "\n" if text.strip() else "") + result.error
         text = _clip(text.strip("\n") or "(no output)")
+        header = session.cell_ended(number)
+        if header:
+            text = header + "\n" + text
         after = session.step
         moved = after is not None and before is not None and after != before
         status = [f"step {after} of {session.step_limit}" if after is not None else "",
@@ -350,7 +397,7 @@ class Episode:
         self.rec.cell(number, code, {"output": result.output, "error": result.error, "stopped": result.stopped,
                                      "restarted": result.restarted, "seconds": round(result.elapsed, 2),
                                      "calls": result.calls, "step_before": before, "step_after": after,
-                                     "turn": self.turns})
+                                     "turn": self.turns, **turn})
         if moved:
             self.rec.frames(f"cell{number:03d}", session.frames())
         return text

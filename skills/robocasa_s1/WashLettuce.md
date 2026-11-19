@@ -5,7 +5,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach to the sink faucet handle` | System1 once, then you | the hand is at the sink faucet handle, the one the task names - not a neighbouring one |
 | 2 | `turn on the sink faucet handle` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
-| 3 | `retract the arm from the faucet` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
+| 3 | `retract the arm from the faucet` | System1 | the hand is clear of the fixture, nothing came with it |
 | 4 | `reach to the colander` | System1 | the open hand is just at the colander, not touching or pushing it |
 | 5 | `grasp the colander` | System1 | the fingers are closed around the colander (`state().holding`, the wrist picture) |
 | 6 | `lift the colander` | System1 | the colander is clear of what it stood on, still in the fingers |
@@ -16,20 +16,16 @@ If a step goes wrong:
 
 - `reach to the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
 - `turn on the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
-- `retract the arm from the faucet` went to the wrong one or did not take: do it yourself, no retry with System1
 - `reach to the colander` stopped partway: `continue to reach to the colander`
 - `grasp the colander` missed or slipped: open the fingers, then `grasp the colander again`
 - `lift the colander` stopped partway: `continue to lift the colander`
 - `carry the colander to the sink` stopped partway: `continue to carry the colander to the sink`
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
-One System1 step per cell, then look:
+A System1 turn (step 1):
 
-```python
-r = robot.s1('reach to the sink faucet handle')
-print(r)
-print(robot.state())
-robot.look()
+```json
+{"thought": "next, reach to the sink faucet handle, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach to the sink faucet handle", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
 Other wordings System1 knows for this task's things (pick the one that says what you see):

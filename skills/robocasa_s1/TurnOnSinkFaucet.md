@@ -12,13 +12,10 @@ If a step goes wrong:
 - `turn on the sink faucet handle` went to the wrong one or did not take: do it yourself, no retry with System1
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
-One System1 step per cell, then look:
+A System1 turn (step 1):
 
-```python
-r = robot.s1('reach to the sink faucet handle')
-print(r)
-print(robot.state())
-robot.look()
+```json
+{"thought": "next, reach to the sink faucet handle, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach to the sink faucet handle", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
 Other wordings System1 knows for this task's things (pick the one that says what you see):

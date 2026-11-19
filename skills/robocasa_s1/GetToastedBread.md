@@ -5,7 +5,7 @@ door, which side); "you" means with your own calls, naming the step with `subgoa
 |---|---|---|---|
 | 1 | `reach to the toaster lever` | System1 once, then you | the hand is at the toaster lever, the one the task names - not a neighbouring one |
 | 2 | `push the toaster lever down` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
-| 3 | `retract the arm from the toaster lever` | System1 once, then you | the one the task names changed: the pointer turned, the light or display changed, or water runs |
+| 3 | `retract the arm from the toaster lever` | System1 | the hand is clear of the fixture, nothing came with it |
 | 4 | `move over the toaster` | System1 | the open hand is just at the toaster, not touching or pushing it |
 | 5 | `wait for the bread` | you | what you wait for happened (look between `robot.wait(n)` calls of 50-100 steps) |
 | 6 | `reach to the bread` | System1 | the open hand is just at the bread, not touching or pushing it |
@@ -22,21 +22,18 @@ If a step goes wrong:
 
 - `reach to the toaster lever` went to the wrong one or did not take: do it yourself, no retry with System1
 - `push the toaster lever down` went to the wrong one or did not take: do it yourself, no retry with System1
-- `retract the arm from the toaster lever` went to the wrong one or did not take: do it yourself, no retry with System1
 - `reach to the bread` stopped partway: `continue to reach to the bread`
 - `grasp the bread` missed or slipped: open the fingers, then `grasp the bread again`
 - `lift the bread` stopped partway: `continue to lift the bread`
 - `search for the plate on the dining counter` stopped partway: `continue to search for the plate on the dining counter`
 - `go to the plate on the dining counter` stopped partway: `continue to go to the plate on the dining counter`
+- `carry the bread to the plate` stopped partway: `continue to carry the bread to the plate`
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
-One System1 step per cell, then look:
+A System1 turn (step 1):
 
-```python
-r = robot.s1('reach to the toaster lever')
-print(r)
-print(robot.state())
-robot.look()
+```json
+{"thought": "next, reach to the toaster lever, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach to the toaster lever", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
 Other wordings System1 knows for this task's things (pick the one that says what you see):

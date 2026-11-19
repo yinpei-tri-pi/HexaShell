@@ -69,7 +69,7 @@ def test_labels_required_and_sticky():
         host = session.host
         assert session.prompt_variant() == "labels"
         labels = card.system_prompt("robocasa", "labels")
-        assert "Saying the step" in labels and "robot.s1" not in labels
+        assert "one turn per step" in labels and "robot.s1" not in labels
         exc = _failed(lambda: host.dispatch("goto", (), {"by": (0, 0, 0.02)}), "RobotError")
         assert "subgoal=" in exc.text and session.step == 0
         m = host.dispatch("goto", (), {"by": (0, 0, 0.02), "subgoal": "reach to the box"})
@@ -94,7 +94,7 @@ def test_s1_runs_and_hands_back():
     try:
         host = session.host
         assert host.labels_required and session.prompt_variant() == "s1"
-        assert "robot.s1" in card.system_prompt("robocasa", "s1") and "Saying the step" in card.system_prompt("robocasa", "s1")
+        assert "robot.s1()" in card.system_prompt("robocasa", "s1") and "Your reply: one turn" in card.system_prompt("robocasa", "s1")
         z0 = float(host._tcp()[2, 3])
         r = host.dispatch("s1", ("reach to the box",), {})
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
@@ -173,6 +173,58 @@ def test_one_s1_step_per_cell():
         fake.fail = True
         _failed(lambda: host.dispatch("s1", ("reach to the box",), {}), "RobotError")
         assert host.dispatch("goto", (), {"by": (0, 0, 0.01)}).ok  # System1 never moved: the cell goes on
+    finally:
+        session.close()
+
+
+def test_turns_thought_judge_subgoal():
+    import fakes_casa as F
+    from hexashell.runtime.episode import TURN_TOOLS
+
+    fake = F.FakeS1(up=0.5, grip=-1.0, rate=0.05)
+    session, rec, _ = _open(s1="first", fake=fake)
+    try:
+        host = session.host
+        assert session.tools() is TURN_TOOLS
+        props = TURN_TOOLS[0]["function"]["parameters"]["properties"]
+        assert set(props) == {"thought", "judge", "subgoal", "code"}
+
+        def turn(n, judge, subgoal, thought="..."):
+            return session.cell_started(n, {"thought": thought, "judge": judge, "subgoal": subgoal})
+
+        # turn 1: no judge needed (task_begin); robot.s1() executes the turn's subgoal
+        assert turn(1, None, "reach to the box", "the box is ahead") is None
+        r = host.dispatch("s1", (None,), {})
+        assert r.subgoal == "reach to the box" and fake.requests[-1]["prompt"] == "reach to the box"
+        head = session.cell_ended(1)
+        assert head.startswith("Turn 1 · subgoal 'reach to the box' · executed by System1 · judge recorded: task_begin"), head
+        # turn 2: the last turn moved, so a judge is needed; task_begin is for the first turn only
+        assert "judge it first" in turn(2, None, "grasp the box") and "(System1)" in turn(2, None, "grasp the box")
+        assert "first turn only" in turn(2, "task_begin", "grasp the box")
+        assert "not one of" in turn(2, "maybe", "grasp the box")
+        assert "needs a subgoal" in turn(2, "subgoal_complete", "")
+        assert turn(2, "subgoal_complete", "grasp the box", "the hand is at the box") is None
+        exc = _failed(lambda: host.dispatch("gripper", ("close",), {"subgoal": "lift the box"}), "RobotError")
+        assert "one subgoal per turn" in exc.text
+        _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "ValueError")  # s1 runs the turn's subgoal only
+        _failed(lambda: host.dispatch("subgoal", ("lift the box",), {}), "ValueError")
+        host.dispatch("gripper", ("close",), {})
+        assert session.cell_ended(2).startswith("Turn 2 · subgoal 'grasp the box' · executed by harness")
+        # turn 3 looks only; turn 4 may then leave the judge out
+        assert turn(3, "subgoal_complete", "lift the box") is None
+        host.dispatch("state", (), {})
+        assert "nothing moved" in session.cell_ended(3)
+        assert turn(4, None, "lift the box", "it holds the box") is None
+        session.cell_ended(4)
+        # an incomplete judgement followed by another step: a note in the header
+        assert turn(5, "subgoal_incomplete", "reach to the shelf") is None
+        assert "an incomplete step goes on as 'continue to grasp the box'" in session.cell_ended(5)
+        ev = [json.loads(x) for x in (Path(rec.dir) / "events.jsonl").read_text().splitlines()]
+        judges = [(e["judge"], e["of"], e["of_by"]) for e in ev if e.get("kind") == "judge"]
+        assert judges == [("task_begin", None, None), ("subgoal_complete", "reach to the box", "s1"),
+                          ("subgoal_complete", "grasp the box", "agent"), ("subgoal_incomplete", "grasp the box", "agent")], judges
+        subs = [(e["text"], e["by"]) for e in ev if e.get("kind") == "subgoal"]
+        assert subs[:2] == [("reach to the box", "s1"), ("grasp the box", "agent")], subs
     finally:
         session.close()
 
@@ -259,7 +311,7 @@ def test_card_has_the_s1_notes():
         if used.get("skill"):  # the System1 plan comes before the notes on doing steps by hand
             assert text.index("## System1 on this task") < text.index("## Notes for this task: what counts as done")
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
-            assert used.get("s1_skill") and "robot.s1('" in text and "for step in" not in text and "<!--" not in text
+            assert used.get("s1_skill") and "robot.s1()" in text and "for step in" not in text and "<!--" not in text
     finally:
         session.close()
     session, rec, _ = _open(s1="explore")

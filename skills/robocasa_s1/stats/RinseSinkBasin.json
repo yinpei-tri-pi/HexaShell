@@ -55,8 +55,8 @@
   },
   {
    "step": "retract from the sink faucet handle",
-   "who": "S1-ONCE",
-   "why": "System1 29 of 29",
+   "who": "S1",
+   "why": "29 of 29",
    "continue": [
     0,
     0

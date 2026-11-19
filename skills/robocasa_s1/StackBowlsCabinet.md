@@ -26,13 +26,10 @@ If a step goes wrong:
 - `lower the smaller bowl into the larger bowl` stopped partway: `continue to lower the smaller bowl into the larger bowl`
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
-One System1 step per cell, then look:
+A System1 turn (step 1):
 
-```python
-r = robot.s1('reach for the smaller bowl')
-print(r)
-print(robot.state())
-robot.look()
+```json
+{"thought": "next, reach for the smaller bowl, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach for the smaller bowl", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
 Other wordings System1 knows for this task's things (pick the one that says what you see):

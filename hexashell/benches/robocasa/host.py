@@ -27,6 +27,9 @@ PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick", "s1", "subgoal")
 #: the calls that move the robot: each takes subgoal= (the step it serves, in System1's words), kept until changed
 MOTION_CALLS = ("goto", "arc", "push_arc", "gripper", "home", "wait", "drive", "rim_pick")
 S1_MODES = ("", "first", "guide", "explore")
+#: the model's judgement of the step its previous turn executed, as System2's <judge> (task_finish ends the episode
+#: in the episode loop)
+JUDGES = ("task_begin", "subgoal_complete", "subgoal_incomplete", "subgoal_failed")
 CAMS = tuple(P.CAMERAS)
 ALIASES = {"agentview_left": "left", "robot0_agentview_left": "left", "agentview_right": "right",
            "robot0_agentview_right": "right", "eye_in_hand": "wrist", "robot0_eye_in_hand": "wrist", "hand": "wrist"}
@@ -118,6 +121,10 @@ class CasaHost(ArmHost):
         #: System1 step the cell moves nothing more - the model looks at what it did and decides in its next reply
         self.cell: int | None = None
         self.s1_cell: int | None = None
+        #: the turn running now (turn format: thought, judge, subgoal): its subgoal, whether it starts a new step,
+        #: the step it began at, who moved in it, and notes for its header
+        self.turn: dict | None = None
+        self.turn_step0: int | None = None
 
     def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False) -> None:
         mode = str(s1 or "").strip().lower()
@@ -132,6 +139,77 @@ class CasaHost(ArmHost):
         if mode and not self.s1_url:
             raise ValueError("setting s1 is on but s1_url is empty")
 
+    # -- turns: {thought, judge, subgoal, code} ------------------------------------------------------
+    def begin_turn(self, number: int, meta: dict) -> str | None:
+        """Check a turn before its code runs; a text refuses it (nothing runs).  Records the judgement of the step
+        the previous turn executed (a 'judge' event) and makes the turn's subgoal the one its motions serve."""
+        step = self.session.step or 0
+        prev_moved = self.turn_step0 is not None and step != self.turn_step0
+        first = self.label is None and self.turn is None
+        subgoal = S1.normalize(meta.get("subgoal") or "")
+        judge = meta.get("judge")
+        judge = None if judge in (None, "", "null", "none") else str(judge).strip().lower()
+        thought = str(meta.get("thought") or "").strip()
+        if not subgoal:
+            return ("Not run: the turn needs a subgoal - the one step it serves, in System1's words (one fine-grained "
+                    "motion), e.g. 'grasp the kettle'.")
+        if judge is None and prev_moved:
+            prev = f"'{self.label}' ({'System1' if self.label_by == 's1' else 'your own calls'})"
+            return (f"Not run: your previous turn executed {prev}; judge it first - judge 'subgoal_complete', "
+                    "'subgoal_incomplete' (partway: this turn is 'continue to <that step>') or 'subgoal_failed' "
+                    "('<that step> again' or another recovery). Nothing moved.")
+        if judge is None and first:
+            judge = "task_begin"
+        if judge == "task_begin" and not first:
+            return ("Not run: judge 'task_begin' is for the first turn only; judge the step your previous turn "
+                    "executed (subgoal_complete, subgoal_incomplete or subgoal_failed), or null if it moved nothing.")
+        if judge is not None and judge not in JUDGES:
+            return (f"Not run: judge {judge!r} is not one of task_begin, subgoal_complete, subgoal_incomplete, "
+                    "subgoal_failed, task_finish, null.")
+        notes = []
+        prev = self.label
+        if judge is not None and prev is not None:
+            same = S1.base_step(subgoal) == S1.base_step(prev)
+            if judge == "subgoal_incomplete" and not same:
+                notes.append(f"judged subgoal_incomplete, but this turn is another step: an incomplete step goes on "
+                             f"as '{S1.continue_step(prev)}'")
+            if judge == "subgoal_failed" and same and subgoal.startswith("continue to "):
+                notes.append(f"judged subgoal_failed, but this turn continues it: a failed step is done again "
+                             f"('{S1.again_step(prev)}') or recovered another way")
+            if judge == "subgoal_complete" and same:
+                notes.append("judged subgoal_complete, but this turn is the same step again")
+        if judge is not None or subgoal != prev:
+            notes += [f"subgoal style: {n}" for n in S1.style_notes(subgoal)]
+        if judge is not None:
+            self.log({"kind": "judge", "turn": number, "judge": judge, "thought": thought[:1000], "of": prev,
+                      "of_by": self.label_by if prev is not None else None, "next": subgoal, "step": step})
+        self.turn = {"number": number, "subgoal": subgoal, "judge": judge, "new": judge is not None or subgoal != prev,
+                     "movers": [], "notes": notes}
+        self.turn_step0 = step
+        return None
+
+    def end_turn(self) -> str | None:
+        """The header of the turn's output: its subgoal, who executed it, the judgement recorded, notes."""
+        t = self.turn
+        if t is None:
+            return None
+        movers = {"agent": "harness", "s1": "System1"}
+        who = ", then ".join(movers[m] for m in t["movers"]) if t["movers"] else None
+        moved = (self.session.step or 0) != (self.turn_step0 or 0)
+        head = (f"Turn {t['number']} · subgoal '{t['subgoal']}' · "
+                + (f"executed by {who}" if who and moved else "nothing moved (looked only)")
+                + (f" · judge recorded: {t['judge']}" if t["judge"] else ""))
+        return "\n".join([head] + [f"  note: {n}" for n in t["notes"]])
+
+    def _turn_mover(self, by: str) -> None:
+        """Before a motion of the turn: its subgoal, labelled with who moves (a new step's first motion starts a
+        segment of its own)."""
+        t = self.turn
+        self._set_label(t["subgoal"], by, force=t["new"])
+        t["new"] = False
+        if not t["movers"] or t["movers"][-1] != by:
+            t["movers"].append(by)
+
     # -- subgoal labels ----------------------------------------------------------------------------
     def dispatch(self, name: str, args: tuple, kwargs: dict):
         if (name in MOTION_CALLS or name == "s1") and self.cell is not None and self.s1_cell == self.cell \
@@ -140,6 +218,15 @@ class CasaHost(ArmHost):
                              "at what it did (robot.look, robot.state) and decide in your next reply: the next "
                              "step, 'continue to <step>' if it stopped partway, '<step> again' if it failed, or "
                              "do it yourself")
+        if name in MOTION_CALLS and self.turn is not None:
+            kwargs = dict(kwargs)
+            text = kwargs.pop("subgoal", None)
+            if text is not None and S1.normalize(text) != self.turn["subgoal"]:
+                raise CallFailed("RobotError", f"robot.{name} did not run: one subgoal per turn - this turn serves "
+                                 f"'{self.turn['subgoal']}'; give the next step its own turn")
+            if not self.session.over:
+                self._turn_mover("agent")
+            return super().dispatch(name, args, kwargs)
         if name in MOTION_CALLS:
             kwargs = dict(kwargs)
             text = kwargs.pop("subgoal", None)
@@ -164,8 +251,8 @@ class CasaHost(ArmHost):
             return out
         return super().dispatch(name, args, kwargs)
 
-    def _set_label(self, text: str, by: str) -> None:
-        changed = text != self.label or by != self.label_by
+    def _set_label(self, text: str, by: str, force: bool = False) -> None:
+        changed = force or text != self.label or by != self.label_by
         self.label, self.label_by = text, by
         if changed and not self.session.over:
             self.log({"kind": "subgoal", "text": text, "by": by, "step": self.session.step})
@@ -174,6 +261,8 @@ class CasaHost(ArmHost):
     def _subgoal(self, text=None):
         if text is None:
             return R.Subgoal(self.label, self.session.step)
+        if self.turn is not None:
+            raise Refused(f"the turn's subgoal is set in the reply ('{self.turn['subgoal']}'); a new step is a new turn")
         t = S1.normalize(text)
         if not t:
             raise Refused("subgoal(text): a short instruction in System1's words, e.g. 'grasp the cabinet door handle'")
@@ -182,9 +271,14 @@ class CasaHost(ArmHost):
         return R.Subgoal(t, self.session.step, notes)
 
     # -- System1 -----------------------------------------------------------------------------------
-    def _s1(self, subgoal, *, steps=None):
+    def _s1(self, subgoal=None, *, steps=None):
         if not self.s1_mode:
             raise Refused("System1 is not part of this run: do this step with goto, arc, gripper and the other calls")
+        if self.turn is not None:  # it executes the turn's subgoal
+            if subgoal is not None and S1.normalize(subgoal) != self.turn["subgoal"]:
+                raise Refused(f"robot.s1() executes this turn's subgoal ('{self.turn['subgoal']}'): call it without "
+                              "text, and give another step its own turn")
+            subgoal = self.turn["subgoal"]
         text = S1.normalize(subgoal) if isinstance(subgoal, str) else ""
         if not text:
             raise Refused("s1(subgoal): one short step in System1's words, e.g. 'pull the left cabinet door open'")
@@ -202,9 +296,12 @@ class CasaHost(ArmHost):
             raise Refused(f"robot.s1('{text}') did not run: the fingers hold nothing (robot.state().holding is False), "
                           "so there is nothing to lift or carry. Look where the thing is (it may have slipped out or "
                           "never been grasped), then reach to it and grasp it again")
-        notes = S1.style_notes(text)
+        notes = [] if self.turn is not None else S1.style_notes(text)  # a turn's header has them
         self.s1_cell = self.cell
-        self._set_label(text, "s1")
+        if self.turn is not None:
+            self._turn_mover("s1")
+        else:
+            self._set_label(text, "s1", force=True)
         if self.s1_client is None:
             self.s1_client = S1.S1Client(self.s1_url)
         seg, error, step0 = None, None, self.session.step or 0
@@ -215,7 +312,7 @@ class CasaHost(ArmHost):
         except S1.S1Unavailable as exc:
             error = str(exc)
         finally:
-            self.label_by = "agent"
+            # the label stays System1's until the model moves (its own motions set 'agent' as they start)
             end = self._call("s1_end")["result"]
             self._after_s1(float(end["level"]))
             at_limit = end.get("at_limit") or []

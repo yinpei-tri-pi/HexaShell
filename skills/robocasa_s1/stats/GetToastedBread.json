@@ -55,8 +55,8 @@
   },
   {
    "step": "retract the arm from the toaster lever",
-   "who": "S1-ONCE",
-   "why": "System1 3 of 3",
+   "who": "S1",
+   "why": "3 of 3",
    "continue": [
     0,
     0

@@ -19,13 +19,10 @@ If a step goes wrong:
 - `lower the eggplant onto the plate` stopped partway: `continue to lower the eggplant onto the plate`
 - a step still wrong after one retry: do it yourself, then give System1 the next step
 
-One System1 step per cell, then look:
+A System1 turn (step 1):
 
-```python
-r = robot.s1('reach for the eggplant in the sink')
-print(r)
-print(robot.state())
-robot.look()
+```json
+{"thought": "next, reach for the eggplant in the sink, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach for the eggplant in the sink", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
 Other wordings System1 knows for this task's things (pick the one that says what you see):
