@@ -217,6 +217,37 @@ def execution(ep: Path, cells: list[dict]) -> tuple[list, list[dict]]:
     return curve, execs
 
 
+def compare(results: Path, a: list[str], b: list[str]) -> dict:
+    """Per task, two groups of runs side by side: each seed's result and episode, mean replies, prompt tokens,
+    System1's share of the turns; and the totals per task group."""
+    eps = [e for e in episodes(results) if e["run"] in set(a) | set(b)]
+    from hexashell.benches.robocasa import protocol as P
+
+    rows = {}
+    for e in eps:
+        side = "a" if e["run"] in a else "b"
+        rows.setdefault(e["task"], {"a": {}, "b": {}})[side][int(e["seed"])] = e
+    out = []
+    for task in sorted(rows, key=lambda t: (list(P.TASKS).index(P.task_set(t)), t)):
+        row = {"task": task, "group": P.task_set(task)}
+        for side in ("a", "b"):
+            es = rows[task][side]
+            n = len(es)
+            row[side] = {"seeds": {s: {"success": e["success"], "run": e["run"], "episode": e["episode"]} for s, e in es.items()},
+                         "ok": sum(e["success"] for e in es.values()), "n": n,
+                         "replies": round(sum(e["turns"] for e in es.values()) / n, 1) if n else None,
+                         "tokens": round(sum(e["prompt_tokens"] for e in es.values()) / n) if n else None,
+                         "s1": round(sum(e["s1_turns"] / max(1, e["all_turns"]) for e in es.values()) / n, 2) if n else None}
+        out.append(row)
+    groups = {}
+    for r in out:
+        g = groups.setdefault(r["group"], {"a": [0, 0], "b": [0, 0]})
+        for side in ("a", "b"):
+            g[side][0] += r[side]["ok"]
+            g[side][1] += r[side]["n"]
+    return {"a": a, "b": b, "rows": out, "groups": groups}
+
+
 class Handler(BaseHTTPRequestHandler):
     results: Path = Path(".")
 
@@ -249,6 +280,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(PAGE.encode(), "text/html; charset=utf-8")
             if url.path == "/api/episodes":
                 return self._json(episodes(self.results))
+            if url.path == "/api/compare":
+                a = [x for x in (q.get("a") or [""])[0].split(",") if NAME.match(x)]
+                b = [x for x in (q.get("b") or [""])[0].split(",") if NAME.match(x)]
+                return self._json(compare(self.results, a, b))
             if url.path == "/api/episode":
                 return self._json(episode(self.results, *self._ep(q)))
             if url.path == "/api/video_steps":
@@ -332,7 +367,9 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
 </style></head><body>
 <header><h1>Astra + System1 · turn by turn</h1><span class="mut">each turn: what Astra received → what it output (JSON) → who executed it
  · executed by <span class="pill s1">System1</span> <span class="pill ag">Harness</span> <span class="pill lk">nothing moved</span>
- · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button></header>
+ · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button>
+ <a href="#compare/turn1_s1first,full1_s1first/full2_s1first" style="margin-left:8px">compare runs</a></header>
+<div id="cmp" style="display:none;padding:12px 18px"></div>
 <div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>turns executed by System1</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="ep"><div id="facts" style="margin-bottom:8px"></div><div class="grid"><div>
 <div class="vwrap"><video id="vid" muted preload="auto"></video><canvas id="ov" width="768" height="256"></canvas></div>
@@ -356,8 +393,20 @@ function jsonHtml(o){const keys=['thought','judge','subgoal','code'];const ks=[.
 async function load(){const L=await (await fetch('/api/episodes')).json();
  $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
-window.onhashchange=route;$('#back').onclick=()=>{location.hash=''};
-function route(){const h=location.hash.slice(1);if(!h){$('#ep').style.display='none';$('#list').style.display='block';$('#back').style.display='none';$('#vid').pause();return}
+window.onhashchange=route;
+async function cmp(a,b){const d=await (await fetch(`/api/compare?a=${a}&b=${b||''}`)).json();const C=$('#cmp');C.style.display='block';
+ const pct=(x)=>x[1]?`${x[0]}/${x[1]} (${Math.round(100*x[0]/x[1])}%)`:'—';
+ const W={atomic_seen:18,composite_seen:16,composite_unseen:16};const score=s=>{let t=0,w=0;for(const g in d.groups){const x=d.groups[g][s];if(x[1]){t+=W[g]*x[0]/x[1];w+=W[g]}}return w?(100*t/w).toFixed(1):'—'};
+ const seeds=side=>[0,1,2].map(k=>{const e=side.seeds[k];return e?`<a href="#${e.run}/${e.episode}" title="seed ${k}" style="text-decoration:none">${e.success?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</a>`:'<span class="mut">·</span>'}).join(' ');
+ const diff=(r)=>{if(!r.a.n||!r.b.n)return '';const d=r.b.ok-r.a.ok;return d>0?`<span class="ok">+${d}</span>`:(d<0?`<span class="bad">${d}</span>`:'<span class="mut">=</span>')};
+ C.innerHTML=`<h2 style="font-size:16px;margin:0 0 6px">A: ${esc(d.a.join(' + '))} &nbsp; vs &nbsp; B: ${esc(d.b.join(' + '))}</h2>
+ <table style="width:auto;margin-bottom:10px"><tr><th>group</th><th>A</th><th>B</th></tr>${Object.entries(d.groups).map(([g,x])=>`<tr><td>${esc(g)}</td><td>${pct(x.a)}</td><td>${pct(x.b)}</td></tr>`).join('')}
+ <tr><td><b>weighted (18/16/16)</b></td><td><b>${score('a')}</b></td><td><b>${score('b')}</b></td></tr></table>
+ <table><thead><tr><th>task</th><th>group</th><th>A seeds 0 1 2</th><th>A replies</th><th>A tokens</th><th>A S1 turns</th><th>B seeds 0 1 2</th><th>B replies</th><th>B tokens</th><th>B S1 turns</th><th>B−A</th></tr></thead><tbody>
+ ${d.rows.map(r=>`<tr><td>${esc(r.task)}</td><td class="mut">${esc(r.group)}</td><td>${seeds(r.a)}</td><td>${r.a.replies??''}</td><td>${r.a.tokens!=null?Math.round(r.a.tokens/1000)+'k':''}</td><td>${r.a.s1!=null?Math.round(100*r.a.s1)+'%':''}</td><td>${seeds(r.b)}</td><td>${r.b.replies??''}</td><td>${r.b.tokens!=null?Math.round(r.b.tokens/1000)+'k':''}</td><td>${r.b.s1!=null?Math.round(100*r.b.s1)+'%':''}</td><td>${diff(r)}</td></tr>`).join('')}</tbody></table>`}$('#back').onclick=()=>{location.hash=''};
+function route(){const h=location.hash.slice(1);$('#cmp').style.display='none';
+ if(h.startsWith('compare/')){$('#ep').style.display='none';$('#list').style.display='none';$('#back').style.display='';$('#vid').pause();const [,a,b]=h.split('/');cmp(a,b);return}
+ if(!h){$('#ep').style.display='none';$('#list').style.display='block';$('#back').style.display='none';$('#vid').pause();return}
  const [r,e]=h.split('/');show(r,e)}
 async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';$('#ep').style.display='block';$('#back').style.display='';
  EP=await (await fetch(`/api/episode?run=${run}&ep=${name}`)).json();const T=EP.tokens||{};
