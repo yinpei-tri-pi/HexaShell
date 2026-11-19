@@ -308,9 +308,12 @@ tr.row{cursor:pointer} tr.row:hover{background:#eef4ff}
 .ctl{display:flex;gap:5px;align-items:center;margin:6px 0} button{font:inherit;padding:2px 9px;cursor:pointer}
 #strip{display:flex;height:34px;border-radius:4px;overflow:hidden;background:#e4e4e4;position:relative;user-select:none}
 #strip .b{height:100%;border-right:1px solid #fff;color:#fff;font-size:11px;padding:2px 3px;cursor:pointer;overflow:hidden}
-#strip .b.cur{outline:3px solid #000;outline-offset:-3px} #head{position:absolute;top:0;width:2px;height:34px;background:#000;pointer-events:none}
+#strip .b.cur{outline:3px solid #000;outline-offset:-3px} #strip .b{position:relative}
+#strip .pb{position:absolute;left:0;bottom:0;height:4px;background:#fff;opacity:.9}
+.pbar{display:inline-block;width:60px;height:6px;background:#e3e8f2;border-radius:3px;vertical-align:middle;overflow:hidden;margin-right:4px}
+.pbar i{display:block;height:100%;background:var(--s1)} #head{position:absolute;top:0;width:2px;height:34px;background:#000;pointer-events:none}
 #tl{margin-top:10px;background:#fff;border:1px solid var(--bd);border-radius:5px;max-height:330px;overflow:auto}
-#tl .r{display:grid;grid-template-columns:42px 150px 140px 1fr 90px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
+#tl .r{display:grid;grid-template-columns:42px 150px 140px 1fr 170px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
 #tl .r:hover{background:#f3f7ff} #tl .r.cur{background:#fff6cc}
 .panel{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px 12px}
 .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -359,8 +362,9 @@ async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';
  EP=await (await fetch(`/api/episode?run=${run}&ep=${name}`)).json();const T=EP.tokens||{};
  $('#facts').innerHTML=`<b style="font-size:16px">${esc(EP.task)}</b> seed ${EP.seed} · ${esc(run)} · <span class="${EP.success?'ok':'bad'}" style="font-size:15px">${EP.success?'SUCCESS':'FAIL'}</span> at step ${EP.steps} of ${EP.step_limit} · ${EP.turns.length} turns · ${Math.round((T.prompt||0)/1000)}k prompt tokens (${Math.round((T.cached||0)/1000)}k cached) · ${esc(EP.model)}<br><span class="mut">Instruction:</span> <i>${esc(EP.instruction)}</i>${EP.finish&&EP.finish.summary?`<br><span class="${EP.success?'ok':'bad'}">finish (${esc(EP.finish.status)}):</span> ${esc(EP.finish.summary)}`:''}`;
  const total=Math.max(1,EP.steps),turns=EP.turns,w=t=>(t.moved?t.step_after-t.step_before:0)+total*0.005,W=turns.reduce((a,t)=>a+w(t),0);$('#len').textContent=total+' steps';
- $('#strip').innerHTML=turns.map((t,i)=>`<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}">${t.n}</div>`).join('')+'<div id="head"></div>';
- $('#tl').innerHTML=turns.map((t,i)=>{const o=t.output||{};return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${t.tool==='python'?judge(o.judge):''}</span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span class="mut">${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
+ const fp=t=>{const g=t.exec&&t.exec.s1;return g&&g.progress!=null?Math.max(0,Math.min(1,+g.progress)):null};
+ $('#strip').innerHTML=turns.map((t,i)=>{const p=fp(t);return `<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}${p!=null?' · System1 progress '+Math.round(100*p)+'%':''}">${t.n}${p!=null?`<span class="pb" id="pb${i}" style="width:${100*p}%"></span>`:''}</div>`}).join('')+'<div id="head"></div>';
+ $('#tl').innerHTML=turns.map((t,i)=>{const o=t.output||{},p=fp(t);return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${t.tool==='python'?judge(o.judge):''}</span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span class="mut">${p!=null?`<span class="pbar"><i id="lb${i}" style="width:${100*p}%"></i></span><span id="lp${i}">${Math.round(100*p)}%</span>`:''} ${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
  const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
  document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
  ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();$('#vid').src=`/video.mp4?run=${run}&ep=${name}`;
@@ -414,7 +418,12 @@ function tick(){if(!EP)return;const v=$('#vid'),f=Math.min(ST.length-1,Math.max(
  if(!v.paused){const i=turnAt(s);if(i>=0)mark(i)}if(CLIP&&s>=CLIP.end){v.pause();CLIP=null}
  const b=document.querySelector(`#strip .b[data-i="${CUR}"]`),h=$('#head'),t=EP.turns[CUR];
  if(b&&h&&t){const sp=t.moved?Math.max(1,t.step_after-t.step_before):1,fr=t.moved?Math.min(1,Math.max(0,(s-t.step_before)/sp)):0;h.style.left=(b.offsetLeft+fr*b.offsetWidth)+'px'}
- $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);requestAnimationFrame(tick)}
+ $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);bars(s);requestAnimationFrame(tick)}
+function bars(s){const t=EP.turns[CUR],g=t&&t.exec&&t.exec.s1;if(!g||!g.curve.length)return;let p=null;
+ if(s<g.curve[0][0])p=0;else for(const q of g.curve){if(q[0]<=s)p=q[1];else break}
+ if(s>=g.curve[g.curve.length-1][0])p=+g.progress;if(p==null)return;const pc=Math.round(100*p)+'%';
+ const a=document.getElementById('pb'+CUR),b=document.getElementById('lb'+CUR),c=document.getElementById('lp'+CUR);
+ if(a)a.style.width=pc;if(b)b.style.width=pc;if(c)c.textContent=pc}
 $('#play').onclick=()=>{const v=$('#vid');CLIP=null;v.paused?v.play():v.pause()};
 document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{$('#vid').playbackRate=+b.dataset.r});
 load();
