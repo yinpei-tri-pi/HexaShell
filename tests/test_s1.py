@@ -230,6 +230,9 @@ def test_est_length_and_style():
     assert S1.style_notes("continue to pull the cabinet door open") == []
     assert S1.style_notes("grasp the cabinet door handle again") == []
     assert S1.est_length("grasp the cabinet door handle again") == (75, "trained")
+    assert S1.is_control_step("reach to the stove front-left knob") and S1.is_control_step("press the start button")
+    assert not S1.is_control_step("retract the arm from the toaster lever")
+    assert not S1.is_control_step("go to the stove") and not S1.is_control_step("pull the cabinet door open")
 
 
 def test_stop_tracker_matches_the_rule():

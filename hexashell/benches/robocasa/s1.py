@@ -225,7 +225,12 @@ CONTROL = re.compile(r"\b(knob|knobs|button|buttons|switch|lever|dial|timer|fauc
 
 
 def is_control_step(subgoal: str) -> bool:
-    return bool(CONTROL.search(normalize(subgoal).lower()))
+    """A step that acts on a small control (reaching to it, grasping, turning, pressing it); backing away from one,
+    or driving to the fixture it is on, is not."""
+    s = base_step(subgoal)
+    if s.split(" ", 1)[0] in ("retract", "back", "go", "search", "navigate", "reposition", "move"):
+        return False
+    return bool(CONTROL.search(s))
 
 
 def base_step(subgoal: str) -> str:
