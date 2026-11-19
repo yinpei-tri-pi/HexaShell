@@ -105,7 +105,7 @@ class Trajectory:
         self.chunks: list[str] = []
         self.labels: list[list] = []  # [first step, subgoal, by]
 
-    def add(self, step: int, images: dict, raw16, action, level: float, label, by: str) -> None:
+    def add(self, step: int, images: dict, raw16, action, level: float, label, by: str, cams: dict | None = None) -> None:
         import io
 
         from PIL import Image
@@ -117,8 +117,11 @@ class Trajectory:
             jpegs.append(buf.getvalue())
         if not self.labels or self.labels[-1][1:] != [label, by]:
             self.labels.append([int(step), label, by])
+        poses = np.stack([np.asarray(cams[c]["pose"], np.float32) for c in P.CAMERAS]) if cams else np.zeros((3, 4, 4), np.float32)
+        focal = np.array([float(cams[c]["focal"]) for c in P.CAMERAS], np.float32) if cams else np.zeros(3, np.float32)
         self.rows.append({"step": int(step), "jpegs": jpegs, "raw16": np.asarray(raw16, np.float32),
-                          "action": np.asarray(action, np.float32), "level": float(level)})
+                          "action": np.asarray(action, np.float32), "level": float(level), "cam_pose": poses,
+                          "cam_focal": focal})
         if len(self.rows) >= self.every:
             self.flush()
 
@@ -133,13 +136,17 @@ class Trajectory:
                      raw16=np.stack([r["raw16"] for r in self.rows]), action=np.stack([r["action"] for r in self.rows]),
                      level=np.array([r["level"] for r in self.rows], np.float32),
                      jpeg=np.frombuffer(b"".join(blobs), np.uint8), offsets=offsets,
-                     cams=np.array(list(P.CAMERAS)))
+                     cams=np.array(list(P.CAMERAS)), cam_pose=np.stack([r["cam_pose"] for r in self.rows]),
+                     cam_focal=np.stack([r["cam_focal"] for r in self.rows]))
             self.chunks.append(name)
             self.rows = []
         index = {"size": self.size, "cams": list(P.CAMERAS), "chunks": self.chunks, "labels": self.labels,
                  "action_layout": "robosuite: [0:3] eef pos, [3:6] eef rot (OSC delta), [6] gripper, [7:10] base, "
                                   "[10] torso, [11] mode (-1 arm, +1 base)",
-                 "state_layout": "raw16: " + ", ".join(S1_STATE_KEYS)}
+                 "state_layout": "raw16: " + ", ".join(S1_STATE_KEYS),
+                 "cam_layout": ("cam_pose: per step and camera, the camera's pose in the start frame (MuJoCo axes: "
+                                "it looks along -z, +y up the picture); cam_focal: its focal length in pixels at "
+                                "this size; the picture is upright, (column, row) from the top-left")}
         if final:
             index.update(final)
         (self.folder / "trajectory.json").write_text(json.dumps(index))
@@ -234,7 +241,11 @@ class CasaSim:
             n = self.trajectory.size
             images = {cam: np.ascontiguousarray(self.picture(cam, size=n)[::-1]) for cam in P.CAMERAS}
             level = float(np.asarray(self.env.robots[0].gripper["right"].current_action).reshape(-1)[-1])
-            self.trajectory.add(self.steps, images, self.raw16(), action, level, self.label, self.label_by)
+            cams = {}
+            for cam in P.CAMERAS:
+                c = self.camera(cam)
+                cams[cam] = {"pose": c["pose"], "focal": c["focal"] * n / self.size}
+            self.trajectory.add(self.steps, images, self.raw16(), action, level, self.label, self.label_by, cams)
         self.env.step(np.asarray(action, dtype=np.float64))
         self.steps += 1
         if bool(self.env._check_success()):
