@@ -50,17 +50,34 @@ def _states(rec) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
-def test_s1_servers_spread_over_episodes():
-    session, rec, _ = _open(s1="first")
+def test_s1_queries_spread_over_servers():
+    class Fake:
+        def __init__(self, name, fail=False):
+            self.name, self.fail, self.n, self.metadata, self.url = name, fail, 0, {}, name
+
+        def infer(self, obs):
+            if self.fail:
+                raise S1.S1Unavailable(f"{self.name} down")
+            self.n += 1
+            return {"by": self.name}
+
+        def close(self):
+            pass
+
+    c = S1.S1Client("ws://a:1, ws://b:2")
+    assert c.url == "ws://a:1,ws://b:2"
+    c.servers = [Fake("a"), Fake("b")]
+    for _ in range(10):
+        c.infer({})
+    assert [s.n for s in c.servers] == [5, 5]  # in turn
+    c.servers[0].fail = True
+    assert all(c.infer({})["by"] == "b" for _ in range(4))  # a server that fails is left out
+    c.servers[1].fail = True
     try:
-        host = session.host
-        host.configure(s1="first", s1_url="ws://a:1, ws://b:2")
-        first = host.s1_url
-        assert first in ("ws://a:1", "ws://b:2")
-        host.configure(s1="first", s1_url="ws://a:1,ws://b:2")
-        assert host.s1_url == first  # the same episode always gets the same server
-    finally:
-        session.close()
+        c.infer({})
+        raise AssertionError("no error")
+    except S1.S1Unavailable:
+        pass
 
 
 def test_s1_off_needs_no_labels():

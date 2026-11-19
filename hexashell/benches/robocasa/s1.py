@@ -72,10 +72,10 @@ class S1Unavailable(Exception):
     """System1's server cannot be reached or answered with an error."""
 
 
-class S1Client:
-    """openpi's WebsocketClientPolicy, connecting once (no waiting loop: a missing server is reported)."""
+class _Server:
+    """One connection to one System1 server (openpi's WebsocketClientPolicy, connecting once, no waiting loop)."""
 
-    def __init__(self, url: str, timeout_s: float = 60.0):
+    def __init__(self, url: str, timeout_s: float):
         self.url = url if url.startswith("ws") else f"ws://{url}"
         self.timeout_s = timeout_s
         self.ws = None
@@ -115,6 +115,45 @@ class S1Client:
             except Exception:  # noqa: BLE001
                 pass
         self.ws = None
+
+
+class S1Client:
+    """System1 behind one or more servers of the same checkpoint (comma-separated urls).  A query needs nothing
+    of the ones before it, so they go to the servers in turn, from a random first one: the load of many
+    episodes evens out.  A server that fails is left out for the rest of the episode while another answers."""
+
+    def __init__(self, url: str, timeout_s: float = 60.0):
+        import random
+
+        urls = [u.strip() for u in str(url or "").split(",") if u.strip()]
+        self.servers = [_Server(u, timeout_s) for u in urls]
+        self.url = ",".join(s.url for s in self.servers)
+        self.next = random.randrange(len(self.servers)) if self.servers else 0
+        self.dead: set[int] = set()
+
+    @property
+    def metadata(self) -> dict:
+        return next((s.metadata for s in self.servers if s.metadata), {})
+
+    def infer(self, obs: dict) -> dict:
+        if not self.servers:
+            raise S1Unavailable("no System1 server is configured (setting s1_url)")
+        error = None
+        for _ in range(len(self.servers)):
+            i = self.next % len(self.servers)
+            self.next = i + 1
+            if i in self.dead and len(self.dead) < len(self.servers):
+                continue
+            try:
+                return self.servers[i].infer(obs)
+            except S1Unavailable as exc:
+                self.dead.add(i)
+                error = exc
+        raise error or S1Unavailable(f"System1 at {self.url} is not reachable")
+
+    def close(self) -> None:
+        for s in self.servers:
+            s.close()
 
 
 # -- observation and action ------------------------------------------------------------------------------
