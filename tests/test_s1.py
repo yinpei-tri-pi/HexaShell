@@ -107,7 +107,7 @@ def test_s1_runs_and_hands_back():
     try:
         host = session.host
         assert host.labels_required and session.prompt_variant() == "s1"
-        assert "robot.s1(est_len=" in card.system_prompt("robocasa", "s1") and "Your reply: one turn" in card.system_prompt("robocasa", "s1")
+        assert "robot.s1()" in card.system_prompt("robocasa", "s1") and "General hints" in card.system_prompt("robocasa", "s1")
         z0 = float(host._tcp()[2, 3])
         r = host.dispatch("s1", ("reach to the box",), {})
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
@@ -331,7 +331,7 @@ def test_card_has_the_s1_notes():
         if used.get("skill"):  # the System1 plan comes before the notes on doing steps by hand
             assert text.index("## System1 on this task") < text.index("## Notes for this task: what counts as done")
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
-            assert used.get("s1_skill") and "robot.s1(est_len=" in text and "for step in" not in text and "<!--" not in text
+            assert used.get("s1_skill") and "robot.s1()" in text and "est_len" not in text and "<!--" not in text
     finally:
         session.close()
     session, rec, _ = _open(s1="explore")
@@ -344,6 +344,21 @@ def test_card_has_the_s1_notes():
     try:
         text, used = session.card(Settings(skills=True))
         assert "System1" not in text and "s1" not in used
+    finally:
+        session.close()
+
+
+def test_card_has_task_hints():
+    import fakes_casa as F
+
+    session = F.FakeCasaSession(task="HeatKebabSandwich", sam3=False, kitchen=F.FakeKitchen(horizon=2700, size=256))
+    rec = Records(Path(tempfile.mkdtemp()), session.info, name=session.record_name())
+    st = Settings(s1="first", s1_url="ws://fake", skills=True)
+    session.open(st, rec, lambda *a: None)
+    try:
+        text, used = session.card(st)
+        assert used.get("s1_hints") and "Hints for this task" in text and "pull the toaster" in text
+        assert text.index("## System1 on this task") < text.index("Hints for this task")
     finally:
         session.close()
 

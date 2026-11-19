@@ -356,7 +356,6 @@ class CasaHost(ArmHost):
         tcp = self._tcp()
         width = self._width()
         notes += self._s1_changes(base, tcp0, width0, holding0, tcp, width, at_limit)
-        notes.insert(0, f"length {seg.est_length} (this step's options: {S1.options_text(getattr(seg, 'options', []))})")
         res = R.S1Run(subgoal=text, stop=stop, steps=seg.steps,
                       progress=None if seg.progress is None else round(float(seg.progress), 3),
                       est_length=seg.est_length, budget=seg.budget, at=tuple(round(float(v), 3) for v in tcp[:3, 3]),

@@ -13,7 +13,8 @@ to the task card when `s1` is on (`first`, `guide` or `explore`), before the tas
 - other wordings System1 learned for the task's things.
 
 There are no numbers in them; the numbers behind each file are in `stats/<Task>.json` (not shown to the
-model). The general part on System1 is `prompts/robocasa/07_s1.s1.md`.
+model). `hints/<Task>.md` are hand-written hints for a task from the failures of earlier episodes (rack out first,
+door open fully, ...); they follow the step table on the card, and the generator never touches them. The general part on System1 is `prompts/robocasa/07_s1.s1.md`.
 
 ## How they are made and improved
 

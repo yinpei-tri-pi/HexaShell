@@ -1,0 +1,2 @@
+- Pull the drawer wide open before reaching in; the arm hits a drawer front that is only partly open.
+- Grasp a tool by its handle across it, from above, deep between the fingers; check the hold after the lift.

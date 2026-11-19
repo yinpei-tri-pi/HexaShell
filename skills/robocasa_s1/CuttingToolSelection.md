@@ -1,18 +1,17 @@
 System1 has not done this task as a whole; it knows each of its steps from other tasks.
 
 Steps, in System1's words. Do them in this order, adapting the words to what you see (which
-door, which side); "you" means with your own calls. est_len: three choices for
-`robot.s1(est_len=...)` (see section 7).
+door, which side); "you" means with your own calls.
 
-| # | step | who | est_len choices | check after it |
-|---|---|---|---|---|
-| 1 | `reach for the peeler in the drawer` | System1 | 50 / 100 / 175 | the open hand is just at the peeler, not touching or pushing it |
-| 2 | `grasp the peeler` | System1, check closely | 50 / 75 / 100 | the fingers are closed around the peeler (`state().holding`, the wrist picture) |
-| 3 | `lift the peeler` | System1 | 50 / 75 / 100 | the peeler is clear of what it stood on, still in the fingers |
-| 4 | `carry the peeler to the cutting board` | System1 | 50 / 75 / 150 | the peeler is still held and near the cutting board - not yet in place: the next step puts it there |
-| 5 | `lower the peeler onto the cutting board` | System1 | 50 / 75 / 100 | the peeler is down on the cutting board, still in the fingers |
-| 6 | `release the peeler` | System1 | 50 | the fingers are open and the peeler stayed where it was set |
-| 7 | `retract the arm` | System1 | 50 / 75 / 100 | the hand is clear of the fixture, nothing came with it |
+| # | step | who | check after it |
+|---|---|---|---|
+| 1 | `reach for the peeler in the drawer` | System1 | the open hand is just at the peeler, not touching or pushing it |
+| 2 | `grasp the peeler` | System1, check closely | the fingers are closed around the peeler (`state().holding`, the wrist picture) |
+| 3 | `lift the peeler` | System1 | the peeler is clear of what it stood on, still in the fingers |
+| 4 | `carry the peeler to the cutting board` | System1 | the peeler is still held and near the cutting board - not yet in place: the next step puts it there |
+| 5 | `lower the peeler onto the cutting board` | System1 | the peeler is down on the cutting board, still in the fingers |
+| 6 | `release the peeler` | System1 | the fingers are open and the peeler stayed where it was set |
+| 7 | `retract the arm` | System1 | the hand is clear of the fixture, nothing came with it |
 
 If a step goes wrong:
 
@@ -26,19 +25,19 @@ If a step goes wrong:
 A System1 turn (step 1):
 
 ```json
-{"thought": "next, reach for the peeler in the drawer, by System1: <why System1; how far it has to go>", "judge": "task_begin", "subgoal": "reach for the peeler in the drawer", "code": "print(robot.s1(est_len=100))\nprint(robot.state())\nrobot.look()"}
+{"thought": "next, reach for the peeler in the drawer, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach for the peeler in the drawer", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
-Other wordings System1 knows for this task's things (pick the one that says what you see; in brackets its est_len choices):
+Other wordings System1 knows for this task's things (pick the one that says what you see):
 
-- reach: `reach to the drawer handle` (50 / 75 / 100), `reach to the knife in the drawer` (75 / 100 / 200), `reach to the drawer front` (50 / 125 / 200), `reach for the drawer handle` (50 / 75 / 100), `reach to the drawer` (50 / 75 / 125)
-- grasp: `grasp the drawer handle` (50 / 75 / 100), `grasp the peeler` (50 / 75 / 100), `grasp the cutting board` (50 / 75 / 100), `hook the cutting board outside` (50), `hook the drawer handle` (50)
-- pull: `pull the drawer open` (50 / 75 / 100), `pull the drawer further open` (50 / 75 / 100), `pull the drawer wider` (50 / 75 / 100), `pull the drawer wider open` (50 / 75 / 100), `pull the drawer fully open` (50 / 75)
-- push: `push the drawer closed` (50 / 75 / 100), `push the drawer wider open` (50 / 75 / 100), `press the drawer firmly closed` (50), `push the drawer` (50 / 75), `push the cutting board under the water` (150 / 175 / 200)
-- lift: `lift the straw out of the drawer` (50 / 75 / 100), `lift the cutting board` (50 / 75 / 100), `lift the tongs out of the drawer` (50 / 100 / 125), `lift the knife out of the drawer` (50 / 75 / 100), `lift the pizza cutter out of the drawer` (100 / 125 / 150)
-- carry: `carry the bread to the cutting board` (50 / 75 / 175), `carry the cheese to the cutting board` (50 / 75 / 100), `carry the knife to the cutting board` (50 / 75 / 125), `carry the potato to the cutting board` (50 / 75 / 100), `carry the onion to the cutting board` (50 / 75 / 100)
-- lower / release: `release the cutting board` (50 / 75 / 100), `release the drawer handle` (50 / 75 / 100), `release the bread on the cutting board` (50 / 75 / 125), `lower the cutting board into the sink` (75 / 100 / 125), `release the condiment bottle next to the cutting board` (50 / 75 / 100)
-- turn: `turn to the cutting board on the counter` (50 / 75 / 100), `rotate to face the drawer` (50 / 75 / 100), `turn to face the open drawer` (50 / 75 / 100)
-- press: `press the sponge against the cutting board` (50 / 75)
-- retract: `retract the arm from the cutting board` (50 / 75 / 100), `retract the arm from the drawer` (50 / 75 / 100), `retract the arm from the drawer handle` (50 / 75 / 100), `retract from the drawer handle` (50 / 75), `retract the arm away from the cutting board` (50 / 75)
-- navigate: `go to the cutting board on the counter` (50 / 75 / 100), `search for the cutting board on the counter` (50 / 75 / 100), `go to the drawer` (50 / 75 / 100), `search for the drawer` (50 / 75 / 125), `reposition the base to face the drawer` (50 / 75 / 100)
+- reach: `reach to the drawer handle`, `reach to the knife in the drawer`, `reach to the drawer front`, `reach for the drawer handle`, `reach to the drawer`
+- grasp: `grasp the drawer handle`, `grasp the peeler`, `grasp the cutting board`, `hook the cutting board outside`, `hook the drawer handle`
+- pull: `pull the drawer open`, `pull the drawer further open`, `pull the drawer wider`, `pull the drawer wider open`, `pull the drawer fully open`
+- push: `push the drawer closed`, `push the drawer wider open`, `press the drawer firmly closed`, `push the drawer`, `push the cutting board under the water`
+- lift: `lift the straw out of the drawer`, `lift the cutting board`, `lift the tongs out of the drawer`, `lift the knife out of the drawer`, `lift the pizza cutter out of the drawer`
+- carry: `carry the bread to the cutting board`, `carry the cheese to the cutting board`, `carry the knife to the cutting board`, `carry the potato to the cutting board`, `carry the onion to the cutting board`
+- lower / release: `release the cutting board`, `release the drawer handle`, `release the bread on the cutting board`, `lower the cutting board into the sink`, `release the condiment bottle next to the cutting board`
+- turn: `turn to the cutting board on the counter`, `rotate to face the drawer`, `turn to face the open drawer`
+- press: `press the sponge against the cutting board`
+- retract: `retract the arm from the cutting board`, `retract the arm from the drawer`, `retract the arm from the drawer handle`, `retract from the drawer handle`, `retract the arm away from the cutting board`
+- navigate: `go to the cutting board on the counter`, `search for the cutting board on the counter`, `go to the drawer`, `search for the drawer`, `reposition the base to face the drawer`

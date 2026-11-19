@@ -1,16 +1,15 @@
 Steps, in System1's words. Do them in this order, adapting the words to what you see (which
-door, which side); "you" means with your own calls. est_len: three choices for
-`robot.s1(est_len=...)` (see section 7).
+door, which side); "you" means with your own calls.
 
-| # | step | who | est_len choices | check after it |
-|---|---|---|---|---|
-| 1 | `reach for the mushroom on the plate` | System1 | 50 / 75 / 100 | the open hand is just at the mushroom, not touching or pushing it |
-| 2 | `grasp the mushroom` | System1 | 50 / 75 / 100 | the fingers are closed around the mushroom (`state().holding`, the wrist picture) |
-| 3 | `lift the mushroom` | System1 | 50 / 75 / 100 | the mushroom is clear of what it stood on, still in the fingers |
-| 4 | `carry the mushroom to the pan` | System1 | 50 / 75 / 100 | the mushroom is still held and near the pan - not yet in place: the next step puts it there |
-| 5 | `lower the mushroom into the pan` | System1 | 50 / 75 / 100 | the mushroom is down inside the pan, still in the fingers |
-| 6 | `release the mushroom` | System1 | 50 / 75 / 100 | the fingers are open and the mushroom stayed where it was set |
-| 7 | `retract the arm from the pan` | System1 | 50 / 75 / 100 | the hand is clear of the fixture, nothing came with it |
+| # | step | who | check after it |
+|---|---|---|---|
+| 1 | `reach for the mushroom on the plate` | System1 | the open hand is just at the mushroom, not touching or pushing it |
+| 2 | `grasp the mushroom` | System1 | the fingers are closed around the mushroom (`state().holding`, the wrist picture) |
+| 3 | `lift the mushroom` | System1 | the mushroom is clear of what it stood on, still in the fingers |
+| 4 | `carry the mushroom to the pan` | System1 | the mushroom is still held and near the pan - not yet in place: the next step puts it there |
+| 5 | `lower the mushroom into the pan` | System1 | the mushroom is down inside the pan, still in the fingers |
+| 6 | `release the mushroom` | System1 | the fingers are open and the mushroom stayed where it was set |
+| 7 | `retract the arm from the pan` | System1 | the hand is clear of the fixture, nothing came with it |
 
 If a step goes wrong:
 
@@ -24,15 +23,15 @@ If a step goes wrong:
 A System1 turn (step 1):
 
 ```json
-{"thought": "next, reach for the mushroom on the plate, by System1: <why System1; how far it has to go>", "judge": "task_begin", "subgoal": "reach for the mushroom on the plate", "code": "print(robot.s1(est_len=75))\nprint(robot.state())\nrobot.look()"}
+{"thought": "next, reach for the mushroom on the plate, by System1: <why System1>", "judge": "task_begin", "subgoal": "reach for the mushroom on the plate", "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}
 ```
 
-Other wordings System1 knows for this task's things (pick the one that says what you see; in brackets its est_len choices):
+Other wordings System1 knows for this task's things (pick the one that says what you see):
 
-- reach: `reach toward the corn` (50 / 75 / 100), `reach for the fish` (50 / 75 / 100), `reach toward the squash` (50 / 75 / 250), `reach for the carrot` (50 / 75 / 100), `reach towards the eggplant` (50 / 75 / 100)
-- grasp: `grasp the broccoli` (50 / 75 / 100), `grasp the hotdog bun` (50 / 75 / 100), `grasp the squash` (50 / 75 / 100), `grasp the kebab skewer` (50 / 75 / 100), `grasp the carrot` (50 / 75 / 100)
-- lift: `lift the garlic off the plate` (50 / 75 / 100), `lift the fish off the plate` (50 / 75 / 100), `lift the mango` (50 / 75), `lift the kebab skewer` (50 / 75 / 100), `lift the cheese` (50 / 75 / 100)
-- carry: `carry the squash to the pan` (50 / 75 / 125), `carry the broccoli to the pan on the left` (50 / 75 / 100), `carry the garlic to the pan` (50 / 75 / 100), `carry the mushroom to the pan` (50 / 75 / 100), `carry the fish to the pan on the left` (50 / 75 / 200)
-- lower / release: `release the onion into the pan` (50 / 100), `lower the onion into the pan` (50 / 75), `lower the bell pepper into the pan` (50 / 75 / 100), `lower the chicken drumstick into the pan` (50 / 75 / 100), `lower the hotdog bun into the pan` (50 / 75 / 100)
-- retract: `retract the arm` (50 / 75 / 100), `retract the arm from the pan` (50 / 75 / 100), `retract the arm from the pan on the stove` (50 / 75 / 100), `retract the arm from the pan on the left` (50 / 75)
-- navigate: `search for the mango on the plate` (50 / 75 / 100)
+- reach: `reach toward the corn`, `reach for the fish`, `reach toward the squash`, `reach for the carrot`, `reach towards the eggplant`
+- grasp: `grasp the broccoli`, `grasp the hotdog bun`, `grasp the squash`, `grasp the kebab skewer`, `grasp the carrot`
+- lift: `lift the garlic off the plate`, `lift the fish off the plate`, `lift the mango`, `lift the kebab skewer`, `lift the cheese`
+- carry: `carry the squash to the pan`, `carry the broccoli to the pan on the left`, `carry the garlic to the pan`, `carry the mushroom to the pan`, `carry the fish to the pan on the left`
+- lower / release: `release the onion into the pan`, `lower the onion into the pan`, `lower the bell pepper into the pan`, `lower the chicken drumstick into the pan`, `lower the hotdog bun into the pan`
+- retract: `retract the arm`, `retract the arm from the pan`, `retract the arm from the pan on the stove`, `retract the arm from the pan on the left`
+- navigate: `search for the mango on the plate`

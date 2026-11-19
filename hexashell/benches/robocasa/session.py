@@ -139,6 +139,10 @@ class CasaSession(ArmSession):
             if text:
                 lines += ["", text]
                 used["s1_skill"] = True
+            hints = skill(self.task, S1_SKILLS / "hints")  # hand-written, from earlier episodes' failures
+            if hints:
+                lines += ["", "Hints for this task (from earlier episodes):", "", hints]
+                used["s1_hints"] = True
             if notes:
                 lines += ["", "## Notes for this task: what counts as done, and doing a step yourself", "",
                           "Who does each step is in the System1 table above. Use these notes for what the task needs "

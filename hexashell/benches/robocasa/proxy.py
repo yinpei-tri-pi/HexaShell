@@ -24,13 +24,11 @@ class Robot:
     # every motion takes subgoal='...': the step it serves, in System1's words (see the System1 part of the
     # prompt); it stays in force for the motions after it until another is given
     def s1(self, est_len=None):
-        """Let System1, a learned policy, execute this turn's subgoal.  ``est_len``: how long it should take, one
-        of the step's three length options in the task notes (control steps; System1 paces itself to it): a larger
-        one when the hand or base has far to go, a smaller one when the thing is close; None: the most probable.
-        It runs closed-loop from the cameras until it judges the step done, or for at most its budget (twice the
-        length, at most 400 steps).  Returns an S1Run (.done: System1's own judgement - check the pictures,
-        .stop, .steps, .progress, .at, .gripper, .holding).  The robot then holds where System1 left it; one
-        System1 step per turn."""
+        """Let System1, a learned policy, execute this turn's subgoal.  It runs closed-loop from the cameras until
+        it judges the step done, or for at most its budget (about twice the step's usual length, at most 400
+        steps).  Returns an S1Run (.done: System1's own judgement - check the pictures, .stop, .steps, .progress,
+        .at, .gripper, .holding).  The robot then holds where System1 left it; one System1 step per turn.
+        (est_len: System1's length in control steps; left out, the usual one for the step.)"""
         return self._call("s1", (None,), dict(est_len=est_len))
 
     def subgoal(self, text=None):
