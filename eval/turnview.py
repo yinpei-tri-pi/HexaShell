@@ -46,11 +46,17 @@ def episodes(results: Path) -> list[dict]:
             r = json.loads((ep / "result.json").read_text())
             cells = V._jsonl(ep / "cells.jsonl")
             s1 = sum(1 for c in cells if "s1" in [k.get("name") for k in c.get("calls") or []])
+            moving = [c for c in cells if c.get("step_after") is not None and c.get("step_before") is not None
+                      and c["step_after"] != c["step_before"]]
+            s1_moving = [c for c in moving if "s1" in [k.get("name") for k in c.get("calls") or []]]
             out.append({"run": run.name, "episode": ep.name, "task": r.get("task"), "seed": r.get("seed"),
                         "group": r.get("task_set"),
                         "success": bool(r.get("success")), "steps": r.get("step"), "step_limit": r.get("step_limit"),
                         "turns": r.get("turns"), "prompt_tokens": int((r.get("tokens") or {}).get("prompt") or 0),
-                        "s1_turns": s1, "all_turns": len(cells)})
+                        "s1_turns": s1, "all_turns": len(cells), "moving_turns": len(moving),
+                        "s1_moving_turns": len(s1_moving),
+                        "moved_steps": sum(c["step_after"] - c["step_before"] for c in moving),
+                        "s1_steps": sum(c["step_after"] - c["step_before"] for c in s1_moving)})
     return out
 
 
@@ -246,7 +252,16 @@ def compare(results: Path, a: list[str], b: list[str]) -> dict:
         for side in ("a", "b"):
             g[side][0] += r[side]["ok"]
             g[side][1] += r[side]["n"]
-    return {"a": a, "b": b, "rows": out, "groups": groups}
+    # how much System1 is involved, per group and overall: of all turns, of the turns that moved, of the env steps
+    keys = ("s1_turns", "all_turns", "s1_moving_turns", "moving_turns", "s1_steps", "moved_steps")
+    usage = {}
+    for e in eps:
+        side = "a" if e["run"] in a else "b"
+        for grp in (e.get("group") or "?", "all"):
+            u = usage.setdefault(grp, {"a": dict.fromkeys(keys, 0), "b": dict.fromkeys(keys, 0)})[side]
+            for k in keys:
+                u[k] += int(e.get(k) or 0)
+    return {"a": a, "b": b, "rows": out, "groups": groups, "usage": usage}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -412,6 +427,11 @@ async function cmp(a,b){const d=await (await fetch(`/api/compare?a=${a}&b=${b||'
  C.innerHTML=`<h2 style="font-size:16px;margin:0 0 6px">A: ${esc(d.a.join(' + '))} &nbsp; vs &nbsp; B: ${esc(d.b.join(' + '))}</h2>
  <table style="width:auto;margin-bottom:10px"><tr><th>group</th><th>A</th><th>B</th></tr>${Object.entries(d.groups).map(([g,x])=>`<tr><td>${esc(g)}</td><td>${pct(x.a)}</td><td>${pct(x.b)}</td></tr>`).join('')}
  <tr><td><b>weighted (18/16/16)</b></td><td><b>${score('a')}</b></td><td><b>${score('b')}</b></td></tr></table>
+ <h3 style="font-size:14px;margin:6px 0 4px">How much System1 is involved</h3>
+ <table style="width:auto;margin-bottom:12px"><tr><th>group</th><th colspan="3">A: System1's share of</th><th colspan="3">B: System1's share of</th></tr>
+ <tr><th></th><th>all turns</th><th>turns that moved</th><th>env steps</th><th>all turns</th><th>turns that moved</th><th>env steps</th></tr>
+ ${['atomic_seen','composite_seen','composite_unseen','all'].filter(g=>d.usage[g]).map(g=>{const u=d.usage[g],f=(x,y)=>x[y]?`<span class="pbar" style="width:60px"><i style="width:${100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y]}%"></i></span>${Math.round(100*x[y.replace('all_','s1_').replace('moving_','s1_moving_').replace('moved_','s1_')]/x[y])}%`:'—';
+  return `<tr><td>${g==='all'?'<b>all tasks</b>':esc(g)}</td><td>${f(u.a,'all_turns')}</td><td>${f(u.a,'moving_turns')}</td><td>${f(u.a,'moved_steps')}</td><td>${f(u.b,'all_turns')}</td><td>${f(u.b,'moving_turns')}</td><td>${f(u.b,'moved_steps')}</td></tr>`}).join('')}</table>
  <table><thead><tr><th>task</th><th>group</th><th>A seeds 0 1 2</th><th>A replies</th><th>A tokens</th><th>A S1 turns</th><th>B seeds 0 1 2</th><th>B replies</th><th>B tokens</th><th>B S1 turns</th><th>B−A</th></tr></thead><tbody>
  ${d.rows.map(r=>`<tr><td>${esc(r.task)}</td><td class="mut">${esc(r.group)}</td><td>${seeds(r.a)}</td><td>${r.a.replies??''}</td><td>${r.a.tokens!=null?Math.round(r.a.tokens/1000)+'k':''}</td><td>${r.a.s1!=null?Math.round(100*r.a.s1)+'%':''}</td><td>${seeds(r.b)}</td><td>${r.b.replies??''}</td><td>${r.b.tokens!=null?Math.round(r.b.tokens/1000)+'k':''}</td><td>${r.b.s1!=null?Math.round(100*r.b.s1)+'%':''}</td><td>${diff(r)}</td></tr>`).join('')}</tbody></table>`}$('#back').onclick=()=>{location.hash=''};
 function route(){const h=location.hash.slice(1);$('#cmp').style.display='none';
