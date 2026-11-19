@@ -280,11 +280,9 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
                                 "rounds_pattern": list(rounds.get("~" + pattern(step), (0, 0, 0)))})
     if rows:
         lines += ["Steps, in System1's words. Do them in this order, adapting the words to what you see (which",
-                  "door, which side); \"you\" means with your own calls. `est_len` options: how long System1 took",
-                  "for the step in its training, the three most probable lengths (control steps) with how often - pass",
-                  "one as `robot.s1(est_len=...)`, a larger one when the hand or base has far to go, a smaller one when",
-                  "the thing is close.", "",
-                  "| # | step | who | est_len options | check after it |", "|---|---|---|---|---|"]
+                  "door, which side); \"you\" means with your own calls. est_len: three choices for",
+                  "`robot.s1(est_len=...)` (see section 7).", "",
+                  "| # | step | who | est_len choices | check after it |", "|---|---|---|---|---|"]
         for i, (step, m) in enumerate(rows, 1):
             opts = S1.options_text(S1.est_options(step)[0]) if m != "YOU" else ""
             lines.append(f"| {i} | `{step}` | {WHO[m]} | {opts} | {check_of(step)} |")
@@ -400,11 +398,11 @@ def wordings(task: str, seq, vocab, stats) -> list[str]:
     if not keep:
         return []
     out = ["", "Other wordings System1 knows for this task's things (pick the one that says what you see; in brackets "
-           "its est_len options, most probable first):", ""]
+           "its est_len choices):", ""]
     for group, _ in GROUPS:
         if keep.get(group):
             out.append(f"- {group}: " + ", ".join(
-                f"`{x}` ({'/'.join(str(v) for v, _ in S1.est_options(x)[0])})" for x in keep[group]))
+                f"`{x}` ({S1.options_text(S1.est_options(x)[0])})" for x in keep[group]))
     return out
 
 

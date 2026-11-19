@@ -221,7 +221,8 @@ def pick_length(subgoal: str, wanted) -> tuple[int, list[tuple[int, float]], str
 
 
 def options_text(opts) -> str:
-    return " · ".join(f"{v} ({round(100 * p)}%)" for v, p in opts)
+    """The step's three length choices, shortest first."""
+    return " / ".join(str(v) for v in sorted(v for v, _ in opts))
 
 
 def est_length(subgoal: str) -> tuple[int, str]:

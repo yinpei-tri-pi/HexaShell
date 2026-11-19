@@ -368,7 +368,7 @@ async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';
  turns.forEach((t,i)=>{t.verdict=verdict(i)});
  $('#tl').innerHTML='<div class="r hd"><span>turn</span><span>executed by</span><span>subgoal (Astra)</span><span>Astra\'s judgement of it</span><span>steps</span></div>'+turns.map((t,i)=>{const o=t.output||{};return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span>${t.verdict}</span><span class="mut">${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
  const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
- document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
+ document.querySelectorAll('#strip .b[data-i],#tl .r[data-i]').forEach(bind);CUR=-1;CLIP=null;panel(0);
  ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();const vv=$('#vid');vv.src=`/video.mp4?run=${run}&ep=${name}`;FRAME=0;
  // the frame actually on screen (the clock can be ahead of or behind it)
  if(vv.requestVideoFrameCallback){const cb=(now,meta)=>{FRAME=Math.round(meta.mediaTime*20);vv.requestVideoFrameCallback(cb)};vv.requestVideoFrameCallback(cb)}
@@ -384,7 +384,7 @@ function s1Block(t){const x=t.exec||{},g=x.s1;
  if(g){const ok=g.stop&&g.stop.startsWith('progress');h+=`<div class="box ex1"><div class="t">Execution · System1 (S1)</div><div style="padding:6px 9px">
   <div><b>${esc(g.subgoal)}</b></div>
   <div>${ok?'<span class="g">S1 judged it done</span>':(g.stop==='budget'?'<span class="r2">S1 stopped at its budget</span>':esc(g.stop||''))}${g.progress!=null?' · progress <b>'+g.progress+'</b>':''} · ${g.steps} steps (budget ${g.budget})${g.holding?' · holding something':''}</div>
-  <div>est_len <b>${g.est_length}</b>${(g.options||[]).length?' · options: '+g.options.map(o=>o[0]===g.est_length?`<b style="background:#e3edff;padding:0 4px;border-radius:3px">${o[0]} (${Math.round(100*o[1])}%)</b>`:`${o[0]} (${Math.round(100*o[1])}%)`).join(' · '):''}</div>
+  <div>est_len <b>${g.est_length}</b>${(g.options||[]).length?' · choices: '+g.options.map(o=>o[0]).sort((a,b)=>a-b).map(v=>v===g.est_length?`<b style="background:#e3edff;padding:0 4px;border-radius:3px">${v}</b>`:`${v}`).join(' / '):''}</div>
   ${(x.notes||[]).map(n=>`<div class="mut">• ${esc(n)}</div>`).join('')}
   <canvas class="mini" width="560" height="90" style="width:100%;height:90px;margin-top:4px;display:block"></canvas>
   <div style="margin-top:4px">Astra judged this execution (next turn): ${t.verdict||''}</div></div></div>`}
@@ -411,8 +411,8 @@ function panel(i){const t=EP.turns[i];if(!t)return;const o=t.output||{};
 $('#zoom').onclick=()=>{$('#zoom').style.display='none'};
 function frameOf(s){let i=ST.findIndex(x=>x>=s);return i<0?ST.length-1:i}
 function seek(s){const f=frameOf(s);FRAME=f;$('#vid').currentTime=(f+.5)/20}
-function mark(i){if(i===CUR)return;CUR=i;document.querySelectorAll('#strip .b').forEach((b,j)=>b.classList.toggle('cur',j===i));
- document.querySelectorAll('#tl .r').forEach((b,j)=>b.classList.toggle('cur',j===i));const r=document.querySelector(`#tl .r[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'});panel(i)}
+function mark(i){if(i===CUR)return;CUR=i;document.querySelectorAll('#strip .b[data-i]').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i));
+ document.querySelectorAll('#tl .r[data-i]').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i));const r=document.querySelector(`#tl .r[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'});panel(i)}
 function jump(i){CLIP=null;$('#vid').pause();const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i)}
 function clip(i){const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i);CLIP={end:t.moved?t.step_after:t.step_before};if(t.moved)$('#vid').play()}
 function turnAt(s){for(let i=0;i<EP.turns.length;i++){const t=EP.turns[i];if(t.moved&&t.step_before!=null&&s>=t.step_before&&s<t.step_after)return i}return -1}

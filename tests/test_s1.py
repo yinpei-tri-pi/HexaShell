@@ -331,7 +331,7 @@ def test_card_has_the_s1_notes():
         if used.get("skill"):  # the System1 plan comes before the notes on doing steps by hand
             assert text.index("## System1 on this task") < text.index("## Notes for this task: what counts as done")
         if (ROOT / "skills" / "robocasa_s1" / f"{session.task}.md").exists():
-            assert used.get("s1_skill") and "robot.s1()" in text and "for step in" not in text and "<!--" not in text
+            assert used.get("s1_skill") and "robot.s1(est_len=" in text and "for step in" not in text and "<!--" not in text
     finally:
         session.close()
     session, rec, _ = _open(s1="explore")
