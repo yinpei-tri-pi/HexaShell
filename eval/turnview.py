@@ -313,8 +313,8 @@ tr.row{cursor:pointer} tr.row:hover{background:#eef4ff}
 .pbar{display:inline-block;width:60px;height:6px;background:#e3e8f2;border-radius:3px;vertical-align:middle;overflow:hidden;margin-right:4px}
 .pbar i{display:block;height:100%;background:var(--s1)} #head{position:absolute;top:0;width:2px;height:34px;background:#000;pointer-events:none}
 #tl{margin-top:10px;background:#fff;border:1px solid var(--bd);border-radius:5px;max-height:330px;overflow:auto}
-#tl .r{display:grid;grid-template-columns:42px 150px 140px 1fr 170px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
-#tl .r:hover{background:#f3f7ff} #tl .r.cur{background:#fff6cc}
+#tl .r{display:grid;grid-template-columns:38px 150px 1fr 160px 170px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
+#tl .r:hover{background:#f3f7ff} #tl .r.cur{background:#fff6cc} #tl .r.hd{font-size:11px;color:#777;font-weight:600;background:#f6f7f9;cursor:default;position:sticky;top:0}
 .panel{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px 12px}
 .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .box{border:1px solid var(--bd);border-radius:5px;margin:8px 0;overflow:hidden}
@@ -364,12 +364,17 @@ async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';
  const total=Math.max(1,EP.steps),turns=EP.turns,w=t=>(t.moved?t.step_after-t.step_before:0)+total*0.005,W=turns.reduce((a,t)=>a+w(t),0);$('#len').textContent=total+' steps';
  const fp=t=>{const g=t.exec&&t.exec.s1;return g&&g.progress!=null?Math.max(0,Math.min(1,+g.progress)):null};
  $('#strip').innerHTML=turns.map((t,i)=>{const p=fp(t);return `<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}${p!=null?' · System1 progress '+Math.round(100*p)+'%':''}">${t.n}${p!=null?`<span class="pb" id="pb${i}" style="width:${100*p}%"></span>`:''}</div>`}).join('')+'<div id="head"></div>';
- $('#tl').innerHTML=turns.map((t,i)=>{const o=t.output||{},p=fp(t);return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${t.tool==='python'?judge(o.judge):''}</span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span class="mut">${p!=null?`<span class="pbar"><i id="lb${i}" style="width:${100*p}%"></i></span><span id="lp${i}">${Math.round(100*p)}%</span>`:''} ${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
+ turns.forEach((t,i)=>{t.verdict=verdict(i)});
+ $('#tl').innerHTML='<div class="r hd"><span>turn</span><span>executed by</span><span>subgoal (Astra)</span><span>Astra\'s judgement of it</span><span>System1 progress · steps</span></div>'+turns.map((t,i)=>{const o=t.output||{},p=fp(t);return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span>${t.verdict}</span><span class="mut">${p!=null?`<span class="pbar"><i id="lb${i}" style="width:${100*p}%"></i></span><span id="lp${i}">${Math.round(100*p)}%</span>`:''} ${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
  const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
  document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
  ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();$('#vid').src=`/video.mp4?run=${run}&ep=${name}`;
  const a=await (await fetch(`/api/annotations?run=${run}&ep=${name}`)).json();ANN=a.items;SZ=a.size||256;$('#ov').width=3*SZ;$('#ov').height=SZ;$('#ovn').textContent=a.available?`${ANN.length} harness annotations`:'(no camera poses: no overlay)';tick()}
 function pics(list){if(!list||!list.length)return '';return `<div class="pics">${list.map(p=>`<div><img src="/pic.jpg?run=${RUN}&ep=${NAME}&n=${p.n}" data-z="1"><div class="cap">picture ${p.n}: ${esc(p.caption)}</div></div>`).join('')}</div>`}
+function verdict(i){const t=EP.turns[i];if(t.refused||t.tool!=='python'||!t.moved)return '<span class="mut">—</span>';
+ const nx=EP.turns.slice(i+1).find(u=>u.tool==='python'&&!u.refused);
+ if(nx){const j=(nx.output||{}).judge;return j?judge(j):'<span class="mut">—</span>'}
+ return EP.success?'<span class="judge j-subgoal_complete">task done (env success)</span>':(EP.finish?`<span class="judge j-subgoal_failed">episode ended (${esc(EP.finish.status||'')})</span>`:'<span class="judge j-subgoal_failed">episode ended</span>')}
 function s1Block(t){const x=t.exec||{},g=x.s1;
  if(!g&&!(x.motions||[]).length){return `<div class="box"><div class="t">Execution · nothing executed</div><pre>The turn only looked or measured; nothing moved.</pre></div>`}
  let h='';
@@ -377,8 +382,9 @@ function s1Block(t){const x=t.exec||{},g=x.s1;
   <div><b>${esc(g.subgoal)}</b></div>
   <div>${ok?'<span class="g">S1 judged it done</span>':(g.stop==='budget'?'<span class="r2">S1 stopped at its budget</span>':esc(g.stop||''))}${g.progress!=null?' · progress <b>'+g.progress+'</b>':''} · ${g.steps} steps (budget ${g.budget}, est. length ${g.est_length})${g.holding?' · holding something':''}</div>
   ${(x.notes||[]).map(n=>`<div class="mut">• ${esc(n)}</div>`).join('')}
-  <canvas class="mini" width="560" height="90" style="width:100%;height:90px;margin-top:4px;display:block"></canvas></div></div>`}
- if((x.motions||[]).length){h+=`<div class="box ex2"><div class="t">Execution · Harness (Astra's own calls)</div><pre>${x.motions.map(esc).join('\n')}</pre></div>`}
+  <canvas class="mini" width="560" height="90" style="width:100%;height:90px;margin-top:4px;display:block"></canvas>
+  <div style="margin-top:4px">Astra judged this execution (next turn): ${t.verdict||''}</div></div></div>`}
+ if((x.motions||[]).length){h+=`<div class="box ex2"><div class="t">Execution · Harness (Astra's own calls)</div><pre>${x.motions.map(esc).join('\n')}</pre><div style="padding:0 9px 6px">Astra judged this execution (next turn): ${t.verdict||''}</div></div>`}
  return h}
 function mini(t,st){const c=document.querySelector('canvas.mini');const g=t&&t.exec&&t.exec.s1;if(!c||!g)return;if(c.clientWidth&&c.width!==c.clientWidth)c.width=c.clientWidth;const x=c.getContext('2d'),W=c.width,H=c.height,P=g.curve,y=p=>H-6-p*(H-16);x.clearRect(0,0,W,H);
  x.strokeStyle='#bbb';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y(.95));x.lineTo(W,y(.95));x.stroke();x.setLineDash([]);
