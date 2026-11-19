@@ -50,7 +50,7 @@ def episodes(results: Path) -> list[dict]:
                       and c["step_after"] != c["step_before"]]
             s1_moving = [c for c in moving if "s1" in [k.get("name") for k in c.get("calls") or []]]
             out.append({"run": run.name, "episode": ep.name, "task": r.get("task"), "seed": r.get("seed"),
-                        "group": r.get("task_set"),
+                        "group": r.get("task_set"), "end": r.get("end"), "t": ep.name.rsplit("-", 1)[-1],
                         "success": bool(r.get("success")), "steps": r.get("step"), "step_limit": r.get("step_limit"),
                         "turns": r.get("turns"), "prompt_tokens": int((r.get("tokens") or {}).get("prompt") or 0),
                         "s1_turns": s1, "all_turns": len(cells), "moving_turns": len(moving),
@@ -413,9 +413,16 @@ function jsonHtml(o){const keys=['thought','judge','subgoal','code'];const ks=[.
 async function load(){const L=await (await fetch('/api/episodes')).json();const cfg=await (await fetch('/api/config')).json();
  if(cfg.title){document.title=cfg.title;document.querySelector('header h1').textContent=cfg.title}
  if(cfg.compare===''){$('#cmplink').style.display='none'}else if(cfg.compare){$('#cmplink').href='#compare/'+cfg.compare}
- const G={atomic_seen:[0,0,18],composite_seen:[0,0,16],composite_unseen:[0,0,16]};L.forEach(e=>{const g=G[e.group];if(g){g[0]+=e.success;g[1]++}});
- let wt=0,ws=0;for(const k in G){const [ok,n,w]=G[k];if(n){wt+=w*ok/n;ws+=w}}
- $('#summary').innerHTML=`<b>${L.length}</b> episodes finished · `+Object.entries(G).map(([k,[ok,n]])=>`${k} <b class="${n&&ok/n>=.9?'ok':''}">${ok}/${n}</b>${n?' ('+Math.round(100*ok/n)+'%)':''}`).join(' · ')+(ws?` · weighted (18/16/16) <b>${(100*wt/ws).toFixed(1)}</b>`:'')+` <span class="mut">(reload to update)</span>`;
+ // one record per run, task and seed (the latest); a kitchen the simulator could not build is not run
+ const latest={};L.forEach(e=>{const k=e.run+'|'+e.task+'|'+e.seed;if(!latest[k]||e.t>latest[k].t)latest[k]=e});
+ const E=Object.values(latest),run=E.filter(e=>e.end!=='error'),notrun=E.length-run.length;
+ const W={atomic_seen:18,composite_seen:16,composite_unseen:16},G={};
+ for(const k of [...Object.keys(W),'all'])G[k]={ok:0,n:0,s1t:0,t:0,s1m:0,m:0,s1s:0,st:0,rep:0,tok:0};
+ run.forEach(e=>{for(const k of [e.group,'all']){const g=G[k];if(!g)continue;g.ok+=e.success;g.n++;g.s1t+=e.s1_turns||0;g.t+=e.all_turns||0;g.s1m+=e.s1_moving_turns||0;g.m+=e.moving_turns||0;g.s1s+=e.s1_steps||0;g.st+=e.moved_steps||0;g.rep+=e.turns||0;g.tok+=e.prompt_tokens||0}});
+ let wt=0,ws=0;for(const k in W){const g=G[k];if(g.n){wt+=W[k]*g.ok/g.n;ws+=W[k]}}
+ const pc=(a,b)=>b?Math.round(100*a/b)+'%':'—',bar=(a,b)=>b?`<span class="pbar" style="width:70px"><i style="width:${100*a/b}%"></i></span>${pc(a,b)}`:'—';
+ const row=(k,lab)=>{const g=G[k];return `<tr><td>${lab}</td><td class="${g.n&&g.ok===g.n?'ok':''}">${g.n?`${g.ok}/${g.n} (${pc(g.ok,g.n)})`:'—'}</td><td>${bar(g.s1t,g.t)}</td><td>${bar(g.s1m,g.m)}</td><td>${bar(g.s1s,g.st)}</td><td>${g.n?(g.rep/g.n).toFixed(1):'—'}</td><td>${g.n?Math.round(g.tok/g.n/1000)+'k':'—'}</td></tr>`};
+ $('#summary').innerHTML=`<div style="display:flex;gap:18px;align-items:baseline;margin-bottom:6px"><span style="font-size:15px"><b>${run.length}</b> episodes finished${notrun?` · <span class="mut">${notrun} not run (the simulator could not build the kitchen)</span>`:''}</span>${ws?`<span style="font-size:15px">weighted score (18/16/16): <b style="font-size:18px">${(100*wt/ws).toFixed(1)}</b></span>`:''}<span class="mut">(reload to update)</span></div><table style="width:auto"><thead><tr><th>group</th><th>success</th><th>System1's share of all turns</th><th>of turns that moved</th><th>of env steps</th><th>Astra replies / episode</th><th>prompt tokens / episode</th></tr></thead><tbody>${row('atomic_seen','atomic seen')}${row('composite_seen','composite seen')}${row('composite_unseen','composite unseen')}${row('all','<b>all</b>')}</tbody></table>`;
  $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
 window.onhashchange=route;
