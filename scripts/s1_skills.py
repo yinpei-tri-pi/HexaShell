@@ -280,10 +280,14 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
                                 "rounds_pattern": list(rounds.get("~" + pattern(step), (0, 0, 0)))})
     if rows:
         lines += ["Steps, in System1's words. Do them in this order, adapting the words to what you see (which",
-                  "door, which side); \"you\" means with your own calls, naming the step with `subgoal=`.", "",
-                  "| # | step | who | check after it |", "|---|---|---|---|"]
+                  "door, which side); \"you\" means with your own calls. `est_len` options: how long System1 took",
+                  "for the step in its training, the three most probable lengths (control steps) with how often - pass",
+                  "one as `robot.s1(est_len=...)`, a larger one when the hand or base has far to go, a smaller one when",
+                  "the thing is close.", "",
+                  "| # | step | who | est_len options | check after it |", "|---|---|---|---|---|"]
         for i, (step, m) in enumerate(rows, 1):
-            lines.append(f"| {i} | `{step}` | {WHO[m]} | {check_of(step)} |")
+            opts = S1.options_text(S1.est_options(step)[0]) if m != "YOU" else ""
+            lines.append(f"| {i} | `{step}` | {WHO[m]} | {opts} | {check_of(step)} |")
         # what to do when a step goes wrong, per kind of step this task has
         wrong = []
         for (step, m), rec in zip(rows, record["steps"]):
@@ -319,9 +323,10 @@ def draft(task: str, ep, vocab, seqs, rounds=None) -> tuple[str, dict]:
             judge = "subgoal_complete" if prev else "task_begin"
             lines += ["", f"A System1 turn (step {first + 1}):", "", "```json",
                       json.dumps({"thought": ("<what the last step did>; " if prev else "") +
-                                  f"next, {seq[first]}, by System1: <why System1>",
+                                  f"next, {seq[first]}, by System1: <why System1; how far it has to go>",
                                   "judge": judge, "subgoal": seq[first],
-                                  "code": "print(robot.s1())\nprint(robot.state())\nrobot.look()"}), "```"]
+                                  "code": f"print(robot.s1(est_len={S1.est_options(seq[first])[0][0][0]}))"
+                                          "\nprint(robot.state())\nrobot.look()"}), "```"]
     lines += wordings(task, seq, vocab, stats)
     return "\n".join(lines) + "\n", record
 
@@ -394,10 +399,12 @@ def wordings(task: str, seq, vocab, stats) -> list[str]:
         keep[group].append(s)
     if not keep:
         return []
-    out = ["", "Other wordings System1 knows for this task's things (pick the one that says what you see):", ""]
+    out = ["", "Other wordings System1 knows for this task's things (pick the one that says what you see; in brackets "
+           "its est_len options, most probable first):", ""]
     for group, _ in GROUPS:
         if keep.get(group):
-            out.append(f"- {group}: " + ", ".join(f"`{x}`" for x in keep[group]))
+            out.append(f"- {group}: " + ", ".join(
+                f"`{x}` ({'/'.join(str(v) for v, _ in S1.est_options(x)[0])})" for x in keep[group]))
     return out
 
 

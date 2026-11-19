@@ -207,8 +207,11 @@ def test_turns_thought_judge_subgoal():
 
         # turn 1: no judge needed (task_begin); robot.s1() executes the turn's subgoal
         assert turn(1, None, "reach to the box", "the box is ahead") is None
-        r = host.dispatch("s1", (None,), {})
+        r = host.dispatch("s1", (None,), {"est_len": 999})
         assert r.subgoal == "reach to the box" and fake.requests[-1]["prompt"] == "reach to the box"
+        opts, _ = S1.est_options("reach to the box")
+        assert fake.requests[-1]["est_length"] in [v for v, _ in opts]  # snapped to the nearest option
+        assert any("not one of this step's options" in n for n in r.notes) and any(n.startswith("length ") for n in r.notes)
         head = session.cell_ended(1)
         assert head.startswith("Turn 1 · subgoal 'reach to the box' · executed by System1 · judge recorded: task_begin"), head
         # turn 2: the last turn moved, so a judge is needed; task_begin is for the first turn only
@@ -261,7 +264,11 @@ def test_s1_ends_with_the_episode():
 
 
 def test_est_length_and_style():
-    assert S1.est_length("pull the cabinet door open") == (200, "trained")
+    assert S1.est_length("pull the cabinet door open")[1] == "trained"
+    opts, src = S1.est_options("reach to the cabinet door handle")
+    assert src == "trained" and len(opts) == 3 and opts[0][1] >= opts[1][1] >= opts[2][1]
+    assert S1.pick_length("reach to the cabinet door handle", opts[2][0])[0] == opts[2][0]
+    assert S1.pick_length("reach to the cabinet door handle", None)[0] == opts[0][0]
     assert S1.est_length("continue to pull the cabinet door open")[0] in (50, 75, 100, 125, 150, 175, 200)
     assert S1.est_length("grasp the cabinet door handle again")[1] == "trained"
     assert S1.est_length("pull the zorblax open")[1] == "verb"
@@ -294,7 +301,7 @@ def test_est_length_and_style():
     assert S1.fine_steps("reach and grasp the bowl again") == ["reach to the bowl", "grasp the bowl again"]
     assert S1.style_notes("continue to pull the cabinet door open") == []
     assert S1.style_notes("grasp the cabinet door handle again") == []
-    assert S1.est_length("grasp the cabinet door handle again") == (75, "trained")
+    assert S1.est_length("grasp the cabinet door handle again")[1] == "trained"
     assert S1.is_control_step("reach to the stove front-left knob") and S1.is_control_step("press the start button")
     assert not S1.is_control_step("retract the arm from the toaster lever")
     assert not S1.is_control_step("go to the stove") and not S1.is_control_step("pull the cabinet door open")

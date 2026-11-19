@@ -186,20 +186,48 @@ def normalize(subgoal: str) -> str:
     return re.sub(r"\s+", " ", str(subgoal)).strip().rstrip(".").strip()
 
 
-def est_length(subgoal: str) -> tuple[int, str]:
-    """(est_length, where it came from): the subgoal as trained, without 'continue to'/'again', its first word,
-    else DEFAULT_EST."""
+def est_options(subgoal: str) -> tuple[list[tuple[int, float]], str]:
+    """The three most probable est_length values System1 was trained with for this subgoal, with their
+    probabilities, most probable first: of the subgoal as worded, else without 'continue to'/'again', else of its
+    first word, else 50; and where they came from."""
     t = _table()
+    opts = t.get("options") or {}
     s = normalize(subgoal).lower()
-    if s in t["subgoals"]:
-        return int(t["subgoals"][s]), "trained"
     base = re.sub(r"\s+again$", "", re.sub(r"^continue to\s+", "", s))
-    if base in t["subgoals"]:
-        return int(t["subgoals"][base]), "trained"
+    for key, src in ((s, "trained"), (base, "trained")):
+        if key in opts:
+            return [(int(v), float(p)) for v, p in opts[key]], src
     verb = s.split(" ", 1)[0] if s else ""
-    if verb in t["verbs"]:
-        return int(t["verbs"][verb]), "verb"
-    return DEFAULT_EST, "default"
+    if verb in (t.get("verb_options") or {}):
+        return [(int(v), float(p)) for v, p in t["verb_options"][verb]], "verb"
+    return [(DEFAULT_EST, 1.0)], "default"
+
+
+def pick_length(subgoal: str, wanted) -> tuple[int, list[tuple[int, float]], str]:
+    """The est_length for a System1 step: ``wanted`` (the model's choice) when it is one of the step's options,
+    else the nearest option (``wanted`` None: the most probable).  Returns (length, options, note)."""
+    opts, _ = est_options(subgoal)
+    values = [v for v, _ in opts]
+    if wanted is None:
+        return values[0], opts, ""
+    try:
+        w = int(round(float(wanted)))
+    except (TypeError, ValueError):
+        return values[0], opts, f"length {wanted!r} is not a number: the most probable option {values[0]} was used"
+    if w in values:
+        return w, opts, ""
+    near = min(values, key=lambda v: abs(v - w))
+    return near, opts, f"length {w} is not one of this step's options; the nearest, {near}, was used"
+
+
+def options_text(opts) -> str:
+    return " · ".join(f"{v} ({round(100 * p)}%)" for v, p in opts)
+
+
+def est_length(subgoal: str) -> tuple[int, str]:
+    """(est_length, where it came from): the most probable of the subgoal's options (est_options)."""
+    opts, src = est_options(subgoal)
+    return opts[0][0], src
 
 
 def known_verbs() -> set[str]:
@@ -410,11 +438,11 @@ class Segment:
 
 
 def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_cap: int | None = None,
-                cfg: StopConfig | None = None, log=None, render: int = RENDER_SIZE) -> Segment:
+                cfg: StopConfig | None = None, log=None, render: int = RENDER_SIZE, est: int | None = None) -> Segment:
     """Run System1 on one subgoal.  ``call(op, **args)`` reaches the simulator server (``s1_obs``, ``s1_step``)
     and returns its reply.  The first ``s1_obs`` gives the anchor, the episode's base reference and the
     gripper's command level (+1 closed .. -1 open), whose sign is the first gripper flag."""
-    est, src = est_length(subgoal)
+    est, src = (int(est), "chosen") if est is not None else est_length(subgoal)
     budget = int(min(MAX_STEPS, max(1, round(est * EST_MULT))))
     if steps_cap is not None:
         budget = max(1, min(budget, int(steps_cap)))

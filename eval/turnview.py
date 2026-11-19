@@ -201,7 +201,8 @@ def execution(ep: Path, cells: list[dict]) -> tuple[list, list[dict]]:
                     pts.append([cur["start"] + off + i, float(p)])
             seg = {"t0": cur["t"], "t1": float(e.get("t", 0.0)), "subgoal": e.get("subgoal"), "stop": e.get("stop"),
                    "steps": n, "progress": e.get("progress"), "est_length": e.get("est_length"),
-                   "budget": e.get("budget"), "holding": e.get("holding"), "error": e.get("error"), "curve": pts}
+                   "budget": e.get("budget"), "holding": e.get("holding"), "error": e.get("error"), "curve": pts,
+                   "options": e.get("est_options") or []}
             segs.append(seg)
             curve += [[s_, p_, len(segs) - 1] for s_, p_ in pts]
             cur = None
@@ -382,7 +383,8 @@ function s1Block(t){const x=t.exec||{},g=x.s1;
  let h='';
  if(g){const ok=g.stop&&g.stop.startsWith('progress');h+=`<div class="box ex1"><div class="t">Execution · System1 (S1)</div><div style="padding:6px 9px">
   <div><b>${esc(g.subgoal)}</b></div>
-  <div>${ok?'<span class="g">S1 judged it done</span>':(g.stop==='budget'?'<span class="r2">S1 stopped at its budget</span>':esc(g.stop||''))}${g.progress!=null?' · progress <b>'+g.progress+'</b>':''} · ${g.steps} steps (budget ${g.budget}, est. length ${g.est_length})${g.holding?' · holding something':''}</div>
+  <div>${ok?'<span class="g">S1 judged it done</span>':(g.stop==='budget'?'<span class="r2">S1 stopped at its budget</span>':esc(g.stop||''))}${g.progress!=null?' · progress <b>'+g.progress+'</b>':''} · ${g.steps} steps (budget ${g.budget})${g.holding?' · holding something':''}</div>
+  <div>est_len <b>${g.est_length}</b>${(g.options||[]).length?' · options: '+g.options.map(o=>o[0]===g.est_length?`<b style="background:#e3edff;padding:0 4px;border-radius:3px">${o[0]} (${Math.round(100*o[1])}%)</b>`:`${o[0]} (${Math.round(100*o[1])}%)`).join(' · '):''}</div>
   ${(x.notes||[]).map(n=>`<div class="mut">• ${esc(n)}</div>`).join('')}
   <canvas class="mini" width="560" height="90" style="width:100%;height:90px;margin-top:4px;display:block"></canvas>
   <div style="margin-top:4px">Astra judged this execution (next turn): ${t.verdict||''}</div></div></div>`}

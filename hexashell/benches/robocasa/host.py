@@ -281,7 +281,7 @@ class CasaHost(ArmHost):
         return R.Subgoal(t, self.session.step, notes)
 
     # -- System1 -----------------------------------------------------------------------------------
-    def _s1(self, subgoal=None, *, steps=None):
+    def _s1(self, subgoal=None, *, steps=None, est_len=None):
         if not self.s1_mode:
             raise Refused("System1 is not part of this run: do this step with goto, arc, gripper and the other calls")
         if self.turn is not None:  # it executes the turn's subgoal
@@ -317,9 +317,13 @@ class CasaHost(ArmHost):
         seg, error, step0 = None, None, self.session.step or 0
         tcp0, width0, holding0 = self._tcp().copy(), self._width(), self.holding
         try:
+            est, opts, est_note = S1.pick_length(text, est_len)
+            if est_note:
+                notes.append(est_note)
             seg = S1.run_segment(client=self.s1_client, call=self._call, subgoal=text,
                                  task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log,
-                                 render=self.s1_render)
+                                 render=self.s1_render, est=est)
+            seg.options = opts
         except S1.S1Unavailable as exc:
             error = str(exc)
         finally:
@@ -352,6 +356,7 @@ class CasaHost(ArmHost):
         tcp = self._tcp()
         width = self._width()
         notes += self._s1_changes(base, tcp0, width0, holding0, tcp, width, at_limit)
+        notes.insert(0, f"length {seg.est_length} (this step's options: {S1.options_text(getattr(seg, 'options', []))})")
         res = R.S1Run(subgoal=text, stop=stop, steps=seg.steps,
                       progress=None if seg.progress is None else round(float(seg.progress), 3),
                       est_length=seg.est_length, budget=seg.budget, at=tuple(round(float(v), 3) for v in tcp[:3, 3]),
@@ -359,6 +364,7 @@ class CasaHost(ArmHost):
                       steps_left=self._left(), notes=notes)
         self.log({"kind": "s1", "subgoal": text, "stop": seg.stop, "steps": seg.steps, "queries": seg.queries,
                   "progress": res.progress, "est_length": seg.est_length, "est_from": seg.est_from,
+                  "est_options": [list(o) for o in getattr(seg, "options", [])],
                   "budget": seg.budget, "infer_s": round(seg.infer_s, 2), "prompts": seg.prompts[:3],
                   "holding": self.holding})
         return res
