@@ -313,7 +313,7 @@ tr.row{cursor:pointer} tr.row:hover{background:#eef4ff}
 .pbar{display:inline-block;width:60px;height:6px;background:#e3e8f2;border-radius:3px;vertical-align:middle;overflow:hidden;margin-right:4px}
 .pbar i{display:block;height:100%;background:var(--s1)} #head{position:absolute;top:0;width:2px;height:34px;background:#000;pointer-events:none}
 #tl{margin-top:10px;background:#fff;border:1px solid var(--bd);border-radius:5px;max-height:330px;overflow:auto}
-#tl .r{display:grid;grid-template-columns:38px 150px 1fr 160px 170px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
+#tl .r{display:grid;grid-template-columns:38px 150px 1fr 170px 90px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
 #tl .r:hover{background:#f3f7ff} #tl .r.cur{background:#fff6cc} #tl .r.hd{font-size:11px;color:#777;font-weight:600;background:#f6f7f9;cursor:default;position:sticky;top:0}
 .panel{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px 12px}
 .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -332,7 +332,7 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
 <header><h1>Astra + System1 · turn by turn</h1><span class="mut">each turn: what Astra received → what it output (JSON) → who executed it
  · executed by <span class="pill s1">System1</span> <span class="pill ag">Harness</span> <span class="pill lk">nothing moved</span>
  · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button></header>
-<div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>System1 turns</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>turns executed by System1</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="ep"><div id="facts" style="margin-bottom:8px"></div><div class="grid"><div>
 <div class="vwrap"><video id="vid" muted preload="auto"></video><canvas id="ov" width="768" height="256"></canvas></div>
 <div class="ctl"><button id="play">play</button><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
@@ -353,7 +353,7 @@ function jsonHtml(o){const keys=['thought','judge','subgoal','code'];const ks=[.
  return '{\n'+ks.map((k,i)=>{const v=o[k];const vs=v===null?'<span class="n">null</span>':(typeof v==='string'?`<span class="s">${esc(JSON.stringify(v))}</span>`:esc(JSON.stringify(v)));
   return `  <span class="k">"${esc(k)}"</span>: ${vs}${i<ks.length-1?',':''}`}).join('\n')+'\n}'}
 async function load(){const L=await (await fetch('/api/episodes')).json();
- $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td>${e.s1_turns} of ${e.all_turns}</td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
+ $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td><span class="pbar" style="width:90px"><i style="width:${e.all_turns?100*e.s1_turns/e.all_turns:0}%"></i></span>${e.all_turns?Math.round(100*e.s1_turns/e.all_turns):0}% <span class="mut">(${e.s1_turns} of ${e.all_turns})</span></td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
 window.onhashchange=route;$('#back').onclick=()=>{location.hash=''};
 function route(){const h=location.hash.slice(1);if(!h){$('#ep').style.display='none';$('#list').style.display='block';$('#back').style.display='none';$('#vid').pause();return}
@@ -363,9 +363,9 @@ async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';
  $('#facts').innerHTML=`<b style="font-size:16px">${esc(EP.task)}</b> seed ${EP.seed} · ${esc(run)} · <span class="${EP.success?'ok':'bad'}" style="font-size:15px">${EP.success?'SUCCESS':'FAIL'}</span> at step ${EP.steps} of ${EP.step_limit} · ${EP.turns.length} turns · ${Math.round((T.prompt||0)/1000)}k prompt tokens (${Math.round((T.cached||0)/1000)}k cached) · ${esc(EP.model)}<br><span class="mut">Instruction:</span> <i>${esc(EP.instruction)}</i>${EP.finish&&EP.finish.summary?`<br><span class="${EP.success?'ok':'bad'}">finish (${esc(EP.finish.status)}):</span> ${esc(EP.finish.summary)}`:''}`;
  const total=Math.max(1,EP.steps),turns=EP.turns,w=t=>(t.moved?t.step_after-t.step_before:0)+total*0.005,W=turns.reduce((a,t)=>a+w(t),0);$('#len').textContent=total+' steps';
  const fp=t=>{const g=t.exec&&t.exec.s1;return g&&g.progress!=null?Math.max(0,Math.min(1,+g.progress)):null};
- $('#strip').innerHTML=turns.map((t,i)=>{const p=fp(t);return `<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}${p!=null?' · System1 progress '+Math.round(100*p)+'%':''}">${t.n}${p!=null?`<span class="pb" id="pb${i}" style="width:${100*p}%"></span>`:''}</div>`}).join('')+'<div id="head"></div>';
+ $('#strip').innerHTML=turns.map((t,i)=>`<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}">${t.n}</div>`).join('')+'<div id="head"></div>';
  turns.forEach((t,i)=>{t.verdict=verdict(i)});
- $('#tl').innerHTML='<div class="r hd"><span>turn</span><span>executed by</span><span>subgoal (Astra)</span><span>Astra\'s judgement of it</span><span>System1 progress · steps</span></div>'+turns.map((t,i)=>{const o=t.output||{},p=fp(t);return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span>${t.verdict}</span><span class="mut">${p!=null?`<span class="pbar"><i id="lb${i}" style="width:${100*p}%"></i></span><span id="lp${i}">${Math.round(100*p)}%</span>`:''} ${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
+ $('#tl').innerHTML='<div class="r hd"><span>turn</span><span>executed by</span><span>subgoal (Astra)</span><span>Astra\'s judgement of it</span><span>steps</span></div>'+turns.map((t,i)=>{const o=t.output||{};return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span>${t.verdict}</span><span class="mut">${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
  const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
  document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
  ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();$('#vid').src=`/video.mp4?run=${run}&ep=${name}`;
@@ -424,12 +424,7 @@ function tick(){if(!EP)return;const v=$('#vid'),f=Math.min(ST.length-1,Math.max(
  if(!v.paused){const i=turnAt(s);if(i>=0)mark(i)}if(CLIP&&s>=CLIP.end){v.pause();CLIP=null}
  const b=document.querySelector(`#strip .b[data-i="${CUR}"]`),h=$('#head'),t=EP.turns[CUR];
  if(b&&h&&t){const sp=t.moved?Math.max(1,t.step_after-t.step_before):1,fr=t.moved?Math.min(1,Math.max(0,(s-t.step_before)/sp)):0;h.style.left=(b.offsetLeft+fr*b.offsetWidth)+'px'}
- $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);bars(s);requestAnimationFrame(tick)}
-function bars(s){const t=EP.turns[CUR],g=t&&t.exec&&t.exec.s1;if(!g||!g.curve.length)return;let p=null;
- if(s<g.curve[0][0])p=0;else for(const q of g.curve){if(q[0]<=s)p=q[1];else break}
- if(s>=g.curve[g.curve.length-1][0])p=+g.progress;if(p==null)return;const pc=Math.round(100*p)+'%';
- const a=document.getElementById('pb'+CUR),b=document.getElementById('lb'+CUR),c=document.getElementById('lp'+CUR);
- if(a)a.style.width=pc;if(b)b.style.width=pc;if(c)c.textContent=pc}
+ $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);requestAnimationFrame(tick)}
 $('#play').onclick=()=>{const v=$('#vid');CLIP=null;v.paused?v.play():v.pause()};
 document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{$('#vid').playbackRate=+b.dataset.r});
 load();
