@@ -237,25 +237,25 @@ button{font:inherit;padding:2px 8px;cursor:pointer}
 .next-moved_on,.next-task_done{color:var(--ok)} .next-continued,.next-retried{color:#b8860b} .next-taken_over,.next-ended{color:var(--bad)}
 </style></head><body>
 <header><h1>HexaShell + System1</h1>
-<span class="legend"><span class="s1">System1 (robot.s1)</span><span class="ag">Harness (Astra's own calls)</span><span class="un">no subgoal</span></span>
+<span class="legend">Astra plans every subgoal; executed by: <span class="s1">System1 (robot.s1)</span><span class="ag">Harness (Astra's own motion calls)</span><span class="un">no subgoal</span></span>
 <span id="filters">run <select id="frun"></select> task <select id="ftask"></select> arm <select id="farm"></select>
 result <select id="fok"><option value="">all</option><option value="1">success</option><option value="0">fail</option></select></span>
 <button id="back" style="display:none">&larr; episodes</button></header>
 <div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>arm</th><th>result</th><th>env steps</th>
-<th>Astra replies</th><th>prompt tokens</th><th>System1 share of steps</th><th>steps by S1 / harness</th></tr></thead><tbody id="rows"></tbody></table></div>
+<th>Astra replies</th><th>prompt tokens</th><th>System1 share of steps</th><th>subgoals executed by S1 / harness</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="view"><div class="facts" id="facts"></div><div class="cols"><div class="left">
 <video id="vid" controls muted preload="auto"></video>
 <div id="now">loading video (made on first open, ~10-40 s)...</div>
 <div><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
 <button id="prevseg">&laquo; step</button><button id="nextseg">step &raquo;</button></div>
 <div id="timeline"></div><div class="ticks"><span id="t0">0</span><span>subgoals (top, by mover) and Astra's cells (ticks below)</span><span id="t1"></span></div>
-<h3 style="margin:12px 0 4px;font-size:14px">Subgoals in order</h3>
-<div style="max-height:300px;overflow:auto"><table id="segs"><thead><tr><th>#</th><th>who</th><th>subgoal</th><th>env steps</th><th>Astra replies</th><th>System1 stop</th><th>what came next</th></tr></thead><tbody></tbody></table></div>
-</div><div class="right" id="cells"></div></div></div>
+<h3 style="margin:12px 0 4px;font-size:14px">Subgoals issued by Astra, in order (and Astra's judgement after each)</h3>
+<div style="max-height:300px;overflow:auto"><table id="segs"><thead><tr><th>#</th><th>issued in</th><th>subgoal (Astra)</th><th>executed by</th><th>env steps</th><th>System1 stop</th><th>Astra's judgement after it</th></tr></thead><tbody></tbody></table></div>
+</div><div class="right"><h3 style="margin:0 0 6px;font-size:14px">Astra's turns (the planner: each reply is one cell; the S1 result it saw is in the output)</h3><div id="cells"></div></div></div></div>
 <script>
 const $=s=>document.querySelector(s); let ALL=[], EP=null, STEPS=[], CUR={seg:-1,cell:-1};
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const NEXT={moved_on:'moved on (done)',task_done:'task done',continued:'continued (stopped partway)',retried:'retried (failed)',taken_over:'taken over',ended:'episode ended here'};
+const NEXT={moved_on:'judged done → next subgoal',task_done:'task done (env success)',continued:'judged partway → "continue to …"',retried:'judged failed → "… again"',taken_over:'took the step over (other executor)',ended:'episode ended in this step'};
 async function load(){ALL=await (await fetch('/api/episodes')).json(); const opt=(id,vals)=>{$(id).innerHTML='<option value="">all</option>'+[...new Set(vals)].sort().map(v=>`<option>${esc(v)}</option>`).join('')};
  opt('#frun',ALL.map(e=>e.run)); opt('#ftask',ALL.map(e=>e.task)); opt('#farm',ALL.map(e=>e.arm)); list(); route();}
 function list(){const f={run:$('#frun').value,task:$('#ftask').value,arm:$('#farm').value,ok:$('#fok').value};
@@ -278,22 +278,23 @@ async function show(run,ep){$('#list').style.display='none';$('#filters').style.
  EP.cells.forEach(c=>{if(c.step_before==null)return; const d=document.createElement('div'); d.className='cell'; d.style.left=(100*c.step_before/lim)+'%'; d.title=`cell ${c.cell}`; tl.appendChild(d)});
  const hd=document.createElement('div'); hd.className='head'; hd.id='head'; tl.appendChild(hd);
  tl.onclick=e=>{const r=tl.getBoundingClientRect(); seek(Math.round(lim*(e.clientX-r.left)/r.width))}; $('#t1').textContent=lim+' steps';
- $('#segs tbody').innerHTML=EP.segments.map((g,i)=>{const w=who(g.by), s1=g.s1||{}; return `<tr data-i="${i}"><td>${i+1}</td><td class="${w[2]}">${w[0]}</td><td>${esc(g.subgoal)}${g.kind!=='first'?` <i>(${g.kind})</i>`:''}</td><td>${g.steps}</td><td>${g.replies}</td><td>${g.by==='s1'?esc((s1.stop||'')+(s1.progress!=null?' '+s1.progress:'')):''}</td><td class="next-${g.next}">${NEXT[g.next]||g.next}</td></tr>`}).join('');
+ $('#segs tbody').innerHTML=EP.segments.map((g,i)=>{const w=who(g.by), s1=g.s1||{}; const c=issuer(g); return `<tr data-i="${i}"><td>${i+1}</td><td>${c?'turn '+c.turn:''}</td><td>${esc(g.subgoal)}${g.kind!=='first'?` <i>(${g.kind})</i>`:''}</td><td class="${w[2]}">${w[0]}</td><td>${g.steps}</td><td>${g.by==='s1'?esc((s1.stop||'')+(s1.progress!=null?' '+s1.progress:'')):''}</td><td class="next-${g.next}">${NEXT[g.next]||g.next}</td></tr>`}).join('');
  document.querySelectorAll('#segs tbody tr').forEach(r=>r.onclick=()=>seek(EP.segments[+r.dataset.i].start));
  $('#cells').innerHTML=EP.cells.map((c,i)=>{const moved=c.step_after!=null&&c.step_before!=null&&c.step_after!==c.step_before; const s1=c.calls.includes('s1');
-  const k=s1?'k-s1':(moved?'k-ag':'k-look'); const tag=s1?'<span class="s1" style="padding:0 6px;border-radius:8px">System1 step</span>':(moved?'<span class="ag" style="padding:0 6px;border-radius:8px">harness motion</span>':'<span class="un" style="padding:0 6px;border-radius:8px">look / measure only</span>');
-  const r=c.reply||{}; return `<div class="cellbox ${k}" id="cell${i}"><div class="cellhead" data-i="${i}"><span>${tag} &nbsp;turn ${c.turn} · cell ${c.cell} · steps ${c.step_before}&rarr;${c.step_after}</span><span>${r.prompt?Math.round(r.prompt/1000)+'k in':''}</span></div>
+  const k=s1?'k-s1':(moved?'k-ag':'k-look'); const tag=s1?'<span class="s1" style="padding:0 6px;border-radius:8px">issued a System1 step</span>':(moved?'<span class="ag" style="padding:0 6px;border-radius:8px">moved with its own calls</span>':'<span class="un" style="padding:0 6px;border-radius:8px">looked / measured only</span>');
+  const r=c.reply||{}; return `<div class="cellbox ${k}" id="cell${i}"><div class="cellhead" data-i="${i}"><span><b>Astra turn ${c.turn}</b> ${tag} &nbsp;cell ${c.cell} · steps ${c.step_before}&rarr;${c.step_after}</span><span>${r.prompt?Math.round(r.prompt/1000)+'k in':''}</span></div>
   <pre>${hlCode(c.code)}</pre>${c.output?`<details ${s1||c.error?'open':''}><summary style="font-size:12px;color:#666">output</summary><pre class="out">${hlOut(c.output)}</pre></details>`:''}${c.error?`<pre class="err">${esc(c.error)}</pre>`:''}</div>`}).join('');
  document.querySelectorAll('.cellhead').forEach(h=>h.onclick=()=>{const c=EP.cells[+h.dataset.i]; if(c.step_before!=null)seek(c.step_before)});
  CUR={seg:-1,cell:-1}; $('#now').textContent='making the video (first open only)...';
  STEPS=await (await fetch(`/api/video_steps?run=${run}&ep=${ep}`)).json(); const v=$('#vid'); v.src=`/video.mp4?run=${run}&ep=${ep}`; v.playbackRate=1; tick();}
+function issuer(g){return EP.cells.find(c=>c.step_before!=null&&c.step_before<=g.start&&(g.start<c.step_after||c.step_before===c.step_after&&c.step_before===g.start))||EP.cells.filter(c=>c.step_before!=null&&c.step_before<=g.start).pop()}
 function stepAt(t){return STEPS.length?STEPS[Math.min(STEPS.length-1,Math.max(0,Math.floor(t*20)))]:0}
 function seek(step){let i=STEPS.findIndex(s=>s>=step); if(i<0)i=STEPS.length-1; $('#vid').currentTime=(i+.5)/20;}
 function tick(){if(!EP)return; const v=$('#vid'), st=stepAt(v.currentTime), lim=EP.summary.step_limit||1;
  const h=$('#head'); if(h)h.style.left=(100*st/lim)+'%';
  const si=EP.segments.findIndex(g=>st>=g.start&&st<g.start+Math.max(1,g.steps));
  if(si!==CUR.seg){CUR.seg=si; document.querySelectorAll('#segs tbody tr').forEach((r,i)=>r.classList.toggle('cur',i===si)); const g=EP.segments[si];
-  if(g){const w=who(g.by); $('#now').style.borderColor=w[1]; $('#now').innerHTML=`<span class="who" style="background:${w[1]}">${w[0]}</span> ${esc(g.subgoal)} <span style="color:#666;font-size:13px">· step ${st} / ${lim}</span>`;
+  if(g){const w=who(g.by); $('#now').style.borderColor=w[1]; const c=issuer(g); $('#now').innerHTML=`<span style="color:#666;font-size:13px">Astra's subgoal${c?' (turn '+c.turn+')':''}:</span> <b>${esc(g.subgoal)}</b> &nbsp;<span style="color:#666;font-size:13px">executed by</span> <span class="who" style="background:${w[1]}">${w[0]}</span> <span style="color:#666;font-size:13px">· step ${st} / ${lim}</span>`;
    const row=document.querySelector(`#segs tbody tr[data-i="${si}"]`); if(row)row.scrollIntoView({block:'nearest'})}
   else{$('#now').style.borderColor='#ccc'; $('#now').innerHTML=`<span class="who" style="background:#999">no subgoal</span> <span style="color:#666">step ${st}</span>`}}
  const ci=EP.cells.findIndex(c=>c.step_before!=null&&st>=c.step_before&&st<c.step_after);
