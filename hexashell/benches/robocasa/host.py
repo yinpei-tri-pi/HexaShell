@@ -134,7 +134,14 @@ class CasaHost(ArmHost):
             mode = "first"
         if mode not in S1_MODES:
             raise ValueError(f"setting s1: one of off, first, guide, explore (not {s1!r})")
-        self.s1_mode, self.s1_url = mode, str(s1_url or "")
+        # several System1 servers (comma-separated): an episode uses one, picked by its task and seed
+        urls = [u.strip() for u in str(s1_url or "").split(",") if u.strip()]
+        if len(urls) > 1:
+            import zlib
+
+            key = f"{self.facts.get('task')}:{self.facts.get('seed')}".encode()
+            urls = [urls[zlib.crc32(key) % len(urls)]]
+        self.s1_mode, self.s1_url = mode, (urls[0] if urls else "")
         #: the size System1's pictures are rendered at: 256, its own; 512 renders them as the harness does and
         #: brings them to 256 by area averaging (the harness's own pictures stay at 512 either way)
         self.s1_render = int(s1_render) if int(s1_render) in (256, 512) else 256

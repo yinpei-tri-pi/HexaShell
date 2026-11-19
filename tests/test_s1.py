@@ -50,6 +50,19 @@ def _states(rec) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
+def test_s1_servers_spread_over_episodes():
+    session, rec, _ = _open(s1="first")
+    try:
+        host = session.host
+        host.configure(s1="first", s1_url="ws://a:1, ws://b:2")
+        first = host.s1_url
+        assert first in ("ws://a:1", "ws://b:2")
+        host.configure(s1="first", s1_url="ws://a:1,ws://b:2")
+        assert host.s1_url == first  # the same episode always gets the same server
+    finally:
+        session.close()
+
+
 def test_s1_off_needs_no_labels():
     session, rec, _ = _open(s1="off")
     try:
