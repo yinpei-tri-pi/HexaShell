@@ -32,7 +32,8 @@ class Server(ArmServer):
         self.label: str | None = None
         self.label_by = "agent"
 
-    def open(self, task: str, seed: int, size: int = 512, split: str = "pretrain50", record_dir: str | None = None) -> dict:
+    def open(self, task: str, seed: int, size: int = 512, split: str = "pretrain50", record_dir: str | None = None,
+             record_size: int = 256) -> dict:
         t0 = time.time()
         self._end_trajectory()
         if self.sim is None or self.sim.task != task or self.sim.size != int(size) or self.sim.split != split:
@@ -51,7 +52,8 @@ class Server(ArmServer):
         if record_dir:
             from pathlib import Path
 
-            self.sim.trajectory = S.Trajectory(Path(record_dir) / "trajectory")
+            self.sim.trajectory = S.Trajectory(Path(record_dir) / "trajectory",
+                                               size=max(64, min(int(record_size), self.sim.size)))
         return {"facts": facts, "start": self.sim.proprio(), "seconds": round(time.time() - t0, 2),
                 "base_controller": self.robot.base.kind, "level": self.robot.level()}
 

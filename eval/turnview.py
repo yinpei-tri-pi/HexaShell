@@ -1,0 +1,331 @@
+"""A website of HexaShell + System1 episodes in the turn format: for every turn, what Astra received (the previous
+turn's result and the pictures it was shown; the task card on turn 1) and what it output (the JSON of its python
+call: thought, judge, subgoal, code), who executed the step (System1 or the harness), and the video of it.
+
+    .venvs/policy/bin/python eval/turnview.py --results /home/yinpeidai/HexaShell-s1/results [--port 8097]
+    # then open http://127.0.0.1:8097/  (over SSH: ssh -L 8097:127.0.0.1:8097 <host>)
+
+Only episodes recorded in the turn format are listed.  Input and output come from transcript.json, so they are
+what the model saw and sent.  The video and the overlay (the harness's targets and measured things, projected
+with the recorded camera poses) are made as in eval/s1view.py.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import re
+import sys
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "eval"))
+
+import s1view as V  # noqa: E402  (video, overlay, executors)
+
+NAME = re.compile(r"^[A-Za-z0-9_.\-]+$")
+PIC = re.compile(r"\[picture (\d+): ([^\]]*)\]")
+
+
+def is_turn_format(ep: Path) -> bool:
+    return any("judge" in c for c in V._jsonl(ep / "cells.jsonl"))
+
+
+def episodes(results: Path) -> list[dict]:
+    out = []
+    for run in sorted(p for p in results.iterdir() if p.is_dir()):
+        for ep in sorted(p for p in run.iterdir() if (p / "result.json").exists() and (p / "transcript.json").exists()):
+            if not is_turn_format(ep):
+                continue
+            r = json.loads((ep / "result.json").read_text())
+            cells = V._jsonl(ep / "cells.jsonl")
+            s1 = sum(1 for c in cells if "s1" in [k.get("name") for k in c.get("calls") or []])
+            out.append({"run": run.name, "episode": ep.name, "task": r.get("task"), "seed": r.get("seed"),
+                        "success": bool(r.get("success")), "steps": r.get("step"), "step_limit": r.get("step_limit"),
+                        "turns": r.get("turns"), "prompt_tokens": int((r.get("tokens") or {}).get("prompt") or 0),
+                        "s1_turns": s1, "all_turns": len(cells)})
+    return out
+
+
+def _text_and_pictures(content) -> tuple[str, list[dict]]:
+    """A message's text and the pictures it named ([picture N: caption]); removed pictures are left out."""
+    if isinstance(content, str):
+        parts = [content]
+    else:
+        parts = [p.get("text", "") for p in content or [] if isinstance(p, dict) and p.get("type") == "text"]
+    text, pics = [], []
+    for t in parts:
+        if "removed to keep the conversation small" in t:
+            continue
+        m = PIC.fullmatch(t.strip())
+        if m:
+            pics.append({"n": int(m.group(1)), "caption": m.group(2)})
+        else:
+            text.append(t)
+    return "\n".join(text).strip(), pics
+
+
+def episode(results: Path, run: str, name: str) -> dict:
+    ep = results / run / name
+    r = json.loads((ep / "result.json").read_text())
+    msgs = json.loads((ep / "transcript.json").read_text())
+    cells = V.turns_of(ep)
+    # the task card: the first user message
+    card_text, card_pics = _text_and_pictures(msgs[1]["content"]) if len(msgs) > 1 else ("", [])
+    turns = []
+    pending_input = {"text": card_text, "pictures": card_pics, "kind": "task card"}
+    python_i = 0
+    i = 2
+    while i < len(msgs):
+        m = msgs[i]
+        if m["role"] != "assistant" or not m.get("tool_calls"):
+            i += 1
+            continue
+        # the replies to this assistant message: its tool results, then the pictures message(s)
+        results_by_id = {}
+        j = i + 1
+        pics, extra = [], []
+        while j < len(msgs) and msgs[j]["role"] != "assistant":
+            if msgs[j]["role"] == "tool":
+                results_by_id[msgs[j].get("tool_call_id")] = msgs[j].get("content") or ""
+            elif msgs[j]["role"] == "user":
+                t, p = _text_and_pictures(msgs[j]["content"])
+                pics += p
+                if t:
+                    extra.append(t)
+            j += 1
+        for call in m["tool_calls"]:
+            fn = call.get("function") or {}
+            try:
+                args = json.loads(fn.get("arguments") or "{}")
+            except ValueError:
+                args = {"raw": fn.get("arguments")}
+            cell = None
+            if fn.get("name") == "python" and python_i < len(cells):
+                cell = cells[python_i]
+                python_i += 1
+            result = results_by_id.get(call.get("id"), "")
+            turns.append({"n": len(turns) + 1, "tool": fn.get("name"), "input": pending_input, "output": args,
+                          "result": result,
+                          "executed_by": (cell or {}).get("executed_by") or [], "moved": bool((cell or {}).get("moved")),
+                          "refused": bool((cell or {}).get("refused")),
+                          "step_before": (cell or {}).get("step_before"), "step_after": (cell or {}).get("step_after"),
+                          "prompt_tokens": (cell or {}).get("prompt_tokens")})
+            pending_input = {"text": result, "pictures": [], "kind": "result of the previous turn"}
+        if turns:
+            turns[-1]["pictures_after"] = pics
+            pending_input = {"text": turns[-1]["result"] + ("\n" + "\n".join(extra) if extra else ""),
+                             "pictures": pics, "kind": "result of the previous turn"}
+        i = j
+    # each turn's input pictures are the ones its previous turn asked for
+    for k in range(1, len(turns)):
+        turns[k]["input"]["pictures"] = turns[k - 1].get("pictures_after", [])
+    tok = r.get("tokens") or {}
+    return {"task": r.get("task"), "seed": r.get("seed"), "run": run, "success": bool(r.get("success")),
+            "steps": r.get("step"), "step_limit": r.get("step_limit"), "instruction": r.get("instruction"),
+            "end": r.get("end"), "finish": r.get("finish"), "tokens": tok,
+            "model": (r.get("settings") or {}).get("model"), "turns": turns}
+
+
+class Handler(BaseHTTPRequestHandler):
+    results: Path = Path(".")
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _send(self, body: bytes, ctype: str, status=HTTPStatus.OK, extra=None):
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj):
+        self._send(json.dumps(obj).encode(), "application/json")
+
+    def _ep(self, q):
+        run, name = (q.get("run") or [""])[0], (q.get("ep") or [""])[0]
+        if not (NAME.match(run) and NAME.match(name)) or not (self.results / run / name / "result.json").exists():
+            raise FileNotFoundError("no such episode")
+        return run, name
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        q = parse_qs(url.query)
+        try:
+            if url.path == "/":
+                return self._send(PAGE.encode(), "text/html; charset=utf-8")
+            if url.path == "/api/episodes":
+                return self._json(episodes(self.results))
+            if url.path == "/api/episode":
+                return self._json(episode(self.results, *self._ep(q)))
+            if url.path == "/api/video_steps":
+                run, name = self._ep(q)
+                return self._json(V.build_video(self.results / run / name)[1])
+            if url.path == "/api/annotations":
+                return self._json(V.annotations(self.results, *self._ep(q)))
+            if url.path == "/video.mp4":
+                run, name = self._ep(q)
+                return self._file(V.build_video(self.results / run / name)[0], "video/mp4")
+            if url.path == "/pic.jpg":
+                run, name = self._ep(q)
+                n = int((q.get("n") or ["0"])[0])
+                hits = sorted(glob.glob(str(self.results / run / name / "pictures" / f"{n:03d}_*.jpg")))
+                if not hits:
+                    raise FileNotFoundError("no such picture")
+                return self._send(Path(hits[0]).read_bytes(), "image/jpeg")
+        except FileNotFoundError as exc:
+            return self._send(str(exc).encode(), "text/plain", HTTPStatus.NOT_FOUND)
+        except Exception as exc:  # noqa: BLE001
+            return self._send(f"{type(exc).__name__}: {exc}".encode(), "text/plain", HTTPStatus.INTERNAL_SERVER_ERROR)
+        self._send(b"not found", "text/plain", HTTPStatus.NOT_FOUND)
+
+    def _file(self, path: Path, ctype: str):
+        size = path.stat().st_size
+        m = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        if m:
+            start = int(m.group(1)) if m.group(1) else 0
+            end = min(int(m.group(2)) if m.group(2) else size - 1, size - 1)
+            with open(path, "rb") as f:
+                f.seek(start)
+                body = f.read(end - start + 1)
+            return self._send(body, ctype, HTTPStatus.PARTIAL_CONTENT,
+                              {"Content-Range": f"bytes {start}-{end}/{size}", "Accept-Ranges": "bytes"})
+        self._send(path.read_bytes(), ctype, extra={"Accept-Ranges": "bytes"})
+
+
+PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>Astra + System1: turns</title>
+<style>
+:root{--s1:#2f6fdb;--ag:#e07b12;--ok:#1a8a3a;--bad:#c62828;--amb:#b8860b;--mut:#666;--bd:#ddd;--lk:#9e9e9e}
+*{box-sizing:border-box} body{font:14px/1.45 system-ui,sans-serif;margin:0;color:#222;background:#f6f7f9}
+header{padding:10px 18px;background:#fff;border-bottom:1px solid var(--bd);display:flex;gap:16px;align-items:center}
+h1{font-size:17px;margin:0} .mut{color:var(--mut);font-size:12px}
+.ok{color:var(--ok);font-weight:700} .bad{color:var(--bad);font-weight:700}
+.pill{display:inline-block;padding:1px 9px;border-radius:9px;font-size:12px;color:#fff;font-weight:600}
+.s1{background:var(--s1)} .ag{background:var(--ag)} .lk{background:var(--lk)} .rf{background:var(--bad)}
+.judge{display:inline-block;padding:0 8px;border-radius:9px;font-size:12px;font-weight:700;border:1.5px solid}
+.j-task_begin{color:#555;border-color:#999} .j-subgoal_complete{color:var(--ok);border-color:var(--ok)}
+.j-subgoal_incomplete{color:var(--amb);border-color:var(--amb)} .j-subgoal_failed{color:var(--bad);border-color:var(--bad)}
+.j-task_finish{color:#333;border-color:#333} .j-null{color:#888;border-color:#bbb}
+#list{padding:12px 18px} table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid #eee;padding:5px 9px;text-align:left;font-size:13px} th{background:#f0f2f5}
+tr.row{cursor:pointer} tr.row:hover{background:#eef4ff}
+#ep{display:none;padding:12px 18px}
+.grid{display:grid;grid-template-columns:784px 1fr;gap:16px;align-items:start}
+.vwrap{position:relative;width:768px;height:256px} video{width:768px;height:256px;background:#000;display:block;border-radius:4px}
+#ov{position:absolute;left:0;top:0;width:768px;height:256px;pointer-events:none}
+.ctl{display:flex;gap:5px;align-items:center;margin:6px 0} button{font:inherit;padding:2px 9px;cursor:pointer}
+#strip{display:flex;height:34px;border-radius:4px;overflow:hidden;background:#e4e4e4;position:relative;user-select:none}
+#strip .b{height:100%;border-right:1px solid #fff;color:#fff;font-size:11px;padding:2px 3px;cursor:pointer;overflow:hidden}
+#strip .b.cur{outline:3px solid #000;outline-offset:-3px} #head{position:absolute;top:0;width:2px;height:34px;background:#000;pointer-events:none}
+#tl{margin-top:10px;background:#fff;border:1px solid var(--bd);border-radius:5px;max-height:330px;overflow:auto}
+#tl .r{display:grid;grid-template-columns:42px 150px 140px 1fr 90px;gap:6px;padding:4px 8px;border-bottom:1px solid #f1f1f1;cursor:pointer;font-size:13px;align-items:center}
+#tl .r:hover{background:#f3f7ff} #tl .r.cur{background:#fff6cc}
+.panel{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:10px 12px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.box{border:1px solid var(--bd);border-radius:5px;margin:8px 0;overflow:hidden}
+.box .t{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;background:#eef1f5;color:#445}
+.box.in .t{background:#eef5ee;color:#2d5a2d} .box.out .t{background:#eef1fb;color:#2b3f7a}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.5px/1.4 ui-monospace,monospace;background:#fbfbfb;max-height:330px;overflow:auto}
+.pics{display:flex;gap:6px;flex-wrap:wrap;padding:6px 8px} .pics img{height:110px;border:1px solid #ccc;border-radius:3px;cursor:zoom-in}
+.pics .cap{font-size:11px;color:var(--mut);text-align:center}
+.json .k{color:#9b2c8c} .json .s{color:#1a6b1a} .json .n{color:#888}
+.g{color:var(--ok);font-weight:700} .r2{color:var(--bad);font-weight:700} .s1l{color:var(--s1);font-weight:600}
+#zoom{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center;z-index:9} #zoom img{max-width:92vw;max-height:92vh}
+</style></head><body>
+<header><h1>Astra + System1 · turn by turn</h1><span class="mut">each turn: what Astra received → what it output (JSON) → who executed it
+ · executed by <span class="pill s1">System1</span> <span class="pill ag">Harness</span> <span class="pill lk">nothing moved</span>
+ · overlay <b style="color:#e91e63">control</b> / <b style="color:#00a844">perception</b></span><button id="back" style="display:none">&larr; episodes</button></header>
+<div id="list"><table><thead><tr><th>run</th><th>task</th><th>seed</th><th>result</th><th>env steps</th><th>turns</th><th>System1 turns</th><th>prompt tokens</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="ep"><div id="facts" style="margin-bottom:8px"></div><div class="grid"><div>
+<div class="vwrap"><video id="vid" muted preload="auto"></video><canvas id="ov" width="768" height="256"></canvas></div>
+<div class="ctl"><button id="play">play</button><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
+<label class="mut"><input type="checkbox" id="ovon" checked> overlay</label><span class="mut" id="ovn"></span></div>
+<div id="strip"></div><div class="mut" style="display:flex;justify-content:space-between"><span>0</span><span>turns · click: jump · double click: play the turn's clip</span><span id="len"></span></div>
+<div id="tl"></div></div>
+<div class="panel" id="panel"></div></div></div>
+<div id="zoom"><img></div>
+<script>
+const $=s=>document.querySelector(s);let EP=null,ST=[],ANN=[],CUR=-1,CLIP=null,RUN='',NAME='',SZ=256;
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const judge=j=>`<span class="judge j-${j==null?'null':esc(j)}">${j==null?'null':esc(j)}</span>`;
+function who(t){if(t.refused)return '<span class="pill rf">refused: not run</span>';if(t.tool!=='python')return `<span class="pill lk">${esc(t.tool)}</span>`;
+ if(!t.moved||!t.executed_by.length)return '<span class="pill lk">nothing moved</span>';return t.executed_by.map(x=>x==='s1'?'<span class="pill s1">System1</span>':'<span class="pill ag">Harness</span>').join(' → ')}
+function color(t){if(t.refused)return 'var(--bad)';if(!t.moved||!t.executed_by.length)return 'var(--lk)';if(t.executed_by.length>1)return '#7b4ad9';return t.executed_by[0]==='s1'?'var(--s1)':'var(--ag)'}
+function textHtml(s){return esc(s).split('\n').map(l=>/EpisodeOver|episode is over/i.test(l)?(/SUCCESS/.test(l)?`<span class="g">${l}</span>`:`<span class="r2">${l}</span>`):(l.startsWith("S1 '")?`<span class="s1l">${l}</span>`:(l.startsWith('Turn ')?`<b>${l}</b>`:l))).join('\n')}
+function jsonHtml(o){const keys=['thought','judge','subgoal','code'];const ks=[...keys.filter(k=>k in o),...Object.keys(o).filter(k=>!keys.includes(k))];
+ return '{\n'+ks.map((k,i)=>{const v=o[k];const vs=v===null?'<span class="n">null</span>':(typeof v==='string'?`<span class="s">${esc(JSON.stringify(v))}</span>`:esc(JSON.stringify(v)));
+  return `  <span class="k">"${esc(k)}"</span>: ${vs}${i<ks.length-1?',':''}`}).join('\n')+'\n}'}
+async function load(){const L=await (await fetch('/api/episodes')).json();
+ $('#rows').innerHTML=L.map(e=>`<tr class="row" data-r="${esc(e.run)}" data-e="${esc(e.episode)}"><td>${esc(e.run)}</td><td>${esc(e.task)}</td><td>${e.seed}</td><td class="${e.success?'ok':'bad'}">${e.success?'success':'fail'}</td><td>${e.steps} / ${e.step_limit}</td><td>${e.turns}</td><td>${e.s1_turns} of ${e.all_turns}</td><td>${Math.round(e.prompt_tokens/1000)}k</td></tr>`).join('');
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{location.hash=`#${r.dataset.r}/${r.dataset.e}`});route()}
+window.onhashchange=route;$('#back').onclick=()=>{location.hash=''};
+function route(){const h=location.hash.slice(1);if(!h){$('#ep').style.display='none';$('#list').style.display='block';$('#back').style.display='none';$('#vid').pause();return}
+ const [r,e]=h.split('/');show(r,e)}
+async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';$('#ep').style.display='block';$('#back').style.display='';
+ EP=await (await fetch(`/api/episode?run=${run}&ep=${name}`)).json();const T=EP.tokens||{};
+ $('#facts').innerHTML=`<b style="font-size:16px">${esc(EP.task)}</b> seed ${EP.seed} · ${esc(run)} · <span class="${EP.success?'ok':'bad'}" style="font-size:15px">${EP.success?'SUCCESS':'FAIL'}</span> at step ${EP.steps} of ${EP.step_limit} · ${EP.turns.length} turns · ${Math.round((T.prompt||0)/1000)}k prompt tokens (${Math.round((T.cached||0)/1000)}k cached) · ${esc(EP.model)}<br><span class="mut">Instruction:</span> <i>${esc(EP.instruction)}</i>${EP.finish&&EP.finish.summary?`<br><span class="${EP.success?'ok':'bad'}">finish (${esc(EP.finish.status)}):</span> ${esc(EP.finish.summary)}`:''}`;
+ const total=Math.max(1,EP.steps),turns=EP.turns,w=t=>(t.moved?t.step_after-t.step_before:0)+total*0.005,W=turns.reduce((a,t)=>a+w(t),0);$('#len').textContent=total+' steps';
+ $('#strip').innerHTML=turns.map((t,i)=>`<div class="b" data-i="${i}" style="width:${100*w(t)/W}%;background:${color(t)}" title="turn ${t.n}: ${esc((t.output||{}).subgoal||'')}">${t.n}</div>`).join('')+'<div id="head"></div>';
+ $('#tl').innerHTML=turns.map((t,i)=>{const o=t.output||{};return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${t.tool==='python'?judge(o.judge):''}</span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span class="mut">${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
+ const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
+ document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
+ ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();$('#vid').src=`/video.mp4?run=${run}&ep=${name}`;
+ const a=await (await fetch(`/api/annotations?run=${run}&ep=${name}`)).json();ANN=a.items;SZ=a.size||256;$('#ov').width=3*SZ;$('#ov').height=SZ;$('#ovn').textContent=a.available?`${ANN.length} harness annotations`:'(no camera poses: no overlay)';tick()}
+function pics(list){if(!list||!list.length)return '';return `<div class="pics">${list.map(p=>`<div><img src="/pic.jpg?run=${RUN}&ep=${NAME}&n=${p.n}" data-z="1"><div class="cap">picture ${p.n}: ${esc(p.caption)}</div></div>`).join('')}</div>`}
+function panel(i){const t=EP.turns[i];if(!t)return;const o=t.output||{};
+ $('#panel').innerHTML=`<div class="ph"><span style="font-size:16px"><b>Turn ${t.n}</b> of ${EP.turns.length} &nbsp; executed by ${who(t)}</span>
+  <span><span class="mut">steps ${t.step_before??''}→${t.step_after??''}${t.prompt_tokens?' · '+Math.round(t.prompt_tokens/1000)+'k tokens in':''}</span> <button id="pp">&laquo;</button><button id="nn">&raquo;</button></span></div>
+  <div class="box in"><div class="t">Astra input · ${esc(t.input.kind)}</div><pre>${textHtml(t.input.text)}</pre>${pics(t.input.pictures)}</div>
+  <div class="box out"><div class="t">Astra output · ${esc(t.tool)} call (JSON)</div><pre class="json">${jsonHtml(o)}</pre></div>
+  ${t.refused?`<div class="box"><div class="t" style="background:#fdecec;color:var(--bad)">not run</div><pre>${textHtml(t.result)}</pre></div>`:''}
+  ${i===EP.turns.length-1&&t.result?`<div class="box in"><div class="t">result of this turn (the episode ended)</div><pre>${textHtml(t.result)}</pre></div>`:''}`;
+ $('#pp').onclick=()=>jump(Math.max(0,CUR-1));$('#nn').onclick=()=>jump(Math.min(EP.turns.length-1,CUR+1));
+ document.querySelectorAll('img[data-z]').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='flex'})}
+$('#zoom').onclick=()=>{$('#zoom').style.display='none'};
+function frameOf(s){let i=ST.findIndex(x=>x>=s);return i<0?ST.length-1:i}
+function seek(s){$('#vid').currentTime=(frameOf(s)+.5)/20}
+function mark(i){if(i===CUR)return;CUR=i;document.querySelectorAll('#strip .b').forEach((b,j)=>b.classList.toggle('cur',j===i));
+ document.querySelectorAll('#tl .r').forEach((b,j)=>b.classList.toggle('cur',j===i));const r=document.querySelector(`#tl .r[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'});panel(i)}
+function jump(i){CLIP=null;$('#vid').pause();const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i)}
+function clip(i){const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i);CLIP={end:t.moved?t.step_after:t.step_before};if(t.moved)$('#vid').play()}
+function turnAt(s){let best=-1;EP.turns.forEach((t,i)=>{if(t.step_before==null)return;if(t.moved&&s>=t.step_before&&s<t.step_after)best=i;else if(best<0||!(EP.turns[best].moved&&s>=EP.turns[best].step_before&&s<EP.turns[best].step_after))if(t.step_before<=s&&t.moved)best=i});return best}
+function draw(f){const g=$('#ov').getContext('2d');g.clearRect(0,0,3*SZ,SZ);if(!$('#ovon').checked)return;const sc=SZ/256;
+ for(const a of ANN){const per=a.frames[f];if(!per)continue;const col=a.kind==='thing'?'#00c853':'#e91e63';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2*sc;g.font=`${Math.round(11*sc)}px system-ui`;
+  ['left','right','wrist'].forEach((cam,ci)=>{const uv=per[cam];if(!uv)return;const P=uv.map(p=>p&&[p[0]+SZ*ci,p[1]]),p0=P[0];
+   if(a.kind==='thing'){const cs=P.slice(1).filter(Boolean);if(cs.length){const xs=cs.map(p=>p[0]),ys=cs.map(p=>p[1]);g.strokeRect(Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))}g.fillText(a.label,p0[0]+5,p0[1]-5);return}
+   g.beginPath();g.moveTo(p0[0]-6,p0[1]);g.lineTo(p0[0]+6,p0[1]);g.moveTo(p0[0],p0[1]-6);g.lineTo(p0[0],p0[1]+6);g.stroke();
+   if(a.kind==='drive'&&P[1]){g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(P[1][0],P[1][1]);g.stroke()}
+   const hand=P[P.length-1];if(a.kind==='goto'&&P.length>1&&hand){g.setLineDash([3,3]);g.beginPath();g.moveTo(hand[0],hand[1]);g.lineTo(p0[0],p0[1]);g.stroke();g.setLineDash([])}
+   g.fillText(a.label,p0[0]+7,p0[1]+12)})}}
+function tick(){if(!EP)return;const v=$('#vid'),f=Math.min(ST.length-1,Math.max(0,Math.floor(v.currentTime*20))),s=ST[f]??0;
+ if(!v.paused){const i=turnAt(s);if(i>=0)mark(i)}if(CLIP&&s>=CLIP.end){v.pause();CLIP=null}
+ const b=document.querySelector(`#strip .b[data-i="${CUR}"]`),h=$('#head'),t=EP.turns[CUR];
+ if(b&&h&&t){const sp=t.moved?Math.max(1,t.step_after-t.step_before):1,fr=t.moved?Math.min(1,Math.max(0,(s-t.step_before)/sp)):0;h.style.left=(b.offsetLeft+fr*b.offsetWidth)+'px'}
+ $('#play').textContent=v.paused?'play':'pause';draw(f);requestAnimationFrame(tick)}
+$('#play').onclick=()=>{const v=$('#vid');CLIP=null;v.paused?v.play():v.pause()};
+document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{$('#vid').playbackRate=+b.dataset.r});
+load();
+</script></body></html>"""
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--results", type=Path, default=ROOT / "results")
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8097)
+    a = ap.parse_args()
+    Handler.results = a.results.resolve()
+    server = ThreadingHTTPServer((a.host, a.port), Handler)
+    print(f"serving {Handler.results} on http://{a.host}:{a.port}/", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

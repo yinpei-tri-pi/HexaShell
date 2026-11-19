@@ -64,14 +64,17 @@ class CasaSession(ArmSession):
         args = {"task": self.task, "seed": self.seed, "split": self.split}
         if self.record_trajectory and self.rec is not None:
             args["record_dir"] = str(Path(self.rec.dir).resolve())
+            args["record_size"] = int(self.record_size)
         return args
 
     def open(self, settings, rec, attach) -> None:
         mode = str(settings.s1 or "").strip().lower()
+        self.record_size = int(settings.trajectory_size)
         self.record_trajectory = bool(settings.trajectory or settings.subgoal_labels
                                       or mode not in ("", "off", "no", "false", "0", "none"))
         super().open(settings, rec, attach)
-        self.host.configure(s1=settings.s1, s1_url=settings.s1_url, labels=settings.subgoal_labels)
+        self.host.configure(s1=settings.s1, s1_url=settings.s1_url, labels=settings.subgoal_labels,
+                            s1_render=settings.s1_render)
 
     def cell_started(self, number: int, meta: dict | None = None) -> str | None:
         if self.host is None:

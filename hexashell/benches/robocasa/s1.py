@@ -145,14 +145,25 @@ def lerobot_action_to_sim(a) -> np.ndarray:
     return out
 
 
+def to_s1_size(image: np.ndarray) -> np.ndarray:
+    """A picture rendered larger than System1's (the harness's 512) brought to RENDER_SIZE by area averaging, the
+    closest to a picture rendered at that size; one already that size is returned as is."""
+    image = np.asarray(image, np.uint8)
+    if image.shape[0] == RENDER_SIZE and image.shape[1] == RENDER_SIZE:
+        return image
+    from PIL import Image
+
+    return np.asarray(Image.fromarray(image).resize((RENDER_SIZE, RENDER_SIZE), resample=Image.BOX))
+
+
 def element(obs: dict, anchor: dict, *, base_ref, subgoal: str, task_goal: str, est_length: int,
             executed: int, gripper_flag: str, resize: int = RESIZE_SIZE) -> dict:
     """The request System1's served RobocasaInputs transform expects (s1_io._obs_dict)."""
     out = {}
     for cam, key in CAMS:
-        out[f"observation/{key}"] = resize_with_pad(np.asarray(obs["images"][cam], np.uint8), resize)
+        out[f"observation/{key}"] = resize_with_pad(to_s1_size(obs["images"][cam]), resize)
     for cam, key in CAMS:
-        out[f"observation/anchor_{key}"] = resize_with_pad(np.asarray(anchor["images"][cam], np.uint8), resize)
+        out[f"observation/anchor_{key}"] = resize_with_pad(to_s1_size(anchor["images"][cam]), resize)
     out["observation/state"] = np.asarray(obs["raw16"], np.float32)
     out["observation/anchor_state"] = np.asarray(anchor["raw16"], np.float32)
     out["observation/base_pos_ref"] = np.asarray(base_ref[0], np.float32)
@@ -399,7 +410,7 @@ class Segment:
 
 
 def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_cap: int | None = None,
-                cfg: StopConfig | None = None, log=None) -> Segment:
+                cfg: StopConfig | None = None, log=None, render: int = RENDER_SIZE) -> Segment:
     """Run System1 on one subgoal.  ``call(op, **args)`` reaches the simulator server (``s1_obs``, ``s1_step``)
     and returns its reply.  The first ``s1_obs`` gives the anchor, the episode's base reference and the
     gripper's command level (+1 closed .. -1 open), whose sign is the first gripper flag."""
@@ -409,7 +420,7 @@ def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_c
         budget = max(1, min(budget, int(steps_cap)))
     seg = Segment(subgoal=subgoal, est_length=est, est_from=src, budget=budget)
     tracker = StopTracker(cfg or StopConfig())
-    first = call("s1_obs", size=RENDER_SIZE)
+    first = call("s1_obs", size=render)
     anchor = obs = first["obs"]
     base_ref = first["base_ref"]
     last_grip = float(first["level"])
@@ -418,7 +429,7 @@ def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_c
         chunk_prog = None
         if not plan:
             if seg.steps > 0:
-                obs = call("s1_obs", size=RENDER_SIZE)["obs"]
+                obs = call("s1_obs", size=render)["obs"]
             req = element(obs, anchor, base_ref=base_ref, subgoal=subgoal, task_goal=task_goal, est_length=est,
                           executed=seg.steps, gripper_flag="Close" if last_grip > 0 else "Open")
             t0 = time.perf_counter()

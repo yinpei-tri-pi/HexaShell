@@ -191,11 +191,12 @@ def annotations(results: Path, run: str, name: str) -> dict:
     ep = results / run / name
     cams = _cameras(ep)
     if cams is None:
-        return {"available": False, "items": []}
+        return {"available": False, "items": [], "size": 256}
     poses, focals = cams
     _, steps = build_video(ep)
     steps = np.asarray(steps)
-    size = 256
+    meta_path = ep / "trajectory" / "trajectory.json"
+    size = int((json.loads(meta_path.read_text()) if meta_path.exists() else {}).get("size") or 256)
     turns = turns_of(ep)
     events = _jsonl(ep / "events.jsonl")
     tcp = {}
@@ -252,7 +253,7 @@ def annotations(results: Path, run: str, name: str) -> dict:
                 frames[int(f)] = per
         if frames:
             items.append({"kind": kind, "label": label, "turn": t["turn"], "cell": t["cell"], "frames": frames})
-    return {"available": True, "items": items}
+    return {"available": True, "items": items, "size": size}
 
 
 # -- the server ---------------------------------------------------------------------------------------------

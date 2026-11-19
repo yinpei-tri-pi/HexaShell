@@ -148,6 +148,12 @@ class Settings:
     #: RoboCasa: keep every control step (cameras at 256, System1's state, the action, the subgoal) in
     #: trajectory/ of the episode's record; on whenever s1 or subgoal_labels is
     trajectory: bool = False
+    #: the size of the trajectory's pictures: 256, System1's training size (128 is enough to look at, not to train
+    #: on). The harness's own pictures and perception stay at 512
+    trajectory_size: int = 256
+    #: the size System1's pictures are rendered at: 256, its own (as in its training and evaluation); 512 renders
+    #: them as the harness does and brings them to 256 by area averaging
+    s1_render: int = 256
 
     @classmethod
     def from_config(cls, cfg: dict[str, Any]) -> "Settings":

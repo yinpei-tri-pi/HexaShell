@@ -126,7 +126,7 @@ class CasaHost(ArmHost):
         self.turn: dict | None = None
         self.turn_step0: int | None = None
 
-    def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False) -> None:
+    def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False, s1_render: int = 256) -> None:
         mode = str(s1 or "").strip().lower()
         if mode in ("off", "no", "false", "0", "none"):
             mode = ""
@@ -135,6 +135,9 @@ class CasaHost(ArmHost):
         if mode not in S1_MODES:
             raise ValueError(f"setting s1: one of off, first, guide, explore (not {s1!r})")
         self.s1_mode, self.s1_url = mode, str(s1_url or "")
+        #: the size System1's pictures are rendered at: 256, its own; 512 renders them as the harness does and
+        #: brings them to 256 by area averaging (the harness's own pictures stay at 512 either way)
+        self.s1_render = int(s1_render) if int(s1_render) in (256, 512) else 256
         self.labels_required = bool(mode) or bool(labels)
         if mode and not self.s1_url:
             raise ValueError("setting s1 is on but s1_url is empty")
@@ -308,7 +311,8 @@ class CasaHost(ArmHost):
         tcp0, width0, holding0 = self._tcp().copy(), self._width(), self.holding
         try:
             seg = S1.run_segment(client=self.s1_client, call=self._call, subgoal=text,
-                                 task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log)
+                                 task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log,
+                                 render=self.s1_render)
         except S1.S1Unavailable as exc:
             error = str(exc)
         finally:
