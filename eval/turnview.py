@@ -342,7 +342,7 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
 <div class="panel" id="panel"></div></div></div>
 <div id="zoom"><img></div>
 <script>
-const $=s=>document.querySelector(s);let EP=null,ST=[],ANN=[],CUR=-1,CLIP=null,RUN='',NAME='',SZ=256;
+const $=s=>document.querySelector(s);let EP=null,ST=[],ANN=[],CUR=-1,CLIP=null,RUN='',NAME='',SZ=256,FRAME=0,LOOP=0;
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const judge=j=>`<span class="judge j-${j==null?'null':esc(j)}">${j==null?'null':esc(j)}</span>`;
 function who(t){if(t.refused)return '<span class="pill rf">refused: not run</span>';if(t.tool!=='python')return `<span class="pill lk">${esc(t.tool)}</span>`;
@@ -368,8 +368,10 @@ async function show(run,name){RUN=run;NAME=name;$('#list').style.display='none';
  $('#tl').innerHTML='<div class="r hd"><span>turn</span><span>executed by</span><span>subgoal (Astra)</span><span>Astra\'s judgement of it</span><span>steps</span></div>'+turns.map((t,i)=>{const o=t.output||{};return `<div class="r" data-i="${i}"><span><b>${t.n}</b></span><span>${who(t)}</span><span>${esc(o.subgoal||(t.tool!=='python'?t.tool:''))}</span><span>${t.verdict}</span><span class="mut">${t.step_before??''}→${t.step_after??''}</span></div>`}).join('');
  const bind=el=>{let tm;el.onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>jump(+el.dataset.i),220)};el.ondblclick=()=>{clearTimeout(tm);clip(+el.dataset.i)}};
  document.querySelectorAll('#strip .b,#tl .r').forEach(bind);CUR=-1;CLIP=null;panel(0);
- ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();$('#vid').src=`/video.mp4?run=${run}&ep=${name}`;
- const a=await (await fetch(`/api/annotations?run=${run}&ep=${name}`)).json();ANN=a.items;SZ=a.size||256;$('#ov').width=3*SZ;$('#ov').height=SZ;$('#ovn').textContent=a.available?`${ANN.length} harness annotations`:'(no camera poses: no overlay)';tick()}
+ ST=await (await fetch(`/api/video_steps?run=${run}&ep=${name}`)).json();const vv=$('#vid');vv.src=`/video.mp4?run=${run}&ep=${name}`;FRAME=0;
+ // the frame actually on screen (the clock can be ahead of or behind it)
+ if(vv.requestVideoFrameCallback){const cb=(now,meta)=>{FRAME=Math.round(meta.mediaTime*20);vv.requestVideoFrameCallback(cb)};vv.requestVideoFrameCallback(cb)}
+ const a=await (await fetch(`/api/annotations?run=${run}&ep=${name}`)).json();ANN=a.items;SZ=a.size||256;$('#ov').width=3*SZ;$('#ov').height=SZ;$('#ovn').textContent=a.available?`${ANN.length} harness annotations`:'(no camera poses: no overlay)';const my=++LOOP;tick(my)}
 function pics(list){if(!list||!list.length)return '';return `<div class="pics">${list.map(p=>`<div><img src="/pic.jpg?run=${RUN}&ep=${NAME}&n=${p.n}" data-z="1"><div class="cap">picture ${p.n}: ${esc(p.caption)}</div></div>`).join('')}</div>`}
 function verdict(i){const t=EP.turns[i];if(t.refused||t.tool!=='python'||!t.moved)return '<span class="mut">—</span>';
  const nx=EP.turns.slice(i+1).find(u=>u.tool==='python'&&!u.refused);
@@ -406,12 +408,12 @@ function panel(i){const t=EP.turns[i];if(!t)return;const o=t.output||{};
  document.querySelectorAll('img[data-z]').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='flex'})}
 $('#zoom').onclick=()=>{$('#zoom').style.display='none'};
 function frameOf(s){let i=ST.findIndex(x=>x>=s);return i<0?ST.length-1:i}
-function seek(s){$('#vid').currentTime=(frameOf(s)+.5)/20}
+function seek(s){const f=frameOf(s);FRAME=f;$('#vid').currentTime=(f+.5)/20}
 function mark(i){if(i===CUR)return;CUR=i;document.querySelectorAll('#strip .b').forEach((b,j)=>b.classList.toggle('cur',j===i));
  document.querySelectorAll('#tl .r').forEach((b,j)=>b.classList.toggle('cur',j===i));const r=document.querySelector(`#tl .r[data-i="${i}"]`);if(r)r.scrollIntoView({block:'nearest'});panel(i)}
 function jump(i){CLIP=null;$('#vid').pause();const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i)}
 function clip(i){const t=EP.turns[i];if(t.step_before!=null)seek(t.step_before);mark(i);CLIP={end:t.moved?t.step_after:t.step_before};if(t.moved)$('#vid').play()}
-function turnAt(s){let best=-1;EP.turns.forEach((t,i)=>{if(t.step_before==null)return;if(t.moved&&s>=t.step_before&&s<t.step_after)best=i;else if(best<0||!(EP.turns[best].moved&&s>=EP.turns[best].step_before&&s<EP.turns[best].step_after))if(t.step_before<=s&&t.moved)best=i});return best}
+function turnAt(s){for(let i=0;i<EP.turns.length;i++){const t=EP.turns[i];if(t.moved&&t.step_before!=null&&s>=t.step_before&&s<t.step_after)return i}return -1}
 function draw(f){const g=$('#ov').getContext('2d');g.clearRect(0,0,3*SZ,SZ);if(!$('#ovon').checked)return;const sc=SZ/256;
  for(const a of ANN){const per=a.frames[f];if(!per)continue;const col=a.kind==='thing'?'#00c853':'#e91e63';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2*sc;g.font=`${Math.round(11*sc)}px system-ui`;
   ['left','right','wrist'].forEach((cam,ci)=>{const uv=per[cam];if(!uv)return;const P=uv.map(p=>p&&[p[0]+SZ*ci,p[1]]),p0=P[0];
@@ -420,11 +422,11 @@ function draw(f){const g=$('#ov').getContext('2d');g.clearRect(0,0,3*SZ,SZ);if(!
    if(a.kind==='drive'&&P[1]){g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(P[1][0],P[1][1]);g.stroke()}
    const hand=P[P.length-1];if(a.kind==='goto'&&P.length>1&&hand){g.setLineDash([3,3]);g.beginPath();g.moveTo(hand[0],hand[1]);g.lineTo(p0[0],p0[1]);g.stroke();g.setLineDash([])}
    g.fillText(a.label,p0[0]+7,p0[1]+12)})}}
-function tick(){if(!EP)return;const v=$('#vid'),f=Math.min(ST.length-1,Math.max(0,Math.floor(v.currentTime*20))),s=ST[f]??0;
+function tick(my){if(!EP||my!==LOOP)return;const v=$('#vid'),raw=v.requestVideoFrameCallback?FRAME:Math.floor(v.currentTime*20),f=Math.min(ST.length-1,Math.max(0,raw)),s=ST[f]??0;
  if(!v.paused){const i=turnAt(s);if(i>=0)mark(i)}if(CLIP&&s>=CLIP.end){v.pause();CLIP=null}
  const b=document.querySelector(`#strip .b[data-i="${CUR}"]`),h=$('#head'),t=EP.turns[CUR];
  if(b&&h&&t){const sp=t.moved?Math.max(1,t.step_after-t.step_before):1,fr=t.moved?Math.min(1,Math.max(0,(s-t.step_before)/sp)):0;h.style.left=(b.offsetLeft+fr*b.offsetWidth)+'px'}
- $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);requestAnimationFrame(tick)}
+ $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);requestAnimationFrame(()=>tick(my))}
 $('#play').onclick=()=>{const v=$('#vid');CLIP=null;v.paused?v.play():v.pause()};
 document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{$('#vid').playbackRate=+b.dataset.r});
 load();
