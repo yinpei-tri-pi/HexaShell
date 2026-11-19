@@ -421,7 +421,13 @@ h1{font-size:17px;margin:0} .mut{color:var(--mut);font-size:12px}
 .j-subgoal_incomplete{color:var(--amb);border-color:var(--amb)} .j-subgoal_failed{color:var(--bad);border-color:var(--bad)}
 .j-task_finish{color:#333;border-color:#333} .j-null{color:#888;border-color:#bbb}
 #list{padding:12px 18px} table{border-collapse:collapse;width:100%;background:#fff}
-th,td{border-bottom:1px solid #eee;padding:5px 9px;text-align:left;font-size:13px} th{background:#f0f2f5}
+th,td{border-bottom:1px solid #eee;padding:5px 9px;text-align:left;font-size:13px}
+#list table,#cmp table{border:1px solid #cfd4db}
+#list th,#list td,#cmp th,#cmp td{border:1px solid #e1e4e9}
+#list thead th,#cmp thead th,#cmp tr:first-child th{border-color:#cfd4db}
+#list td:not(:first-child),#cmp td:not(:first-child),#list thead th,#cmp th{text-align:center}
+#list thead tr:first-child th:first-child,#cmp tr:first-child th:first-child{text-align:left}
+#summary td:first-child{white-space:nowrap} th{background:#f0f2f5}
 tr.row{cursor:pointer} tr.row:hover{background:#eef4ff}
 #ep{display:none;padding:12px 18px}
 .grid{display:grid;grid-template-columns:784px 1fr;gap:16px;align-items:start}
