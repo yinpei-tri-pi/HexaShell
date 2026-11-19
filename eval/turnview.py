@@ -335,8 +335,6 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:7px 9px;font:12.
 <div class="ctl"><button id="play">play</button><button data-r="1">1x</button><button data-r="2">2x</button><button data-r="4">4x</button><button data-r="8">8x</button>
 <label class="mut"><input type="checkbox" id="ovon" checked> overlay</label><span class="mut" id="ovn"></span></div>
 <div id="strip"></div><div class="mut" style="display:flex;justify-content:space-between"><span>0</span><span>turns · click: jump · double click: play the turn's clip</span><span id="len"></span></div>
-<canvas id="prog" width="768" height="90" style="width:768px;height:90px;background:#fff;border:1px solid var(--bd);border-radius:4px;margin-top:4px"></canvas>
-<div class="mut">System1's predicted progress while it executes (dashed: its stop threshold 0.95) · <span style="background:#fde3c8;padding:0 5px">shaded</span>: harness turns</div>
 <div id="tl"></div></div>
 <div class="panel" id="panel"></div></div></div>
 <div id="zoom"><img></div>
@@ -375,14 +373,17 @@ function s1Block(t){const x=t.exec||{},g=x.s1;
   <div><b>${esc(g.subgoal)}</b></div>
   <div>${ok?'<span class="g">S1 judged it done</span>':(g.stop==='budget'?'<span class="r2">S1 stopped at its budget</span>':esc(g.stop||''))}${g.progress!=null?' · progress <b>'+g.progress+'</b>':''} · ${g.steps} steps (budget ${g.budget}, est. length ${g.est_length})${g.holding?' · holding something':''}</div>
   ${(x.notes||[]).map(n=>`<div class="mut">• ${esc(n)}</div>`).join('')}
-  <canvas class="mini" width="560" height="70" style="width:560px;height:70px;margin-top:4px"></canvas></div></div>`}
+  <canvas class="mini" width="560" height="90" style="width:100%;height:90px;margin-top:4px;display:block"></canvas></div></div>`}
  if((x.motions||[]).length){h+=`<div class="box ex2"><div class="t">Execution · Harness (Astra's own calls)</div><pre>${x.motions.map(esc).join('\n')}</pre></div>`}
  return h}
-function mini(t){const c=document.querySelector('canvas.mini');const g=t.exec&&t.exec.s1;if(!c||!g)return;const x=c.getContext('2d'),W=c.width,H=c.height,P=g.curve;x.clearRect(0,0,W,H);
- x.strokeStyle='#bbb';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,H-4-0.95*(H-8));x.lineTo(W,H-4-0.95*(H-8));x.stroke();x.setLineDash([]);
- if(!P.length)return;const s0=P[0][0],s1=P[P.length-1][0];x.strokeStyle='#2f6fdb';x.lineWidth=2;x.beginPath();
- P.forEach((p,i)=>{const X=(p[0]-s0)/Math.max(1,s1-s0)*(W-6)+3,Y=H-4-p[1]*(H-8);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
- x.fillStyle='#666';x.font='10px system-ui';x.fillText('progress 0-1 over the step',4,10)}
+function mini(t,st){const c=document.querySelector('canvas.mini');const g=t&&t.exec&&t.exec.s1;if(!c||!g)return;if(c.clientWidth&&c.width!==c.clientWidth)c.width=c.clientWidth;const x=c.getContext('2d'),W=c.width,H=c.height,P=g.curve,y=p=>H-6-p*(H-16);x.clearRect(0,0,W,H);
+ x.strokeStyle='#bbb';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y(.95));x.lineTo(W,y(.95));x.stroke();x.setLineDash([]);
+ x.fillStyle='#666';x.font='10px system-ui';x.fillText("System1's predicted progress (dashed: stop at 0.95)",4,10);
+ if(!P.length)return;const s0=P[0][0],s1=P[P.length-1][0],X=s=>(s-s0)/Math.max(1,s1-s0)*(W-10)+5;
+ x.strokeStyle='#d7dde8';x.lineWidth=2;x.beginPath();P.forEach((p,i)=>{i?x.lineTo(X(p[0]),y(p[1])):x.moveTo(X(p[0]),y(p[1]))});x.stroke();
+ const upto=st==null?s1:st;let last=null;x.strokeStyle='#2f6fdb';x.lineWidth=2.4;x.beginPath();
+ P.forEach((p,i)=>{if(p[0]>upto)return;i?x.lineTo(X(p[0]),y(p[1])):x.moveTo(X(p[0]),y(p[1]));last=p});x.stroke();
+ if(last){x.fillStyle='#2f6fdb';x.beginPath();x.arc(X(last[0]),y(last[1]),4,0,7);x.fill();x.fillStyle='#222';x.fillText(last[1].toFixed(2),Math.min(W-28,X(last[0])+6),y(last[1])-6)}}
 function panel(i){const t=EP.turns[i];if(!t)return;const o=t.output||{};
  $('#panel').innerHTML=`<div class="ph"><span style="font-size:16px"><b>Turn ${t.n}</b> of ${EP.turns.length}</span>
   <span><span class="mut">steps ${t.step_before??''}→${t.step_after??''}${t.prompt_tokens?' · '+Math.round(t.prompt_tokens/1000)+'k tokens in':''}</span> <button id="pp">&laquo;</button><button id="nn">&raquo;</button></span></div>
@@ -391,15 +392,8 @@ function panel(i){const t=EP.turns[i];if(!t)return;const o=t.output||{};
    <div style="padding:2px 9px 0" class="mut">output (${esc(t.tool)} call, JSON):</div><pre class="json">${jsonHtml(o)}</pre></div>
   ${t.refused?`<div class="box"><div class="t" style="background:#fdecec;color:var(--bad)">not run</div><pre>${textHtml(t.result)}</pre></div>`:(t.tool==='python'?s1Block(t):'')}
   ${i===EP.turns.length-1&&t.result?`<div class="box in"><div class="t">result of this turn (the episode ended)</div><pre>${textHtml(t.result)}</pre></div>`:''}`;
- $('#pp').onclick=()=>jump(Math.max(0,CUR-1));$('#nn').onclick=()=>jump(Math.min(EP.turns.length-1,CUR+1));mini(t);
+ $('#pp').onclick=()=>jump(Math.max(0,CUR-1));$('#nn').onclick=()=>jump(Math.min(EP.turns.length-1,CUR+1));mini(t,t.step_before);
  document.querySelectorAll('img[data-z]').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').style.display='flex'})}
-function xOf(s){for(let i=0;i<EP.turns.length;i++){const t=EP.turns[i];if(!t.moved||t.step_before==null)continue;if(s>=t.step_before&&s<=t.step_after){const b=document.querySelector(`#strip .b[data-i="${i}"]`);if(!b)return null;return b.offsetLeft+(s-t.step_before)/Math.max(1,t.step_after-t.step_before)*b.offsetWidth}}return null}
-function prog(st){const c=$('#prog'),x=c.getContext('2d'),W=c.width,H=c.height,y=p=>H-6-p*(H-14);x.clearRect(0,0,W,H);
- EP.turns.forEach((t,i)=>{if(!t.moved)return;const ag=(t.executed_by||[]).includes('agent');if(!ag)return;const b=document.querySelector(`#strip .b[data-i="${i}"]`);if(b){x.fillStyle='#fde3c8';x.fillRect(b.offsetLeft,0,b.offsetWidth,H)}});
- x.strokeStyle='#999';x.setLineDash([4,3]);x.beginPath();x.moveTo(0,y(.95));x.lineTo(W,y(.95));x.stroke();x.setLineDash([]);
- x.strokeStyle='#2f6fdb';x.lineWidth=1.6;let last=null;x.beginPath();for(const [s,p,g] of EP.curve){const X=xOf(s);if(X==null){last=null;continue}const Y=y(p);if(last===g)x.lineTo(X,Y);else x.moveTo(X,Y);last=g}x.stroke();
- const X=xOf(st);if(X!=null){x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.moveTo(X,0);x.lineTo(X,H);x.stroke()}
- x.fillStyle='#666';x.font='10px system-ui';x.fillText('1',2,y(1)+3);x.fillText('0',2,y(0))}
 $('#zoom').onclick=()=>{$('#zoom').style.display='none'};
 function frameOf(s){let i=ST.findIndex(x=>x>=s);return i<0?ST.length-1:i}
 function seek(s){$('#vid').currentTime=(frameOf(s)+.5)/20}
@@ -420,7 +414,7 @@ function tick(){if(!EP)return;const v=$('#vid'),f=Math.min(ST.length-1,Math.max(
  if(!v.paused){const i=turnAt(s);if(i>=0)mark(i)}if(CLIP&&s>=CLIP.end){v.pause();CLIP=null}
  const b=document.querySelector(`#strip .b[data-i="${CUR}"]`),h=$('#head'),t=EP.turns[CUR];
  if(b&&h&&t){const sp=t.moved?Math.max(1,t.step_after-t.step_before):1,fr=t.moved?Math.min(1,Math.max(0,(s-t.step_before)/sp)):0;h.style.left=(b.offsetLeft+fr*b.offsetWidth)+'px'}
- $('#play').textContent=v.paused?'play':'pause';draw(f);prog(s);requestAnimationFrame(tick)}
+ $('#play').textContent=v.paused?'play':'pause';draw(f);mini(EP.turns[CUR],s);requestAnimationFrame(tick)}
 $('#play').onclick=()=>{const v=$('#vid');CLIP=null;v.paused?v.play():v.pause()};
 document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>{$('#vid').playbackRate=+b.dataset.r});
 load();
