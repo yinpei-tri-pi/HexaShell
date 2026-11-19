@@ -107,7 +107,7 @@ def test_s1_runs_and_hands_back():
     try:
         host = session.host
         assert host.labels_required and session.prompt_variant() == "s1"
-        assert "robot.s1()" in card.system_prompt("robocasa", "s1") and "Your reply: one turn" in card.system_prompt("robocasa", "s1")
+        assert "robot.s1(est_len=" in card.system_prompt("robocasa", "s1") and "Your reply: one turn" in card.system_prompt("robocasa", "s1")
         z0 = float(host._tcp()[2, 3])
         r = host.dispatch("s1", ("reach to the box",), {})
         assert isinstance(r, R.S1Run) and r.done and r.stop == "progress" and 5 < r.steps < 40, r
