@@ -1,45 +1,34 @@
 # OpenDrawer
 ## Judging
-- The drawer pulled well out, about half its depth or more; further is fine, no release needed.
-  Still running: not out far enough.
-- "left drawer" / "right drawer" = the top drawer right beside the base on that side, its bar
-  centred on its front, a little ahead (20 eps). Not the drawer or oven straight ahead, nor the
-  next drawer along.
+- Done when the drawer meant is pulled out about half its depth or more; it ends during the pull
+  (System1's first pull ended it in 21 of 23 successes), no release needed.
+- The drawer meant is the top drawer the base was parked right beside, on the side the
+  instruction names: its handle 0.2-0.35 m ahead of the base and 0.35-0.75 m to the side (23 of
+  23 successes). After System1's reach, check it went to that one, not one nearly ahead of the
+  base.
+- A drawer that came out half its depth or more and the episode still runs is the wrong drawer:
+  do not pull it further. Open the top drawer beside the base on the named side.
+
 ## Flow
-1. Free: `robot.measure(('left', (x, y)))` (the drawer's side) pointing at the bar: a horizontal
-   bar 0.11-0.21 m long (16 eps). Wider or flat = it grew into the front or the counter: point
-   again or use `robot.to_world` on the bar (5 eps). Call its centre bx, by, bz.
-2. Stand BESIDE the bar, not behind it: `robot.drive(to=(bx-0.27, by-0.42))` for a left drawer,
-   `by+0.42` for a right one: the bar 0.27 m ahead and 0.42 m to the side of the base (prior tool,
-   30/30); a short drive from the start pose, heading kept. Measure the bar again.
-3. Angles: contact point c = (bx+0.01, by, bz). For pitch p in 10, 20, 30 and roll r in 90, -90
-   (yaw 0), dry-run `robot.goto(c, ...)`; take the first that is reachable with no 'joint limit'
-   in its text (prior tool: pitch 5-10 in 46 of 50).
-4. Pre-grasp 13 cm back along the hand, fingers at 0.6: `robot.goto((c[0]-dx, by, bz+dz),
-   pitch=p, yaw=0, roll=r, grip=0.6)`, dx, dz = 0.13 cos p, 0.13 sin p (pitch 10: 0.128, 0.023)
-   (prior tool, 84 of 90 clear).
-5. Straight in: `robot.goto(c, pitch=p, yaw=0, roll=r)`. Ending 0-3 cm short with the fingertips
-   on the drawer front is normal (prior tool, 59 of 88). `robot.gripper('close')`; check holding.
-6. Pull with the base: `robot.drive(forward=-0.30)`, then `robot.drive(forward=-0.15)`. Success
-   came during the first or the second drive (12 eps).
-## Verified parameters
-- Pitch 0-10, roll +-90, the bar fully between the pads: held 1.2-1.6 cm, the gap did not shrink
-  in the pull (3 eps, all successes; there the bar was straight ahead, 0.49-0.62 m).
-- Pitch 45 from 0.62-0.67 m straight behind (the old recipe): 12-84 mm short, the open upper finger
-  on the front; of 19 first closes 7 empty, 4 slipped 10-14 steps into the pull, 8 held (20 eps).
-  Behind the bar pitch 0-20 was often out of reach (5 eps), at joint limits (prior tool).
+1. System1: reach, grasp, pull (table), from the start pose: 150-250 steps (20 eps).
+2. The pull let go with the drawer partway out (8 eps; the drawer meant in 3): do not give the
+   pull to System1 again (it let go again in 6 of 7 retries). Point at the bar where it is now
+   (`robot.to_world` on it in a side picture: it came nearer), reach it from 13 cm back along the
+   hand with the fingers at 0.6, close in place yourself (System1's re-grasps pushed it back
+   in, 5 eps), then pull with the base: `robot.drive(forward=-0.30)`, then `forward=-0.15`. It
+   held in 4 of 5 base pulls and ended it on both drawers meant (2 eps).
+3. Bar out of reach for that: `robot.drive(to=(bx - 0.27, by - 0.42))` for a drawer on the left,
+   `by + 0.42` on the right (bar 0.27 m ahead, 0.42 m to the side, heading kept); dry-run pitch
+   10, 20, 30 with roll 90 or -90, yaw 0, and take the first reachable (prior tool).
+
 ## Common failures and fixes
-- Closed fully: `robot.gripper(0.6)`, back to the pre-grasp, in again to c + 1.5 cm in x, close
-  (prior tool, 9 of 88 grasps). Never nudge the base forward onto the bar: 6 of 6 stayed empty
-  or slipped, 3 BLOCKED against the front (6 eps).
-- Slipped in the pull (the drive stops, 'slipped out'): open, `robot.goto(by=(-0.10, 0, 0))`,
-  measure the bar by pointing BEFORE moving (it is nearer now; aiming at its old place pushed the
-  drawer shut, 1 ep), stand at 0.27 / 0.42 again, repeat steps 3-6 (prior tool).
-- The side drive BLOCKED near the start (1 ep): back 0.25 m, sideways onto the stance line, then
-  forward (prior tool). Bar not in the start pictures: drive 0.30 m that way, look (prior tool).
-- Failures spent 500-575 steps on 7-12 re-approaches from behind at pitch 40-90 (8 eps): redo
-  steps 2-5 instead. No `robot.home()`: it cost 95-143 steps or was BLOCKED (4 eps).
+- `robot.home()` with the arm out at the drawer: 220 steps (1 ep; 95-143 or BLOCKED, prior
+  tool). Use a short `robot.goto(by=(-0.10, 0, 0))` back instead.
+- Closed fully on nothing: `robot.gripper(0.6)`, back 13 cm, in again 1.5 cm deeper, close.
+  Never nudge the base forward onto the bar (prior tool: 6 of 6 empty or slipped).
+- Searching along the counter for the named side (2 eps, 160-250 steps, both the wrong way): the
+  drawer meant is right beside the start pose, on one side or the other.
+
 ## Typical step costs
-- Horizon 750. Parts: side drive 25-40, pre-grasp 55-65, onto 20, close 12, pulls 25 + 15
-  (20 eps). The prior tool's whole attempt took 154-208 steps (prior tool, 40 of 50). A re-grasp
-  as above costs ~100: room for four; no surveys (untested).
+- Horizon 750. Successes 152-246 with System1 alone (20 eps), 491-590 after slips (3 eps). A
+  wrong drawer and then the right one fits if the switch comes before ~450 (untested).

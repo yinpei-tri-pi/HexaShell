@@ -1,0 +1,583 @@
+{
+ "task": "ReorganizeFrozenVegetables",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach for the corn",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the corn",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the corn out of the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the tupperware on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the corn to the tupperware on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the corn into the tupperware on the counter",
+   "who": "S1",
+   "why": "as part of 'lower the corn into the tupperware on the counter and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the corn",
+   "who": "S1",
+   "why": "as part of 'lower the corn into the tupperware on the counter and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the tupperware",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go back to the eggplant in the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the eggplant",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the eggplant': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the eggplant",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the eggplant out of the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go back to the tupperware on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the eggplant to the tupperware on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the eggplant into the tupperware on the counter",
+   "who": "S1",
+   "why": "as part of 'lower the eggplant into the tupperware on the counter and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the eggplant",
+   "who": "S1",
+   "why": "as part of 'lower the eggplant into the tupperware on the counter and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the tupperware",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the tupperware",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the tupperware': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the tupperware",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the tupperware",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go back to the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the tupperware to the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the tupperware into the freezer",
+   "who": "S1",
+   "why": "as part of 'lower the tupperware into the freezer and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the tupperware",
+   "who": "S1",
+   "why": "as part of 'lower the tupperware into the freezer and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the freezer",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

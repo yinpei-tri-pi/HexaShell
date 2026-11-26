@@ -211,6 +211,13 @@ class ArmServer:
                 "why": f"the arm is stretched almost straight now ({bend_words(bend)}): from there it gets stuck. "
                        "robot.home() first: it bends the elbow back"}
 
+    def _finish_grip(self, result: dict, grip) -> dict:
+        """A motion with ``grip`` ends once the fingers have finished moving (a short motion ends before them)."""
+        if grip is None or result.get("blocked") or result.get("stretched"):
+            return result
+        wait = self.robot.await_fingers()
+        return {**result, "steps": result["steps"] + wait, "grip_wait": wait} if wait else result
+
     def op_goto(self, pose, grip=None, dry_run: bool = False, check: bool = True, speed=None) -> dict:
         tool = np.asarray(pose, float)
         verdict = self._stretched_now() or (self._check(tool) if check else {"ok": True})
@@ -229,7 +236,7 @@ class ArmServer:
             return self._reply({"moved": False, "reach": verdict, "over": True})
         if grip is not None:
             self.robot.set_grip(float(grip))
-        result = self.robot.follow(path, start)
+        result = self._finish_grip(self.robot.follow(path, start), grip)
         return self._reply({"moved": True, "reach": verdict, **result, "at_limit": self.at_limit()})
 
     def op_arc(self, center, axis, angle, grip=None, dry_run: bool = False, speed=None) -> dict:
@@ -266,7 +273,7 @@ class ArmServer:
             return self._reply({"moved": False, "reach": verdict, "over": True, "end": end})
         if grip is not None:
             self.robot.set_grip(float(grip))
-        result = self.robot.follow(path, start)
+        result = self._finish_grip(self.robot.follow(path, start), grip)
         return self._reply({"moved": True, "reach": verdict, "end": end, **result, "at_limit": self.at_limit()})
 
     def op_push_arc(self, center, axis, angle, push, press=0.03, tilt=0.0, dry_run: bool = False) -> dict:

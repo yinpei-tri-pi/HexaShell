@@ -59,9 +59,13 @@ class CasaSession(ArmSession):
         self.split = P.split_of(info.get("split"))
         P.task_set(self.task)
         self.record_trajectory = False
+        self.perturb: dict | None = None
+        self.planner_fields = True
 
     def open_args(self) -> dict[str, Any]:
         args = {"task": self.task, "seed": self.seed, "split": self.split}
+        if self.perturb:
+            args["perturb"] = self.perturb
         if self.record_trajectory and self.rec is not None:
             args["record_dir"] = str(Path(self.rec.dir).resolve())
             args["record_size"] = int(self.record_size)
@@ -70,6 +74,12 @@ class CasaSession(ArmSession):
     def open(self, settings, rec, attach) -> None:
         mode = str(settings.s1 or "").strip().lower()
         self.record_size = int(settings.trajectory_size)
+        self.planner_fields = bool(settings.planner_fields)
+        shift, turn = float(settings.start_shift or 0.0), float(settings.start_turn or 0.0)
+        if shift < 0 or turn < 0:
+            raise ValueError("start_shift and start_turn are ranges: 0 or more (m, degrees)")
+        self.perturb = ({"shift": shift, "turn": turn, "salt": int(settings.start_salt or 0)}
+                        if shift > 0 or turn > 0 else None)
         self.record_trajectory = bool(settings.trajectory or settings.subgoal_labels
                                       or mode not in ("", "off", "no", "false", "0", "none"))
         super().open(settings, rec, attach)
@@ -89,16 +99,20 @@ class CasaSession(ArmSession):
 
     def tools(self) -> list[dict]:
         """With System1 or the subgoal labels on, every reply is a turn: thought, judge, subgoal, code."""
-        from ...runtime.episode import TOOLS, TURN_TOOLS
+        from ...runtime.episode import TOOLS, TURN_TOOLS, TURN_TOOLS_V0
 
-        return TURN_TOOLS if self.host is not None and self.host.labels_required else TOOLS
+        if self.host is None or not self.host.labels_required:
+            return TOOLS
+        return TURN_TOOLS if self.planner_fields or not self.host.s1_mode else TURN_TOOLS_V0
 
     def prompt_variant(self) -> str | None:
         """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``); with only the subgoal labels,
         the part on naming the steps (``*.labels.md``)."""
         if self.host is None:
             return None
-        return "s1" if self.host.s1_mode else ("labels" if self.host.labels_required else None)
+        if self.host.s1_mode:
+            return "s1" if self.planner_fields else "s1v0"  # s1v0: the part of 2026-11-19 (planner_fields=no)
+        return "labels" if self.host.labels_required else None
 
     # -- names -----------------------------------------------------------------------------------
     def record_name(self) -> str | None:
@@ -132,14 +146,14 @@ class CasaSession(ArmSession):
             # System1's plan of the task first: which steps it does; then the notes on doing a step by hand
             used["s1"] = host.s1_mode
             lines += ["", "## System1 on this task", "", S1_MODE_TEXT[host.s1_mode]]
-            text = skill(self.task, S1_SKILLS)
+            text = skill(self.task, S1_SKILLS) if settings.s1_skills else None
             if text:
                 # notes for us in the files (<!-- ... -->) are not for the model
                 text = re.sub(r"<!--.*?-->\s*", "", text, flags=re.S).strip()
             if text:
                 lines += ["", text]
                 used["s1_skill"] = True
-            hints = skill(self.task, S1_SKILLS / "hints")  # hand-written, from earlier episodes' failures
+            hints = skill(self.task, S1_SKILLS / "hints") if settings.s1_skills else None  # hand-written, from earlier episodes' failures
             if hints:
                 lines += ["", "Hints for this task (from earlier episodes):", "", hints]
                 used["s1_hints"] = True
@@ -159,7 +173,8 @@ class CasaSession(ArmSession):
         seed_set = P.seed_set(self.seed) if self.split == "pretrain50" else None
         return {"task": self.task, "seed": self.seed, "split": self.split, "task_set": P.task_set(self.task),
                 "seed_set": seed_set, "layout_id": f.get("layout_id"), "style_id": f.get("style_id"),
-                "instruction": self.instruction}
+                "instruction": self.instruction, **({"demo": f["demo"]} if f.get("demo") else {}),
+                **({"start_perturb": f["start_perturb"]} if f.get("start_perturb") else {})}
 
     # -- records ---------------------------------------------------------------------------------
     def row_extra(self, rest: np.ndarray) -> dict[str, Any]:

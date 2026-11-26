@@ -1,0 +1,744 @@
+{
+ "task": "HotDogSetup",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach to the hotdog bun",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the hotdog bun",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the hotdog bun",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the hotdog bun onto the plate",
+   "who": "S1",
+   "why": "as part of 'lower the hotdog bun onto the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the hotdog bun",
+   "who": "S1",
+   "why": "as part of 'lower the hotdog bun onto the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the condiment bottle on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the condiment bottle on the counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the condiment bottle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the condiment bottle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the condiment bottle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the condiment bottle next to the plate",
+   "who": "S1",
+   "why": "as part of 'lower the condiment bottle next to the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the condiment bottle next",
+   "who": "S1",
+   "why": "as part of 'lower the condiment bottle next to the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the fridge",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the fridge",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the right fridge door handle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the right fridge door open",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the left fridge door handle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the left fridge door open",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the sausage inside the fridge",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the sausage",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the sausage",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the plate on the dining table",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the sausage onto the plate",
+   "who": "S1",
+   "why": "as part of 'lower the sausage onto the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the sausage",
+   "who": "S1",
+   "why": "as part of 'lower the sausage onto the plate and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

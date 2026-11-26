@@ -1,0 +1,422 @@
+{
+ "task": "SetupWineGlasses",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach to the wine glass on the right",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the wine glass on the right': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the wine glass on the right",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the wine glass on the right': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the wine glass",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for a plate on the island counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to a plate on the island counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the wine glass next to the plate on the right",
+   "who": "S1",
+   "why": "as part of 'lower the wine glass next to the plate on the right and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the wine glass next",
+   "who": "S1",
+   "why": "as part of 'lower the wine glass next to the plate on the right and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the remaining wine glass on the main counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the remaining wine glass on the main counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the remaining wine glass",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the remaining wine glass': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the remaining wine glass",
+   "who": "S1",
+   "why": "as part of 'reach and grasp the remaining wine glass': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the wine glass",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the other plate on the island counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the other plate on the island counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the wine glass next to the plate on the left",
+   "who": "S1",
+   "why": "as part of 'lower the wine glass next to the plate on the left and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the wine glass next",
+   "who": "S1",
+   "why": "as part of 'lower the wine glass next to the plate on the right and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,468 @@
+{
+ "task": "SimmeringSauce",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach for the pan",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the pan",
+   "who": "S1",
+   "why": "7 of 7",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the pan",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the pan to the rear left burner",
+   "who": "S1",
+   "why": "as part of 'lift and carry the pan to the rear left burner': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the pan onto the rear left burner",
+   "who": "S1",
+   "why": "as part of 'lower the pan onto the rear left burner and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the pan",
+   "who": "S1",
+   "why": "5 of 5",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach for the onion",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the onion",
+   "who": "S1",
+   "why": "7 of 7",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the onion",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the onion to the pan",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the onion into the pan",
+   "who": "S1",
+   "why": "as part of 'lower the onion into the pan and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the onion",
+   "who": "S1",
+   "why": "5 of 5",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach for the tomato",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the tomato",
+   "who": "S1",
+   "why": "7 of 7",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the tomato",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the tomato to the pan",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the tomato into the pan",
+   "who": "S1",
+   "why": "as part of 'lower the tomato into the pan and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the tomato",
+   "who": "S1",
+   "why": "5 of 5",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach for the stove rear-left knob",
+   "who": "S1-ONCE",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "turn on the stove rear-left knob counterclockwise",
+   "who": "S1-ONCE",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

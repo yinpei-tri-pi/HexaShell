@@ -1,0 +1,100 @@
+{
+ "task": "CloseCabinet",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach to the right cabinet door",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the right cabinet door closed",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the left cabinet door",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "push the left cabinet door closed",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  }
+ ]
+}

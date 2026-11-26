@@ -1,0 +1,77 @@
+{
+ "task": "OpenOven",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach toward the oven door handle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the oven door handle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the oven door open",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  }
+ ]
+}

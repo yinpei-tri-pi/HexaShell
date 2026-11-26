@@ -12,6 +12,13 @@ Skills: about a page of plain advice per task, added to the task card when skill
   seeds 10-19. Some of them were reworded after a first RoboCasa test (what came from the simulator now said
   roughly); the test in the README ran with these skills. What came from the simulator or the task code is written
   only roughly, as what to do or to expect; counts such as "(7 eps)" are our own episodes.
+  Also 108 RoboCasa *pretrain* tasks next to the target tasks (the self-improvement loop's rollout tasks: every
+  pretrain atomic task, and the pretrain composite tasks of the 16 composite_unseen tasks' families). These were
+  written from each task's code, its two pilot episodes (generic card, `s1=first`, pretrain split) and the
+  target-task notes of the same family or fixture; their counts are those pilot episodes, or the sibling they
+  cite. In a paired A/B (5 pretrain seeds per task, with vs without these notes and their System1 tables) they
+  raised composite success from 80.6% to 87.5%; atomic tasks were unchanged at about 89%. The five that did worse
+  were revised from that A/B (counts marked "A/B").
 - `libero/<task>.md`: LIBERO-PRO (`--set skills=yes`), `<task>` as in the task list (`libero_goal_lan_t3` ...).
   Learned on init states 0-9 (the learning round, learn1 in the skills) and checked on init states 10-19 (the
   validation round, val1); only tasks that failed have one: 54 from the learning round's failures, 17 more from the

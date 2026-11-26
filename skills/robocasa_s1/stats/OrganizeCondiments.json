@@ -1,0 +1,422 @@
+{
+ "task": "OrganizeCondiments",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach towards the oil bottle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the oil bottle",
+   "who": "S1-CHECK",
+   "why": "5 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    1,
+    0
+   ]
+  },
+  {
+   "step": "lift the oil bottle",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the oil bottle to the cabinet",
+   "who": "S1",
+   "why": "as part of 'lift and carry the oil bottle to the cabinet': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the oil bottle in the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the cabinet",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    6,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach towards the pepper shaker",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the pepper shaker",
+   "who": "S1-CHECK",
+   "why": "5 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    1,
+    0
+   ]
+  },
+  {
+   "step": "lift the pepper shaker",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the pepper shaker to the cabinet",
+   "who": "S1",
+   "why": "as part of 'lift and carry the pepper shaker to the cabinet': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the pepper shaker in the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the cabinet",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    6,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach towards the condiment bottle",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the condiment bottle",
+   "who": "S1-CHECK",
+   "why": "5 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    5,
+    1,
+    0
+   ]
+  },
+  {
+   "step": "lift the condiment bottle",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the condiment bottle to the cabinet",
+   "who": "S1",
+   "why": "as part of 'lift and carry the condiment bottle to the cabinet': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the condiment bottle in the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the cabinet",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    6,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  }
+ ]
+}

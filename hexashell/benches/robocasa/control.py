@@ -47,6 +47,12 @@ BASE_MIN_SPEED = 1e-3
 
 
 class Robot(Arm):
+    #: RoboCasa's demonstrations (System1's training data) hold the gripper at +-1 and drive the base in mode +1 with
+    #: the arm's deltas 0: the harness's own steps do the same, so that they can train System1 as they are
+    HELD_GRIP_SIGN = True
+    #: a plain drive (not a turn about a point): mode +1, arm deltas 0 (the controller holds the arm on the base)
+    BASE_MODE_DRIVES = True
+
     """The arm, gripper and base of one episode.  Rebuild after every reset (it rebuilds the robot)."""
 
     ROW = 11  # ... and the base: x, y, heading
@@ -69,12 +75,15 @@ class Robot(Arm):
         super().__init__(sim, composite.part_controllers["right"], robot.gripper["right"], log=log)
         self.base = Base(sim, composite.part_controllers["base"])
 
-    def action(self, arm6: np.ndarray, grip: float, base=(0.0, 0.0, 0.0)) -> np.ndarray:
+    def action(self, arm6: np.ndarray, grip: float, base=(0.0, 0.0, 0.0), mode: float = -1.0) -> np.ndarray:
+        """The official 12-d action: [0:6] arm OSC deltas, [6] gripper, [7:10] base velocities, [10] torso, [11] mode
+        (+1: the arm controller keeps the arm's desired pose while the base moves, as the demonstrations drive;
+        -1: arm motion)."""
         out = np.zeros(12)
         out[0:6] = arm6
         out[6] = grip
         out[7:10] = base
-        out[11] = -1.0
+        out[11] = mode
         return out
 
     def row_extra(self) -> list[float]:
@@ -116,10 +125,12 @@ class Base:
         self.low, self.high = low, high
         self.mid, self.half = 0.5 * (high + low), 0.5 * (high - low)
         kind = type(controller).__name__
+        self.reversed = False
         if kind == "LegacyMobileBaseJointVelocityController":
-            if controller._check_forward_joint_reversed():
-                raise RuntimeError("base forward joint along y: not supported")
-            self.sense = 1.0  # joint velocity = R(theta) action
+            # the base of RoboCasa's recorded datasets (split demo restores their scene XML) is the older one, whose
+            # forward joint runs along y: the controller then swaps the action's x and y and turns it by -theta
+            self.reversed = bool(controller._check_forward_joint_reversed())
+            self.sense = 1.0  # joint velocity = R(theta) action (reversed: R(-theta) P action, P swapping x and y)
         elif kind == "MobileBaseJointVelocityController":
             self.sense = -1.0  # joint velocity = R(-theta) action
         else:
@@ -156,7 +167,10 @@ class Base:
         cmd[moving] += np.sign(cmd[moving]) * self.friction[moving]
         cmd = np.clip(cmd, self.low, self.high)
         norm = (cmd - self.mid) / self.half
-        xy = _rot2(self.sense * self._theta()).T @ norm[:2]
+        if self.reversed:
+            xy = (_rot2(self._theta()) @ norm[:2])[::-1]
+        else:
+            xy = _rot2(self.sense * self._theta()).T @ norm[:2]
         return np.array([xy[0], xy[1], norm[2]])
 
     def run(self, target: np.ndarray, robot: Robot, about: np.ndarray | None = None) -> dict:
@@ -198,7 +212,10 @@ class Base:
                 if _within(self.pose(), target):
                     break
                 velocity = BASE_SETTLE_GAIN * (final - q)
-            n, alive = robot.hold_step(base=self.action(velocity))
+            if about is None and getattr(robot, "BASE_MODE_DRIVES", False):
+                n, alive = robot.hold_step(arm6=np.zeros(6), base=self.action(velocity), mode=1.0)
+            else:
+                n, alive = robot.hold_step(base=self.action(velocity))
             steps += n
             if robot.gave_way:
                 # the arm pressed on something with the elbow far out (see arm.STRAIN), or the elbow

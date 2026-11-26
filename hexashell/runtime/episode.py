@@ -61,7 +61,53 @@ TOOLS = [
 #: the python tool when every reply is a turn of a planner (RoboCasa with System1 or subgoal labels): what the last
 #: step did and why (thought), how it went (judge, as System2's), the one step this reply serves (subgoal), the cell
 JUDGE_VALUES = ("task_begin", "subgoal_complete", "subgoal_incomplete", "subgoal_failed", "task_finish")
+#: what a planner turn records (cells.jsonl, the host's judge events): milestone / milestones / planner_reasoning are
+#: the training text of a planner model (System2), next to the model's own thought
+TURN_FIELDS = ("thought", "judge", "subgoal", "milestone", "milestones", "planner_reasoning")
 TURN_TOOLS = [
+    {"type": "function", "function": {
+        "name": "python",
+        "description": ("One turn: say what the step just executed did and why the next step follows (thought), judge "
+                        "that step (judge), name the one step this turn serves (subgoal) and its milestone (milestone; "
+                        "the list in milestones), describe it for a planner model in training (planner_reasoning), and "
+                        "give the Python code that does it (code; `robot`, `np` and `math` are defined; variables stay "
+                        "between turns). Returns what the code printed and any error; pictures from robot.look() follow "
+                        "the result."),
+        "parameters": {"type": "object", "properties": {
+            "thought": {"type": "string", "description": ("For your own work on the task: 1-3 sentences - what the "
+                                                          "last step did, from the pictures and results; why the next "
+                                                          "step follows; and, where System1 is on, why System1 or your "
+                                                          "own calls execute it.")},
+            "milestone": {"type": "string", "description": ("The milestone of the task this step belongs to, as "
+                                                            "'M<n>: <what it achieves>', e.g. 'M2: place the first bowl "
+                                                            "in front of a stool'.")},
+            "milestones": {"type": "string", "description": ("The task's milestones in order, one per line ('M1: ...'): "
+                                                             "on the first turn, and again whenever you change them; "
+                                                             "empty otherwise.")},
+            "planner_reasoning": {"type": "string", "description": (
+                "Not for your work: training text for a smaller planner model that will see only the task, the steps so "
+                "far, the last step's video and the current pictures. 2-4 plain, descriptive sentences: what the last step "
+                "did and what the scene shows now, what is left of the task, the next step, and why the model or the "
+                "expert should execute it (in this text System1 is 'the model' and you are 'the expert': your own calls). When the milestone starts or changes, say why: on the "
+                "first turn how the task breaks into the milestones and in which order; when one is done, what shows "
+                "it done and which comes next and why. No tool names, code, coordinates or measurements.")},
+            "judge": {"type": ["string", "null"], "enum": list(JUDGE_VALUES) + [None],
+                      "description": ("How the step executed in your previous turn went: task_begin (first turn), "
+                                      "subgoal_complete, subgoal_incomplete (partway: this turn's subgoal is 'continue "
+                                      "to <that step>'), subgoal_failed (fell short: '<that step> again' or another "
+                                      "recovery), task_finish (the task is done: the episode ends, code is not run); "
+                                      "null when the previous turn moved nothing.")},
+            "subgoal": {"type": "string", "description": ("The one step this turn serves, in System1's words (one "
+                                                          "fine-grained motion), e.g. 'grasp the kettle'. Every motion "
+                                                          "in the code serves it; robot.s1() executes it.")},
+            "code": {"type": "string", "description": "Python code to run."}},
+            "required": ["thought", "judge", "subgoal", "milestone", "planner_reasoning", "code"]}}},
+    TOOLS[1],
+]
+
+#: the turn of 2026-11-19 (thought, judge, subgoal, code; no milestone / planner_reasoning), with the system prompt's
+#: part of then (prompts/robocasa/07_s1.s1v0.md): ``planner_fields=no``, for an A/B of the planner fields
+TURN_TOOLS_V0 = [
     {"type": "function", "function": {
         "name": "python",
         "description": ("One turn: say what the step just executed did and why the next step follows (thought), judge "
@@ -142,6 +188,20 @@ class Settings:
     #: openpi websocket server
     s1: str = "off"
     s1_url: str = "ws://127.0.0.1:8060"
+    #: RoboCasa: with s1 on, put System1's step table and hints for the task (skills/robocasa_s1/<Task>.md,
+    #: hints/<Task>.md) on the card; off with skills off gives the generic card (no task-specific text)
+    s1_skills: bool = True
+    #: RoboCasa: start perturbation (a data augmentation): after the episode's start (a recorded one with split demo),
+    #: move the base forward and sideways each by up to start_shift m and turn it by up to start_turn degrees
+    #: (uniform, drawn from the task, the seed and start_salt; a draw that brings the robot into the kitchen is drawn
+    #: again); 0: the start as it is
+    start_shift: float = 0.0
+    start_turn: float = 0.0
+    start_salt: int = 0
+    #: RoboCasa with System1: the turn's planner fields (milestone, milestones, planner_reasoning: System2's training
+    #: text) and the prompt's part on them; no: the turn and the prompt part of 2026-11-19 (TURN_TOOLS_V0,
+    #: 07_s1.s1v0.md), for an A/B of whether they cost Astra performance
+    planner_fields: bool = True
     #: RoboCasa: every motion says which step it serves (subgoal=..., kept until changed), for System1's training
     #: data; on whenever s1 is
     subgoal_labels: bool = False
@@ -350,7 +410,7 @@ class Episode:
             code = args.get("code")
             meta = None
             if any(k in args for k in ("thought", "judge", "subgoal")):
-                meta = {"thought": args.get("thought"), "judge": args.get("judge"), "subgoal": args.get("subgoal")}
+                meta = {k: args.get(k) for k in TURN_FIELDS}
                 if str(meta["judge"] or "").strip().lower() == "task_finish":
                     self.finish = {"status": "task_finish", "summary": str(meta.get("thought") or "")}
                     self.rec.event({"kind": "finish", **self.finish, "turn": self.turns})
@@ -372,7 +432,7 @@ class Episode:
         session = self.session
         before = session.step
         refused = session.cell_started(number, meta)
-        turn = {} if meta is None else {k: meta.get(k) for k in ("thought", "judge", "subgoal")}
+        turn = {} if meta is None else {k: meta.get(k) for k in TURN_FIELDS if meta.get(k) is not None}
         if refused:
             # the turn is not run (nothing moved); the model hears why
             self.rec.cell(number, code, {"output": "", "error": refused, "stopped": False, "restarted": False,

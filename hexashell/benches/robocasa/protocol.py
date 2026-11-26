@@ -5,6 +5,10 @@ Two splits (sets of kitchens), both of RoboCasa's pretraining scenes with the pr
 - ``pretrain``: RoboCasa's own evaluation split, as ``create_env(split="pretrain")`` builds it:
   layouts and styles 11-60, the seed drawing the kitchen (a kitchen in which the task cannot be
   built is drawn again by RoboCasa).
+- ``demo``: the recorded episodes of RoboCasa's pretrain-split datasets. Seed ``n`` starts the task's ``n``-th
+  recorded episode (in the order of its ``index.json``) exactly as it was recorded: RoboCasa's ``reset_to`` with the
+  episode's first state, scene XML and episode meta, read from ``$HEXASHELL_ROBOCASA_DEMOS/<Task>/`` (written by the
+  self-improvement loop's ``scripts/extract_sim_states.py``). Only the datasets' own kitchens and scenes are used.
 - ``pretrain50`` (the default): 50 fixed kitchens (layout, style).  Seed ``s`` builds kitchen
   ``PRETRAIN50[s % 50]``; seeds 0-9 are for learning (debugging, skills), 10-19 for validation, 20-49
   for the test.  A kitchen in which RoboCasa cannot build a task is replaced by the next kitchen of the
@@ -12,7 +16,10 @@ Two splits (sets of kitchens), both of RoboCasa's pretraining scenes with the pr
 
 The tasks are RoboCasa's 50 target tasks: 18 atomic (seen), 16 composite seen, 16 composite unseen,
 each with its official horizon (20 Hz control steps).  The episode ends at the first step at which
-``env._check_success()`` holds, or at the horizon.
+``env._check_success()`` holds, or at the horizon.  For data collection (the self-improvement loop's
+rollouts) the other tasks of RoboCasa's pretraining set ``pretrain300`` are known too, as the task sets
+``pretrain_atomic`` and ``pretrain_composite`` with RoboCasa's own horizons (``pretrain_tasks.json``,
+read from ``robocasa.utils.dataset_registry``); the 34 target tasks among them keep their target set.
 
 Pure Python: both the episode side and the simulator server import it.
 """
@@ -50,11 +57,35 @@ TASKS: dict[str, tuple[tuple[str, int], ...]] = {
         ("WaffleReheat", 4050), ("WashFruitColander", 3150), ("WeighIngredients", 3000),
     ),
 }
+#: the 50 target tasks' sets, the ones the evaluation protocol is about
+TARGET_SETS = tuple(TASKS)
+
+
+def _pretrain_tasks() -> dict[str, tuple[tuple[str, int], ...]]:
+    """RoboCasa's pretraining tasks that are not target tasks, by kind (pretrain_tasks.json)."""
+    import json
+    from pathlib import Path
+
+    target = {task for tasks in TASKS.values() for task, _ in tasks}
+    try:
+        table = json.loads(Path(__file__).with_name("pretrain_tasks.json").read_text())["tasks"]
+    except (OSError, ValueError, KeyError):
+        return {}
+    out: dict[str, list[tuple[str, int]]] = {"pretrain_atomic": [], "pretrain_composite": []}
+    for task, info in sorted(table.items()):
+        if task not in target:
+            out[f"pretrain_{info['kind']}"].append((task, int(info["horizon"])))
+    return {name: tuple(tasks) for name, tasks in out.items()}
+
+
+TASKS.update(_pretrain_tasks())
 HORIZON = {task: steps for tasks in TASKS.values() for task, steps in tasks}
 TASK_SET = {task: name for name, tasks in TASKS.items() for task, _ in tasks}
 
 #: the splits; the first is the default
-SPLITS = ("pretrain50", "pretrain")
+SPLITS = ("pretrain50", "pretrain", "demo")
+#: split demo: the folder of the recorded episodes' first states (<Task>/index.json, <Task>/<id>.npz)
+DEMOS_ENV = "HEXASHELL_ROBOCASA_DEMOS"
 #: robocasa's scene registry id of the pretraining kitchens (layouts and styles 11-60), as create_env uses it
 PRETRAIN_SCENES = -2
 #: the 50 kitchens (layout id, style id) of split pretrain50
@@ -80,7 +111,8 @@ UNBUILDABLE: dict[str, tuple[tuple[int, ...], ...]] = {
 }
 
 #: replies of the model per episode, by task set (the step budget is the official horizon)
-REPLIES = {"atomic_seen": 40, "composite_seen": 100, "composite_unseen": 100}
+REPLIES = {"atomic_seen": 40, "composite_seen": 100, "composite_unseen": 100, "pretrain_atomic": 40,
+           "pretrain_composite": 100}
 #: wall-clock budget of an episode (s)
 EPISODE_S = 7200.0
 
@@ -89,7 +121,7 @@ def task_set(task: str) -> str:
     try:
         return TASK_SET[task]
     except KeyError:
-        raise ValueError(f"{task!r} is not one of RoboCasa's 50 target tasks") from None
+        raise ValueError(f"{task!r} is not one of RoboCasa's 50 target tasks nor of its pretrain300 tasks") from None
 
 
 def split_of(split: str | None) -> str:

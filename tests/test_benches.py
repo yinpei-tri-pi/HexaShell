@@ -277,10 +277,14 @@ def test_warm_server():
 def test_protocol_sets_and_kitchens():
     sets = {name: [t for t, _ in tasks] for name, tasks in P.TASKS.items()}
     assert [len(sets[k]) for k in ("atomic_seen", "composite_seen", "composite_unseen")] == [18, 16, 16]
-    assert len(P.HORIZON) == 50 and len(set(P.PRETRAIN50)) == 50
+    assert sum(len(sets[k]) for k in P.TARGET_SETS) == 50 and len(set(P.PRETRAIN50)) == 50
     assert P.task_set("CloseFridge") == "atomic_seen" and P.task_set("ArrangeTea") == "composite_unseen"
     with raises(ValueError):
         P.task_set("MakeCoffeeTwice")
+    # data collection: RoboCasa's pretrain300 tasks, the 34 target tasks among them keeping their set
+    assert len(sets["pretrain_atomic"]) + len(sets["pretrain_composite"]) == 300 - 34
+    assert P.task_set("AddSweetener") == "pretrain_composite" and P.HORIZON["AddSweetener"] > 0
+    assert set(P.REPLIES) == set(P.TASKS)
     assert [P.seed_set(s) for s in (0, 9, 10, 19, 20, 49, 50)] == ["learn", "learn", "val", "val", "test", "test",
                                                                    "learn"]
     for seed in range(50):
@@ -1318,6 +1322,16 @@ def test_casa_card():
         assert "\n## Notes for this task\n\n# PickPlaceCounterToCabinet\n" in text
         plain, used = session.card(Settings(skills=False))
         assert "Notes for this task" not in plain and not used["skill"] and plain.strip() in text
+        # with System1 on: its step table (skills/robocasa_s1) unless s1_skills is off (the generic card)
+        session.host.s1_mode = "first"
+        try:
+            table, used = session.card(Settings(skills=True))
+            assert used["s1_skill"] and "| # | step | who |" in table and "Notes for this task: what counts" in table
+            generic, used = session.card(Settings(skills=False, s1_skills=False))
+            assert "## System1 on this task" in generic and "| # | step | who |" not in generic
+            assert "s1_skill" not in used and "s1_hints" not in used and not used["skill"]
+        finally:
+            session.host.s1_mode = ""
         assert [c for c, _ in session.start_pictures()] == ["left", "right", "wrist"]
         assert session.prompt_folder() == "robocasa" and session.record_name() == "PickPlaceCounterToCabinet_s0"
         fields = session.result_fields({})
@@ -2584,3 +2598,56 @@ if __name__ == "__main__":
             print(f"FAIL  {name}: {type(exc).__name__}: {exc}")
             traceback.print_exc()
     sys.exit(1 if failed else 0)
+
+
+def test_casa_start_perturbation_settings():
+    """start_shift / start_turn (a data augmentation) go to the simulator's open and into the record; off by default."""
+    import fakes_casa as F
+
+    for settings, want in ((Settings(sam3_url=""), None),
+                           (Settings(sam3_url="", start_shift=0.1, start_turn=15.0, start_salt=2),
+                            {"shift": 0.1, "turn": 15.0, "salt": 2})):
+        out = Path(tempfile.mkdtemp(prefix="hexashell-robocasa-"))
+        session = F.FakeCasaSession(sam3=False, kitchen=F.FakeKitchen(size=256))
+        rec = Records(out, session.info, name=session.record_name())
+        session.open(settings, rec, lambda *a: None)
+        try:
+            assert session.kitchen.open_args.get("perturb") == want
+            fields = session.result_fields({})
+            assert ("start_perturb" in fields) == (want is not None)
+            if want:
+                assert fields["start_perturb"]["turn_deg"] == 4.0 and fields["start_perturb"]["shift"] == 0.1
+        finally:
+            session.close()
+    session = F.FakeCasaSession(sam3=False, kitchen=F.FakeKitchen(size=256))
+    with raises(ValueError, "start_shift and start_turn are ranges"):
+        session.open(Settings(sam3_url="", start_shift=-0.1), Records(Path(tempfile.mkdtemp()), session.info), lambda *a: None)
+
+
+def test_casa_demo_split(tmp_path):
+    """split demo: seed n = the task's n-th recorded episode, read from $HEXASHELL_ROBOCASA_DEMOS/<Task>/."""
+    import gzip
+
+    from hexashell.benches.robocasa import protocol as P
+    from hexashell.benches.robocasa import sim as S
+
+    assert P.split_of("demo") == "demo"
+    task = tmp_path / "CloseDrawer"
+    task.mkdir()
+    rows = []
+    for k in range(2):
+        ep = f"20250819_episode_{k:06d}"
+        np.savez_compressed(task / f"{ep}.npz", state=np.arange(5.0) + k,
+                            model_xml_gz=np.frombuffer(gzip.compress(b"<mujoco/>"), np.uint8),
+                            ep_meta=np.frombuffer(json.dumps({"lang": "close it"}).encode(), np.uint8), n_frames=9)
+        rows.append({"id": ep, "layout_id": 11, "style_id": 12, "lang": "close it", "source": f"x/{ep}"})
+    (task / "index.json").write_text(json.dumps({"task": "CloseDrawer", "episodes": rows}))
+    demos = S.Demos("CloseDrawer", str(tmp_path))
+    d = demos.load(1)
+    assert len(demos) == 2 and d["id"] == "20250819_episode_000001" and d["model"] == "<mujoco/>"
+    assert d["state"].tolist() == [1.0, 2.0, 3.0, 4.0, 5.0] and json.loads(d["ep_meta"])["lang"] == "close it"
+    assert d["n_frames"] == 9 and d["source"] == "x/20250819_episode_000001"
+    with raises(ValueError, "not one of the 2 recorded episodes"):
+        demos.load(2)
+    with raises(ValueError, "no recorded episodes of OpenDrawer"):
+        S.Demos("OpenDrawer", str(tmp_path))

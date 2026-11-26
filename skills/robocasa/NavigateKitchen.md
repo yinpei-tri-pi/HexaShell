@@ -1,45 +1,39 @@
 # NavigateKitchen
 ## Judging
-- Done when the base stands close to the goal pose and faces about its way (both within a short
-  step); it ends the moment that holds, even mid-drive (8 eps). Only the base counts.
-- The goal squarely faces the floor fixture under or around the named one (counter, stove, tall
-  cabinet, fridge), opposite the NAMED fixture's centre, about as close to that fixture's front as
-  you start to yours (a little farther for a fridge or tall tower).
-- "shelves" = open wall shelving above a counter; "stove" = a range or a cooktop; a "range hood"
-  or a microwave hung over the stove: the stove below it. It is the only one of its kind, away
-  from the start counter; goals lay up to ~4 m away (prior tool).
+- Done when the base stands in front of the named fixture, facing it squarely; it ends the
+  moment that holds, even mid-drive. Only the base counts. In our successes the base's centre
+  ended 0.5-0.8 m from the fixture's centre, 0.7-0.9 m for a fridge, 0.4-0.6 m for a stand
+  mixer (25 eps); Flow 4 gives the pose.
+- The named kind is the only one in the kitchen. "stove" = a range or a cooktop; a hood or a
+  microwave hung over the stove: the stove below it. Goals lay up to ~5 m away.
+
 ## Flow
-1. Read the start pictures (no steps). `robot.drive(forward=-0.5)` (35 steps), then turn in place,
-   `robot.drive(turn=90)` or -90, toward more kitchen (untested), and look; more 90-degree turns
-   there were clear (prior tool, 27 of 50 backed first; 2 backings BLOCKED after 17-29 steps).
-2. Name it by its look before measuring: a toaster oven was taken for the microwave and for the
-   toaster (2 eps). Toaster oven: a glass door, round knobs down one side (2 eps). Microwave: a
-   dark window door, a keypad strip, no knobs; built into a tall cabinet (1 ep) or hung over the
-   stove, only its underside at the top of the picture (prior tool). Toaster: small, slots on
-   top, no door; small ones hide in corners past a fridge or tall cabinet (prior tool).
-3. `robot.measure` it in two views; `robot.to_world` two points on the front edge of the floor
-   fixture under it: the front line and the heading facing it (8 eps).
-4. Goal = opposite the MEASURED centre of the named fixture, 0.25 m out from that front line
-   (0.35 m for a fridge, 1 ep), heading facing the line; success fired on the way (7 eps).
-5. One `robot.drive(to=(x, y), heading=h)` when no counter or island lies on the straight line
-   (prior tool, 46/50; 1 ep); else a straight leg down the open aisle first, then `to=` (7 eps).
-## Verified parameters
-- Turns of 90 degrees 36-42 steps; straight legs ~55 steps per metre; `drive(to=...)` with a
-  heading over ~3 m 156; final `to=` of 0.2-0.5 m 15-51 (9 eps).
-- Goals 0.24-0.30 m out from the counter's front edge succeeded (3 eps); the prior tool stood
-  about a quarter metre from the cabinet face below the edge, fridges too (prior tool, 46/50).
-- Wall shelves: `robot.measure` gave a centre 1.45 m high, 0.68 m wide; a 0.35 m width saw only
-  part of them (1 ep); the base ended ~0.6 m short of that centre (1 ep).
+1. Read the start pictures (no steps). Name it by its look before measuring: a toaster oven
+   (glass door, round knobs) is not the microwave (dark window, keypad, no knobs; built into a
+   tall cabinet or hung over the stove) - taken for it, it cost the episode (2 eps). Toaster:
+   small, slots on top, no door.
+2. In view: `robot.measure` it in two views; no `search`. Clear floor to it: System1 `go to the
+   <fixture>` (14 of 25 successes by System1 alone, 83-232 steps). Across an island, or 3 m+:
+   drive yourself from the start - one leg down the open aisle past the island's end, then
+   `robot.drive(to=(x, y), heading=h)` to the goal. There System1's search and go turned away
+   or back (2 eps, 120-145 steps), and both ran out of steps in the last metre.
+3. Not in view: one System1 `search for the <fixture>`. Still not seen: no `continue to search`
+   (10 of 11 times the fixture was found by hand after it anyway). Look yourself the ways not
+   seen yet, behind included: `robot.drive(turn=90)`, `turn=-90`, `turn=180` (~40 steps per 90
+   degrees); a turn BLOCKED beside a counter: 0.3 m sideways away from it first (5 eps). Both
+   misses (2 eps) had the fixture behind the start or on the side System1 had not turned to.
+   Then drive 1-2 m down the open aisle toward unseen counters and look again.
+4. Goal: two `robot.to_world` points on the front edge of the counter (or fridge) under it give
+   its line; the base 0.25 m (fridge 0.35 m) out from it, opposite the MEASURED centre F,
+   heading facing the line (prior tool, 46 of 50; 3 eps). One `robot.drive(to=...,
+   heading=...)` when no counter or island lies on the straight line; else an aisle leg first.
+
 ## Common failures and fixes
-- Look-alike: the drive to 0.25 m from a toaster oven taken for the microwave ended with no
-  success; 9 more replies of nudges around it used the rest (1 ep). At a goal computed as above
-  with no success the fixture is wrong: identify again and look elsewhere, no nudging (untested).
-- Not in view: six 90-degree turns at two spots cost 252 of 450 steps; the toaster, in a corner
-  past a fridge, was never found (1 ep). After one look each way, drive 1-2 m down the open aisle
-  toward unseen counters and look again (prior tool: found it so in 2 of 4).
-- Shelves: 1 of 3 succeeded; 6 base views and ~200 steps of wrist looks found only wall cabinets
-  (1 ep). Look at the upper part of each wall first; tilt the wrist up after that (untested).
-- Turns beside a counter BLOCKED (8 eps); 0.3 m sideways away from it first freed them (5 eps).
+- At the right fixture, 6 nudges of 0.2-0.5 m around a stand mixer never ended it (1 ep, 120
+  steps): after two poses as in 4, check the fixture's identity again instead of nudging.
+- Wall shelves: look at the upper part of each wall first, then tilt the wrist up (prior tool).
+
 ## Typical step costs
-- Horizon 450. Successes 165-376 (16 eps); legs ~55 steps per metre; final `to=` 15-105. The
-  opening above 77, 119 with a second turn; whole runs 94-447, median 212 (prior tool, 46/50).
+- Horizon 450. Successes 83-446: 83-366 when System1's first search showed it (18 eps),
+  254-446 after a search by hand (7 eps). Turns of 90 degrees 36-42 steps; legs ~55 steps per
+  metre; a final `to=` of 0.2-0.5 m 15-51.

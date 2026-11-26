@@ -1,0 +1,606 @@
+{
+ "task": "SeasoningSpiceSetup",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach to the right cabinet door handle",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the right cabinet door handle",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the right cabinet door open",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the left cabinet door handle",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the left cabinet door handle",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "pull the left cabinet door open",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the condiment bottle",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the condiment bottle",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the condiment bottle out of the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    1
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "step": "carry the condiment bottle to the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the condiment bottle",
+   "who": "S1",
+   "why": "as part of 'lower and release the condiment bottle': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the condiment bottle",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the ketchup in the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the ketchup in the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "reach to the ketchup",
+   "who": "S1",
+   "why": "4 of 4",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the ketchup",
+   "who": "S1",
+   "why": "6 of 6",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    6,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the ketchup out of the cabinet",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "search for the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "go to the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    1
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "step": "carry the ketchup to the dining counter",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the ketchup",
+   "who": "S1",
+   "why": "as part of 'lower and release the ketchup': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the ketchup",
+   "who": "S1",
+   "why": "3 of 3",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

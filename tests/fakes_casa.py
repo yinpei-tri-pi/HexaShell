@@ -212,10 +212,15 @@ class FakeKitchen:
         self.ops.append(op)
         if op == "open":
             self.reset()
+            self.open_args = dict(args)
+            extra = {}
+            if args.get("perturb"):  # as CasaSim.perturb_start reports a draw
+                extra["start_perturb"] = {"forward_m": 0.03, "side_m": -0.02, "turn_deg": 4.0, "draws": 1,
+                                          **args["perturb"]}
             return {"facts": {"task": args["task"], "seed": args["seed"], "task_set": P.task_set(args["task"]),
                               "seed_set": P.seed_set(args["seed"]), "layout_id": 7, "style_id": 9, "kitchen": [7, 9],
                               "instruction": "pick up the red box from the counter", "horizon": self.horizon,
-                              "step_s": P.STEP_S},
+                              "step_s": P.STEP_S, **extra},
                     "start": self.proprio(), "seconds": 0.01, "base_controller": "fake", "level": self.level}
         method = getattr(self, "op_" + op, None)
         if method is None:
@@ -526,7 +531,7 @@ class FakeKitchen:
             self._set_grip(0.0 if a[6] > 0 else 1.0)
         rows = []
         alive = self._tick(rows)
-        return self._reply({"alive": alive, "raw16": self.raw16(), "success": self.success}, rows)
+        return self._reply({"alive": alive, "raw16": self.raw16(), "success": self.success, "level": self.level}, rows)
 
     def op_s1_end(self) -> dict:
         return self._reply({"level": self.level, "width": self.width, "at_limit": []}, [])

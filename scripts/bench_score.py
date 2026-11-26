@@ -51,8 +51,8 @@ def casa_score(best):
     seeds = sorted({int(s) for _, s in rows if s is not None})
     lines = [f"  RoboCasa, split {', '.join(splits)}, seeds {seeds[0]}-{seeds[-1]}" if seeds else "  RoboCasa"]
     weighted, complete = 0.0, True
-    for name, members in casa.TASKS.items():
-        names = [t for t, _ in members]
+    for name in casa.TARGET_SETS:  # the official score: the 50 target tasks only
+        names = [t for t, _ in casa.TASKS[name]]
         done = [t for t in names if t in tasks]
         ok = sum(sum(tasks[t]) for t in done)
         n = sum(len(tasks[t]) for t in done)
@@ -61,7 +61,7 @@ def casa_score(best):
         complete &= len(done) == len(names)
         weighted += len(names) * rate
         lines.append(f"    {name:17} {ok:4}/{n:<4} {100 * rate:5.1f} %   ({len(done)}/{len(names)} tasks)")
-    total = sum(len(m) for m in casa.TASKS.values())
+    total = sum(len(casa.TASKS[name]) for name in casa.TARGET_SETS)
     lines.append(f"    weighted (18/16/16): {100 * weighted / total:.1f}" + ("" if complete else "   (incomplete: each set's rate over the tasks run)"))
     return lines
 

@@ -33,14 +33,14 @@ class Server(ArmServer):
         self.label_by = "agent"
 
     def open(self, task: str, seed: int, size: int = 512, split: str = "pretrain50", record_dir: str | None = None,
-             record_size: int = 256) -> dict:
+             record_size: int = 256, perturb: dict | None = None) -> dict:
         t0 = time.time()
         self._end_trajectory()
         if self.sim is None or self.sim.task != task or self.sim.size != int(size) or self.sim.split != split:
             if self.sim is not None:
                 self.sim.close()
             self.sim = S.CasaSim(task, size=int(size), split=split)
-        facts = self.sim.reset(int(seed))
+        facts = self.sim.reset(int(seed), perturb=perturb)
         self.robot = control.Robot(self.sim)
         tcp = self.sim.tcp()
         bx, by, byaw = self.sim.base()
@@ -54,6 +54,7 @@ class Server(ArmServer):
 
             self.sim.trajectory = S.Trajectory(Path(record_dir) / "trajectory",
                                                size=max(64, min(int(record_size), self.sim.size)))
+            self.sim.trajectory.write_scene(self.sim.env)
         return {"facts": facts, "start": self.sim.proprio(), "seconds": round(time.time() - t0, 2),
                 "base_controller": self.robot.base.kind, "level": self.robot.level()}
 
@@ -108,15 +109,22 @@ class Server(ArmServer):
             a[0:6] = 0.0
         alive = self.sim.step(a)
         self.robot._record()
-        return self._reply({"alive": bool(alive), "raw16": self.sim.raw16(), "success": self.sim.success})
+        self.s1_grip_sign = 1.0 if a[6] > 0.0 else -1.0
+        return self._reply({"alive": bool(alive), "raw16": self.sim.raw16(), "success": self.sim.success,
+                            "level": self.robot.level()})
 
     def op_s1_end(self) -> dict:
-        """After System1's steps: the arm holds where they left it, the gripper keeps its last command."""
+        """After System1's steps: the arm holds where they left it, the gripper keeps its last command - fully
+        closed or open by the sign System1 last sent (the level moves 0.2 a step: a run stopped while it was on
+        its way must not leave the fingers half closed)."""
         robot = self.robot
         robot.integral[:] = 0.0
         _, robot.hold = robot.site_now()
         robot.came_from = self.sim.arm_joints()
-        robot.grip_goal = float(np.clip(round(robot.level() / A.GRIP_STEP) * A.GRIP_STEP, -1.0, 1.0))
+        sign = getattr(self, "s1_grip_sign", None)
+        robot.grip_goal = sign if sign is not None else float(
+            np.clip(round(robot.level() / A.GRIP_STEP) * A.GRIP_STEP, -1.0, 1.0))
+        self.s1_grip_sign = None
         robot.count_anew()
         return self._reply({"level": robot.grip_goal, "width": self.sim.finger_width(), "at_limit": self.at_limit()})
 

@@ -1,0 +1,169 @@
+{
+ "task": "PickPlaceCounterToToasterOven",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach toward the hotdog bun",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "grasp the hotdog bun",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lift the hotdog bun",
+   "who": "S1",
+   "why": "as part of 'lift and carry the hotdog bun to the rack of the toaster oven': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "carry the hotdog bun to the rack of the toaster oven",
+   "who": "S1",
+   "why": "as part of 'lift and carry the hotdog bun to the rack of the toaster oven': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "lower the hotdog bun onto the rack of the toaster oven",
+   "who": "S1",
+   "why": "as part of 'lower the hotdog bun onto the rack of the toaster oven and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "release the hotdog bun",
+   "who": "S1",
+   "why": "as part of 'lower the hotdog bun onto the rack of the toaster oven and release': not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "step": "retract the arm from the toaster oven",
+   "who": "S1",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    2,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    2,
+    0,
+    0
+   ]
+  }
+ ]
+}

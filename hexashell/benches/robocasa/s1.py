@@ -397,8 +397,12 @@ class StopConfig:
     progress_thresh: float = 0.95
     eps: float = 0.03
     window: int = 5
-    grip_eps: float = 0.001
-    grip_flip_window: int = 5
+    grip_eps: float = 0.001  # m a step: the fingers still (FINGERS_STILL, 0.02 m/s at 20 Hz)
+    #: the fingers are settling while the gripper's command level is not fully at the side System1 commands (it moves
+    #: 0.2 a step: a full flip takes 10 steps), and until the gap has kept still for ``window`` steps after it got
+    #: there - at most ``grip_settle_max`` steps (fingers that never keep still: a slipping hold)
+    grip_ramp_steps: int = 10  # without the level (an older server): the steps after a flip of the sign
+    grip_settle_max: int = 30
 
 
 @dataclass
@@ -409,21 +413,37 @@ class StopTracker:
     _off: int = field(default=0, init=False)
     _grip_sign: int | None = field(default=None, init=False)
     _since_flip: int = field(default=10 ** 6, init=False)
+    _settling: bool = field(default=False, init=False)
+    _at_side: int = field(default=0, init=False)  # steps the command level has been fully at the commanded side
     _widths: deque = field(init=False)
 
     def __post_init__(self):
         self._norms = deque(maxlen=max(1, self.cfg.window))
         self._widths = deque(maxlen=max(2, self.cfg.window + 1))
 
-    def update(self, action, progress_chunk=None, raw16=None) -> None:
+    def update(self, action, progress_chunk=None, raw16=None, level=None) -> None:
+        """One executed step: its action, the chunk's progress when the step began a chunk, the state after it
+        (raw16: the finger joints) and the gripper's command level after it (+1 closed .. -1 open)."""
         a = np.asarray(action, dtype=np.float64).reshape(-1)
         self._norms.append(motion_norm(a))
         sign = 1 if float(a[SIM_GRIP_IDX]) > 0 else -1
-        self._since_flip = 0 if (self._grip_sign is not None and sign != self._grip_sign) else self._since_flip + 1
+        flipped = self._grip_sign is not None and sign != self._grip_sign
+        self._since_flip = 0 if flipped else self._since_flip + 1
         self._grip_sign = sign
+        if level is not None:
+            if abs(float(level) - sign) > 1e-3:  # the command on its way (from a flip, or from where the run began)
+                self._settling, self._at_side = True, 0
+                self._widths.clear()
+            else:
+                self._at_side += 1
+        elif flipped:
+            self._settling = True
+            self._widths.clear()
         w = None if raw16 is None else gripper_width(raw16)
         if w is not None:
             self._widths.append(w)
+        if self._settling and self._fingers_settled(level):
+            self._settling = False
         if progress_chunk is not None:
             self._chunk, self._off = list(progress_chunk), 0
         else:
@@ -441,13 +461,25 @@ class StopTracker:
     def quiescent(self) -> bool:
         return len(self._norms) >= self.cfg.window and all(n < self.cfg.eps for n in self._norms)
 
-    def _gripper_ok(self) -> bool:
-        if self._since_flip >= self.cfg.grip_flip_window:
-            return True
+    def _fingers_settled(self, level) -> bool:
+        if level is not None:
+            if self._at_side == 0:
+                return False
+            if self._at_side >= self.cfg.grip_settle_max:
+                return True
+        else:
+            if self._since_flip < self.cfg.grip_ramp_steps:
+                return False
+            if self._since_flip >= self.cfg.grip_settle_max:
+                return True
         if len(self._widths) < self.cfg.window + 1:
             return False
         w = list(self._widths)
         return all(abs(w[i] - w[i - 1]) < self.cfg.grip_eps for i in range(len(w) - self.cfg.window, len(w)))
+
+    def _gripper_ok(self) -> bool:
+        """The fingers are not on their way (no flip of the gripper command, or it finished: see StopConfig)."""
+        return not self._settling
 
     def should_stop(self) -> bool:
         return self.progress_done() and self.quiescent() and self._gripper_ok()
@@ -525,7 +557,8 @@ def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_c
         if not res.get("alive", True):
             seg.stop = "over"
             break
-        tracker.update(a, chunk_prog if chunk_prog is not None and chunk_prog.size else None, raw16=res.get("raw16"))
+        tracker.update(a, chunk_prog if chunk_prog is not None and chunk_prog.size else None, raw16=res.get("raw16"),
+                       level=res.get("level"))
         seg.progress = tracker.progress_now()
         if tracker.should_stop():
             seg.stop = "progress"

@@ -414,6 +414,10 @@ def fit_circle(points, prior, pull: float = FIT_PULL, noise: float = 0.001,
 
 # -- the arm -----------------------------------------------------------------------------------------
 class Arm:
+    #: at a fully open or closed gripper send its sign (+-1) instead of 0 (a benchmark whose demonstrations hold the
+    #: gripper command that way, so that harness steps match them as training data); partial openings keep 0
+    HELD_GRIP_SIGN = False
+
     """The arm and gripper of one episode.  Rebuild after every reset (it rebuilds the robot).
 
     ``sim`` gives ``model`` / ``data`` (MuJoCo), ``site_id`` (the grip site), ``link0_id``,
@@ -459,6 +463,9 @@ class Arm:
         self.hold = site  # grip site pose to hold, frame of robot0_link0
         self.start_site = site.copy()
         self.grip_goal = self.level()  # the level the gripper is kept at
+        if self.HELD_GRIP_SIGN and abs(self.grip_goal) < 1e-9:
+            # an episode's start (robosuite's gripper target unset, 0): open, as the demonstrations begin
+            self.grip_goal = -1.0
         self.history: list[np.ndarray] = []
 
     # -- what subclasses fill in -----------------------------------------------------------------
@@ -513,6 +520,10 @@ class Arm:
             return 1.0
         if self.grip_goal < level - 1e-6:
             return -1.0
+        if self.HELD_GRIP_SIGN and abs(self.grip_goal) >= 1.0 - 1e-6:
+            # fully open or closed: the held sign does what 0 does (the gripper's target moves by the command's
+            # sign and is clipped at +-1), and is how the benchmark's demonstrations hold the gripper
+            return float(np.sign(self.grip_goal))
         return 0.0
 
     def arm_command(self, previous: np.ndarray, target: np.ndarray, following: np.ndarray) -> np.ndarray:
@@ -553,14 +564,15 @@ class Arm:
         self.gave_way = self.gave_way_stretched = 0
         self.gave_way_back, self.gave_way_m = False, 0.0
 
-    def hold_step(self, **extra) -> tuple[int, bool]:
-        """A step holding the pose (``extra``: the benchmark's other parts of the action).  Straining, or
+    def hold_step(self, arm6: np.ndarray | None = None, **extra) -> tuple[int, bool]:
+        """A step holding the pose (``extra``: the benchmark's other parts of the action; ``arm6``: the arm's part
+        instead of the command toward the held pose, e.g. zeros when the controller holds the arm itself).  Straining, or
         with the elbow straightening too far (a hold far out creeps outward), the arm gives way
         (:meth:`give_way`, its steps without ``extra``; stretched, back toward where the last motion
         started) and holds where that leaves it (``gave_way`` and the others count it).  Returns
         (steps, alive)."""
         margin = self.elbow.margin(self.bend())
-        alive = self.step(self.arm_command(self.hold, self.hold, self.hold), **extra)
+        alive = self.step(self.arm_command(self.hold, self.hold, self.hold) if arm6 is None else arm6, **extra)
         if not alive:
             return 1, alive
         strained = self.straining()
@@ -899,16 +911,24 @@ class Arm:
     def grip(self, opening: float) -> dict:
         """Move the gripper to ``opening`` and wait until the fingers stop."""
         self.set_grip(opening)
-        steps, alive = 0, not self.sim.over
         self.count_anew()
+        steps = self.await_fingers(min_steps=2)
+        return {"steps": steps, "width": self.sim.finger_width(), "level": self.level(), "goal": self.grip_goal,
+                **self.gave_way_counts(), "over": self.sim.over}
+
+    def fingers_done(self) -> bool:
+        """The gripper's command level at its goal and the fingers still."""
+        return abs(self.level() - self.grip_goal) < 1e-6 and self.sim.finger_speed() < FINGERS_STILL
+
+    def await_fingers(self, min_steps: int = 0) -> int:
+        """Hold the pose until the fingers have finished moving (GRIP_STEPS_MAX at most); returns the steps."""
+        steps, alive = 0, not self.sim.over
         while alive and steps < GRIP_STEPS_MAX:
-            at_goal = abs(self.level() - self.grip_goal) < 1e-6
-            if at_goal and steps >= 2 and self.sim.finger_speed() < FINGERS_STILL:
+            if steps >= min_steps and self.fingers_done():
                 break
             n, alive = self.hold_step()
             steps += n
-        return {"steps": steps, "width": self.sim.finger_width(), "level": self.level(), "goal": self.grip_goal,
-                **self.gave_way_counts(), "over": self.sim.over}
+        return steps
 
     def wait(self, n: int) -> dict:
         steps, alive = 0, not self.sim.over

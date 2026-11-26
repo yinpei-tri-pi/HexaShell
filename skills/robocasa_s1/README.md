@@ -50,3 +50,8 @@ which one the task means. Tries cut short by a model-set step cap are left out (
 Rounds so far (4 atomic tasks: CloseFridge, PickPlaceCounterToCabinet, PickPlaceDrawerToCounter,
 CoffeeSetupMug; seeds 0-2): learn1 (all arms; System1 calls capped by the model, set aside), learn2 (`first`,
 `guide`), learn3 (`explore`).
+
+The tables of the 108 pretrain tasks (see `skills/README.md`) were drafted by `scripts/s1_skills.py`. It used
+System1's training sequences (no System2 evaluation exists for them) and, as `--rounds`, the per-step rows of their
+two pilot episodes each. The drafts were then edited by hand: the step order this task needs, missing steps, check
+texts, and "who" marks where the pilot or the A/B showed System1 failing a step every time.

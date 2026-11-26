@@ -1,0 +1,54 @@
+{
+ "task": "AdjustWaterTemperature",
+ "order_from": "System1's training: the most common order",
+ "trained_on_task": true,
+ "episodes": null,
+ "steps": [
+  {
+   "step": "reach to the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    1,
+    1,
+    0
+   ],
+   "rounds_pattern": [
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "step": "turn the sink faucet handle",
+   "who": "S1-ONCE",
+   "why": "not seen in our runs",
+   "continue": [
+    0,
+    0
+   ],
+   "again": [
+    0,
+    0
+   ],
+   "rounds": [
+    0,
+    0,
+    0
+   ],
+   "rounds_pattern": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

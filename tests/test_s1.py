@@ -24,13 +24,13 @@ from hexashell.runtime.episode import Settings  # noqa: E402
 from hexashell.runtime.records import Records  # noqa: E402
 
 
-def _open(s1="first", labels=False, horizon=600, fake=None):
+def _open(s1="first", labels=False, horizon=600, fake=None, **settings):
     import fakes_casa as F
 
     out = Path(tempfile.mkdtemp(prefix="hexashell-s1-"))
     session = F.FakeCasaSession(sam3=False, kitchen=F.FakeKitchen(horizon=horizon, size=256))
     rec = Records(out, session.info, name=session.record_name())
-    session.open(Settings(s1=s1, s1_url="ws://fake", subgoal_labels=labels), rec, lambda *a: None)
+    session.open(Settings(s1=s1, s1_url="ws://fake", subgoal_labels=labels, **settings), rec, lambda *a: None)
     if fake is not None:
         session.host.s1_client = fake
     return session, rec, out
@@ -217,10 +217,10 @@ def test_turns_thought_judge_subgoal():
         host = session.host
         assert session.tools() is TURN_TOOLS
         props = TURN_TOOLS[0]["function"]["parameters"]["properties"]
-        assert set(props) == {"thought", "judge", "subgoal", "code"}
+        assert set(props) == {"thought", "judge", "subgoal", "milestone", "milestones", "planner_reasoning", "code"}
 
-        def turn(n, judge, subgoal, thought="..."):
-            return session.cell_started(n, {"thought": thought, "judge": judge, "subgoal": subgoal})
+        def turn(n, judge, subgoal, thought="...", **planner):
+            return session.cell_started(n, {"thought": thought, "judge": judge, "subgoal": subgoal, **planner})
 
         # turn 1: no judge needed (task_begin); robot.s1() executes the turn's subgoal
         assert turn(1, None, "reach to the box", "the box is ahead") is None
@@ -236,7 +236,8 @@ def test_turns_thought_judge_subgoal():
         assert "first turn only" in turn(2, "task_begin", "grasp the box")
         assert "not one of" in turn(2, "maybe", "grasp the box")
         assert "needs a subgoal" in turn(2, "subgoal_complete", "")
-        assert turn(2, "subgoal_complete", "grasp the box", "the hand is at the box") is None
+        assert turn(2, "subgoal_complete", "grasp the box", "the hand is at the box", milestone="M1: pick up the box",
+                    planner_reasoning="The open hand is at the box. Next, grasp it.") is None
         exc = _failed(lambda: host.dispatch("gripper", ("close",), {"subgoal": "lift the box"}), "RobotError")
         assert "one subgoal per turn" in exc.text
         _failed(lambda: host.dispatch("s1", ("lift the box",), {}), "ValueError")  # s1 runs the turn's subgoal only
@@ -256,6 +257,9 @@ def test_turns_thought_judge_subgoal():
         judges = [(e["judge"], e["of"], e["of_by"]) for e in ev if e.get("kind") == "judge"]
         assert judges == [("task_begin", None, None), ("subgoal_complete", "reach to the box", "s1"),
                           ("subgoal_complete", "grasp the box", "agent"), ("subgoal_incomplete", "grasp the box", "agent")], judges
+        second = [e for e in ev if e.get("kind") == "judge"][1]  # the planner model's text rides on the judge event
+        assert second["milestone"] == "M1: pick up the box" and second["planner_reasoning"].startswith("The open hand")
+        assert [e for e in ev if e.get("kind") == "judge"][0]["planner_reasoning"] == ""
         subs = [(e["text"], e["by"]) for e in ev if e.get("kind") == "subgoal"]
         assert subs[:2] == [("reach to the box", "s1"), ("grasp the box", "agent")], subs
     finally:
@@ -338,6 +342,71 @@ def test_stop_tracker_matches_the_rule():
     t.update(moving, None)
     assert not t.should_stop() and not t.should_stop_lookahead(np.tile(moving, (20, 1)))
     assert t.should_stop_lookahead(np.tile(still, (20, 1)))
+
+
+def test_stop_tracker_waits_for_the_fingers_after_a_flip():
+    """SimmeringSauce l26 (debug round): System1's grasp stopped 10 steps after it closed the gripper, the command
+    still at 0.8 and the fingers closing; the next turn judged the grasp done from pictures of fingers on their
+    way.  A run stops only once the command is fully closed and the gap has kept still."""
+    t = S1.StopTracker()
+    still_open, closing = np.zeros(12), np.zeros(12)
+    still_open[6], closing[6] = -1.0, 1.0
+    gap = lambda w: np.r_[np.zeros(14), w / 2, -w / 2]  # noqa: E731
+    for i in range(6):
+        t.update(still_open, np.full(20, 0.96) if i == 0 else None, raw16=gap(0.08), level=-1.0)
+    assert t.should_stop()
+    level, width = -1.0, 0.08
+    for k in range(10):  # the command climbs 0.2 a step, the fingers follow and stop on the handle at 3 cm
+        level, width = min(1.0, level + 0.2), max(0.03, width - 0.008)
+        t.update(closing, np.full(20, 0.99) if k == 0 else None, raw16=gap(width), level=level)
+        if level < 1.0 - 1e-6:
+            assert not t.should_stop() and not t.should_stop_lookahead(np.tile(closing, (20, 1)))
+    stops = []
+    for k in range(6):  # fully closed: still fingers for `window` steps
+        t.update(closing, None, raw16=gap(0.03), level=1.0)
+        stops.append(t.should_stop())
+    assert stops[-1] and not stops[0]
+    # a run whose first action already closes (no flip within the run): the level shows the fingers on their way
+    t = S1.StopTracker()
+    level = -1.0
+    for k in range(10):
+        level = min(1.0, level + 0.2)
+        t.update(closing, np.full(20, 0.99) if k == 0 else None, raw16=gap(0.05), level=level)
+        if level < 1.0 - 1e-6:
+            assert not t.should_stop()
+    # an older server without the level: at least the command's whole flip (10 steps) before it may stop
+    t = S1.StopTracker()
+    for i in range(6):
+        t.update(still_open, np.full(20, 0.96) if i == 0 else None, raw16=gap(0.08))
+    t.update(closing, None, raw16=gap(0.03))
+    waited = 1
+    while not t.should_stop():
+        t.update(closing, None, raw16=gap(0.03))
+        waited += 1
+    assert waited == S1.StopConfig().grip_ramp_steps + 1
+
+
+def test_planner_fields_off_is_the_turn_of_2026_11_19():
+    """planner_fields=no (an A/B arm): the turn without milestone / planner_reasoning and the prompt part of then."""
+    from hexashell.runtime import card as cards
+    from hexashell.runtime.episode import TURN_TOOLS_V0
+
+    on, off = cards.system_prompt("robocasa", variant="s1"), cards.system_prompt("robocasa", variant="s1v0")
+    assert "planner_reasoning" in on and "planner_reasoning" not in off and "milestone" not in off
+    assert "robot.s1()" in off and off.count("# 7. System1") == 1 and on.count("# 7. System1") == 1
+    props = TURN_TOOLS_V0[0]["function"]["parameters"]
+    assert set(props["properties"]) == {"thought", "judge", "subgoal", "code"}
+    assert props["required"] == ["thought", "judge", "subgoal", "code"]
+    session, rec, _ = _open(s1="first", planner_fields=False)
+    try:
+        assert session.prompt_variant() == "s1v0" and session.tools() is TURN_TOOLS_V0
+    finally:
+        session.close()
+    session, rec, _ = _open(s1="first")
+    try:
+        assert session.prompt_variant() == "s1" and "planner_reasoning" in json.dumps(session.tools())
+    finally:
+        session.close()
 
 
 def test_card_has_the_s1_notes():

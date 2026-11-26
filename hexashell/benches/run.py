@@ -7,8 +7,9 @@ Machine settings: ``--python``, the benchmark's own Python (default ``$HEXASHELL
 ``--env-file``, a file of ``export`` lines its server needs (``$HEXASHELL_<BENCH>_ENV``); ``--egl``,
 the GPU that renders (``$HEXASHELL_EGL_DEVICE``); ``--sim-socket``, a warm simulator server to play on
 (:mod:`hexashell.benches.daemon`) instead of starting one.  The record goes under ``--out``.
-RoboCasa's kitchens: ``--split`` (``$HEXASHELL_ROBOCASA_SPLIT``), ``pretrain50`` (the default) or
-``pretrain``, RoboCasa's own evaluation split (:mod:`.robocasa.protocol`).
+RoboCasa's kitchens: ``--split`` (``$HEXASHELL_ROBOCASA_SPLIT``), ``pretrain50`` (the default), ``pretrain``,
+RoboCasa's own evaluation split, or ``demo``, the recorded pretrain episodes (seed n = the task's n-th recording, from
+``$HEXASHELL_ROBOCASA_DEMOS``; :mod:`.robocasa.protocol`).
 """
 
 from __future__ import annotations
@@ -106,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sim-socket", default=None,
                     help="play on the warm simulator server at this unix socket (python -m hexashell.benches.daemon)")
     ap.add_argument("--split", default=None,
-                    help="RoboCasa's kitchens: pretrain50 (default) or pretrain ($HEXASHELL_ROBOCASA_SPLIT)")
+                    help="RoboCasa's kitchens: pretrain50 (default), pretrain or demo ($HEXASHELL_ROBOCASA_SPLIT)")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
     args = ap.parse_args(argv)
 

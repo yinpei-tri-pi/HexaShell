@@ -185,9 +185,12 @@ class CasaHost(ArmHost):
                 notes.append("judged subgoal_complete, but this turn is the same step again")
         if judge is not None or subgoal != prev:
             notes += [f"subgoal style: {n}" for n in S1.style_notes(subgoal)]
+        planner = {k: str(meta.get(k) or "").strip()[:2000] for k in ("milestone", "milestones", "planner_reasoning")}
         if judge is not None:
             self.log({"kind": "judge", "turn": number, "judge": judge, "thought": thought[:1000], "of": prev,
-                      "of_by": self.label_by if prev is not None else None, "next": subgoal, "step": step})
+                      "of_by": self.label_by if prev is not None else None, "next": subgoal, "step": step, **planner})
+        elif any(planner.values()):  # a turn after one that moved nothing: its planner text still counts
+            self.log({"kind": "planner", "turn": number, "next": subgoal, "step": step, **planner})
         self.turn = {"number": number, "subgoal": subgoal, "judge": judge, "new": judge is not None or subgoal != prev,
                      "movers": [], "notes": notes}
         self.turn_step0 = step
