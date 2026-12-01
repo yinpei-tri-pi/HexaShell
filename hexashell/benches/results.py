@@ -377,3 +377,18 @@ class TaskInfo:
         return "\n".join(lines)
 
     __str__ = __repr__
+
+
+@dataclass
+class Handback:
+    """``robot.handback(...)``: the expert's takeover ends; System2 resumes, System1 runs ``next_subgoal`` first."""
+
+    done: str
+    outcome: str
+    next_subgoal: str | None
+    milestone: str | None
+
+    def __str__(self) -> str:
+        nxt = f"System1 runs '{self.next_subgoal}' next" if self.next_subgoal else "no next step (the task is done)"
+        return (f"Handed back: '{self.done}' ({self.outcome}); {nxt}"
+                + (f", under {self.milestone}" if self.milestone else "") + ". Your takeover is over: stop here.")

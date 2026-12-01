@@ -35,6 +35,14 @@ class Robot:
         """Set the step the motions after it serve (as subgoal= does), or with no text, say which is set."""
         return self._call("subgoal", (text,), {})
 
+    def handback(self, done, outcome, next_subgoal=None, milestone=None):
+        """End your takeover and give control back to System2 (only when it handed you a step): ``done`` what you
+        did for that step, ``outcome`` 'done' / 'partial' / 'failed', ``next_subgoal`` the next step in System1's
+        words (System1 runs it at once; None when the task is done), ``milestone`` which of System2's milestones
+        that next step belongs to (e.g. 'M3')."""
+        return self._call("handback", (), dict(done=done, outcome=outcome, next_subgoal=next_subgoal,
+                                               milestone=milestone))
+
     def goto(self, xyz=None, *, by=None, pitch=None, yaw=None, roll=None, grip=None, speed=None, dry_run=False,
              subgoal=None):
         """Move the grasp point (between the finger pads) to ``xyz`` with the given angles, in a

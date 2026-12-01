@@ -214,6 +214,21 @@ class Settings:
     #: the size System1's pictures are rendered at: 256, its own (as in its training and evaluation); 512 renders
     #: them as the harness does and brings them to 256 by area averaging
     s1_render: int = 256
+    #: RoboCasa, the S2 pilot (hexashell.benches.robocasa.pilot): System2 runs the episode on System1 and hands the
+    #: steps it finds too hard to Astra (a takeover, ended by robot.handback); '' off
+    pilot: str = ""
+    #: the pilot's System2 vLLM server (OpenAI chat completions) and its served model name
+    s2_url: str = ""
+    s2_model: str = "system2-full"
+    #: a takeover only when System2's P(expert) at <decision> is at least this
+    pilot_tau: float = 0.5
+    #: after a handback, no takeover for this many System2 turns (unless System1 fails the same step twice)
+    pilot_cooldown: int = 3
+    #: at most this many takeovers per episode, and this many Astra replies per takeover
+    pilot_max_takeovers: int = 4
+    pilot_takeover_turns: int = 10
+    #: the pilot's language steering arm (selfimprove.s1s2eval.run.ARMS: full / general / none)
+    pilot_steer: str = "full"
 
     @classmethod
     def from_config(cls, cfg: dict[str, Any]) -> "Settings":

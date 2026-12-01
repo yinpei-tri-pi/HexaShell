@@ -23,7 +23,9 @@ from ..pose import shown_angles
 from . import protocol as P
 from . import s1 as S1
 
-PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick", "s1", "subgoal")
+PUBLIC = ARM_CALLS + ("drive", "push_arc", "rim_pick", "s1", "subgoal", "handback")
+#: robot.handback(outcome=...): how the handed-over step ended (the S2 pilot's takeovers)
+HANDBACK_OUTCOMES = ("done", "partial", "failed")
 #: the calls that move the robot: each takes subgoal= (the step it serves, in System1's words), kept until changed
 MOTION_CALLS = ("goto", "arc", "push_arc", "gripper", "home", "wait", "drive", "rim_pick")
 S1_MODES = ("", "first", "guide", "explore")
@@ -125,6 +127,10 @@ class CasaHost(ArmHost):
         #: the step it began at, who moved in it, and notes for its header
         self.turn: dict | None = None
         self.turn_step0: int | None = None
+        #: the S2 pilot: every subgoal label set, (step, text, by), in order; the takeover's handback (None: running)
+        self.label_log: list[tuple[int, str, str]] = []
+        self.handed_back: dict | None = None
+        self.takeover = False
 
     def configure(self, *, s1: str = "", s1_url: str = "", labels: bool = False, s1_render: int = 256) -> None:
         mode = str(s1 or "").strip().lower()
@@ -220,6 +226,9 @@ class CasaHost(ArmHost):
 
     # -- subgoal labels ----------------------------------------------------------------------------
     def dispatch(self, name: str, args: tuple, kwargs: dict):
+        if self.takeover and self.handed_back is not None:
+            raise CallFailed("RobotError", f"robot.{name} did not run: you handed control back to System2 - your "
+                             "takeover is over; stop here")
         if (name in MOTION_CALLS or name == "s1") and self.cell is not None and self.s1_cell == self.cell \
                 and not self.session.over:
             raise CallFailed("RobotError", f"robot.{name} did not run: System1 already did a step in this cell. Look "
@@ -262,6 +271,8 @@ class CasaHost(ArmHost):
     def _set_label(self, text: str, by: str, force: bool = False) -> None:
         changed = force or text != self.label or by != self.label_by
         self.label, self.label_by = text, by
+        if changed:
+            self.label_log.append((int(self.session.step or 0), text, by))
         if changed and not self.session.over:
             self.log({"kind": "subgoal", "text": text, "by": by, "step": self.session.step})
             self._call("label", text=text, by=by)
@@ -278,8 +289,38 @@ class CasaHost(ArmHost):
         self._set_label(t, "agent")
         return R.Subgoal(t, self.session.step, notes)
 
+    # -- the S2 pilot's takeovers --------------------------------------------------------------------
+    def begin_takeover(self) -> None:
+        """A takeover starts: the expert's turns begin afresh (its first turn is its task_begin), System2's last step
+        stays recorded; no handback yet."""
+        self.turn = None
+        self.turn_step0 = None
+        self.cell = None
+        self.s1_cell = None
+        self.label = None
+        self.handed_back = None
+        self.takeover = True
+
+    def _handback(self, done=None, outcome=None, next_subgoal=None, milestone=None):
+        if not self.takeover:
+            raise Refused("robot.handback() is only for a takeover from System2; this episode is yours to the end")
+        text = S1.normalize(done or "") if isinstance(done, str) else ""
+        if not text:
+            raise Refused("handback(done=...): what you did for the handed-over step, in a few words, e.g. 'pushed "
+                          "the toaster lever down'")
+        out = str(outcome or "").strip().lower()
+        if out not in HANDBACK_OUTCOMES:
+            raise Refused(f"handback(outcome=...): one of {', '.join(HANDBACK_OUTCOMES)} - how the handed-over step "
+                          "ended")
+        nxt = S1.normalize(next_subgoal) if isinstance(next_subgoal, str) and next_subgoal.strip() else None
+        ms = str(milestone).strip() if isinstance(milestone, str) and milestone.strip() else None
+        self.handed_back = {"done": text, "outcome": out, "next_subgoal": nxt, "milestone": ms,
+                            "step": int(self.session.step or 0)}
+        self.log({"kind": "handback", **self.handed_back})
+        return R.Handback(done=text, outcome=out, next_subgoal=nxt, milestone=ms)
+
     # -- System1 -----------------------------------------------------------------------------------
-    def _s1(self, subgoal=None, *, steps=None, est_len=None):
+    def _s1(self, subgoal=None, *, steps=None, est_len=None, budget=None):
         if not self.s1_mode:
             raise Refused("System1 is not part of this run: do this step with goto, arc, gripper and the other calls")
         if self.turn is not None:  # it executes the turn's subgoal
@@ -315,12 +356,15 @@ class CasaHost(ArmHost):
         seg, error, step0 = None, None, self.session.step or 0
         tcp0, width0, holding0 = self._tcp().copy(), self._width(), self.holding
         try:
-            est, opts, est_note = S1.pick_length(text, est_len)
+            if budget is not None and est_len is not None:  # the S2 pilot: its own estimate and budget, as given
+                est, opts, est_note = int(est_len), [], None
+            else:
+                est, opts, est_note = S1.pick_length(text, est_len)
             if est_note:
                 notes.append(est_note)
             seg = S1.run_segment(client=self.s1_client, call=self._call, subgoal=text,
                                  task_goal=str(self.facts.get("instruction") or ""), steps_cap=cap, log=self.log,
-                                 render=self.s1_render, est=est)
+                                 render=self.s1_render, est=est, budget_override=budget)
             seg.options = opts
         except S1.S1Unavailable as exc:
             error = str(exc)

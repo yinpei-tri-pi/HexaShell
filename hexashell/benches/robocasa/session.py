@@ -61,6 +61,8 @@ class CasaSession(ArmSession):
         self.record_trajectory = False
         self.perturb: dict | None = None
         self.planner_fields = True
+        #: the S2 pilot: the briefing of the takeover running now (None: no takeover - an ordinary episode)
+        self.takeover_brief: str | None = None
 
     def open_args(self) -> dict[str, Any]:
         args = {"task": self.task, "seed": self.seed, "split": self.split}
@@ -103,7 +105,14 @@ class CasaSession(ArmSession):
 
         if self.host is None or not self.host.labels_required:
             return TOOLS
-        return TURN_TOOLS if self.planner_fields or not self.host.s1_mode else TURN_TOOLS_V0
+        tools = TURN_TOOLS if self.planner_fields or not self.host.s1_mode else TURN_TOOLS_V0
+        if self.takeover_brief is not None:  # a takeover ends with robot.handback, not finish
+            tools = [t for t in tools if (t.get("function") or {}).get("name") != "finish"]
+        return tools
+
+    def prompt_folder(self) -> str:
+        """A takeover of the S2 pilot has its own prompt set (prompts/robocasa_takeover/)."""
+        return "robocasa_takeover" if self.takeover_brief is not None else super().prompt_folder()
 
     def prompt_variant(self) -> str | None:
         """With System1 on, the system prompt has its part on robot.s1 (``*.s1.md``); with only the subgoal labels,
@@ -166,6 +175,8 @@ class CasaSession(ArmSession):
         elif notes:
             lines += ["", "## Notes for this task", "", notes]
             used["skill"] = True
+        if self.takeover_brief is not None:  # the S2 pilot's takeover: where the episode stands, the handed-over step
+            lines += ["", self.takeover_brief]
         return "\n".join(lines) + "\n", used
 
     def result_fields(self, verdict: dict) -> dict[str, Any]:

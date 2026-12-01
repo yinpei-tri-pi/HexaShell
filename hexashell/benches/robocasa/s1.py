@@ -510,12 +510,14 @@ class Segment:
 
 
 def run_segment(*, client: S1Client, call, subgoal: str, task_goal: str, steps_cap: int | None = None,
-                cfg: StopConfig | None = None, log=None, render: int = RENDER_SIZE, est: int | None = None) -> Segment:
+                cfg: StopConfig | None = None, log=None, render: int = RENDER_SIZE, est: int | None = None, budget_override: int | None = None) -> Segment:
     """Run System1 on one subgoal.  ``call(op, **args)`` reaches the simulator server (``s1_obs``, ``s1_step``)
     and returns its reply.  The first ``s1_obs`` gives the anchor, the episode's base reference and the
     gripper's command level (+1 closed .. -1 open), whose sign is the first gripper flag."""
     est, src = (int(est), "chosen") if est is not None else est_length(subgoal)
     budget = int(min(MAX_STEPS, max(1, round(est * EST_MULT))))
+    if budget_override is not None:  # the S2 pilot: its step table's budget for this subgoal
+        budget = int(min(MAX_STEPS, max(1, int(budget_override))))
     if steps_cap is not None:
         budget = max(1, min(budget, int(steps_cap)))
     seg = Segment(subgoal=subgoal, est_length=est, est_from=src, budget=budget)

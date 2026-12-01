@@ -90,6 +90,40 @@ class Server(ArmServer):
         self._end_trajectory()
         return super().op_close()
 
+    def op_frames(self, steps) -> dict:
+        """The recorded control steps ``steps`` (the S2 pilot's clips): each step's three camera JPEGs (left, right,
+        wrist, end to end in ``jpeg`` at ``offsets``, 3 per step) and its gripper command (``grip``: action[6]).
+        Steps still in memory and steps already written in chunks both answer; a step not recorded is skipped."""
+        import numpy as _np
+
+        traj = getattr(self.sim, "trajectory", None)
+        if traj is None:
+            raise Refused("frames: the trajectory is not recorded in this run (setting trajectory=yes)")
+        want = sorted({int(x) for x in steps})
+        found: dict[int, tuple[list[bytes], float]] = {}
+        for r in traj.rows:
+            if r["step"] in want:
+                found[r["step"]] = (list(r["jpegs"]), float(r["action"][6]))
+        missing = [t for t in want if t not in found]
+        if missing:
+            for name in traj.chunks:
+                first = int(name.split("_")[1].split(".")[0])
+                if first > max(missing):
+                    continue
+                z = _np.load(traj.folder / name)
+                idx = {int(t): i for i, t in enumerate(z["step"])}
+                jpeg, off, act = z["jpeg"], z["offsets"], z["action"]
+                for t in missing:
+                    i = idx.get(t)
+                    if i is not None and t not in found:
+                        found[t] = ([jpeg[off[3 * i + c]:off[3 * i + c + 1]].tobytes() for c in range(3)],
+                                    float(act[i, 6]))
+        got = [t for t in want if t in found]
+        blobs = [b for t in got for b in found[t][0]]
+        return {"steps": _np.array(got, _np.int64), "jpeg": _np.frombuffer(b"".join(blobs), _np.uint8),
+                "offsets": _np.cumsum([0] + [len(b) for b in blobs]).astype(_np.int64),
+                "grip": _np.array([found[t][1] for t in got], _np.float32)}
+
     # -- System1: the episode side runs the policy and sends its actions one step at a time ------------------
     def op_s1_obs(self, size: int = 256) -> dict:
         size = int(size)
