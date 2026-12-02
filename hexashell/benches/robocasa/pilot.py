@@ -245,13 +245,13 @@ def run(session, settings, out_root: Path) -> dict:
                 subgoal, milestone, decision = pending_next["subgoal"], pending_next["milestone"], None
                 pending_next = None
                 rec_t["from_handback"] = True
-                sz = ST.for_subgoal(subgoal, table)
+                sz = ST.pick(subgoal, table, task=task)
                 est, rr = sz["est_length"], {"force_steps": 0, "interventions": []}
             else:
                 held = steer.held()
                 if held:
                     subgoal, milestone, decision = held["subgoal"], conv.current_milestone, None
-                    sz = ST.for_subgoal(subgoal, table)
+                    sz = ST.pick(subgoal, table, task=task)
                     est, rr = int(held.get("est") or sz["est_length"]), {"force_steps": 0, "interventions": []}
                     rec_t["held_by_rule"] = held.get("rule")
                 else:
@@ -270,7 +270,7 @@ def run(session, settings, out_root: Path) -> dict:
                         last_fail = {"base": b, "n": last_fail["n"] + 1 if last_fail["base"] == b else 1}
                     elif judge == "subgoal_complete":
                         last_fail = {"base": None, "n": 0}
-                    sz = ST.for_subgoal(subgoal or "-", table)
+                    sz = ST.pick(subgoal or "-", table, task=task)
                     rr = steer.apply(conv, judge=judge, milestone=milestone, subgoal=subgoal, est=sz["est_length"],
                                      turn=k)
                     if judge in ("task_finish", "task_failed") and not rr.get("suppress_task_finish"):
@@ -283,7 +283,7 @@ def run(session, settings, out_root: Path) -> dict:
                     if not subgoal:
                         term = "no_subgoal"
                         break
-                    sz = ST.for_subgoal(subgoal, table)
+                    sz = ST.pick(subgoal, table, task=task)
                     cooldown = max(0, cooldown - 1)
                     p = info.get("p_expert")
                     wants = decision == "expert" and (p is None or p >= settings.pilot_tau)
