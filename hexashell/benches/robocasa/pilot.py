@@ -27,7 +27,6 @@ import copy
 import io
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -114,11 +113,10 @@ def scene_tile(host) -> np.ndarray:
 
 
 def write_clip(tiles: list[np.ndarray], path: Path) -> int:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    h, w = tiles[0].shape[:2]
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "4",
-           "-i", "-", "-an", "-vcodec", "libx264", "-crf", "26", "-pix_fmt", "yuv420p", str(path)]
-    subprocess.run(cmd, input=b"".join(np.ascontiguousarray(t, np.uint8).tobytes() for t in tiles), check=True)
+    """openpi's sys2_client.write_clip (imageio's bundled ffmpeg; x264, crf 26, 4 fps, yuv420p: the training clips)."""
+    import sys2_client as S2C
+
+    S2C.write_clip(tiles, path)
     return len(tiles)
 
 
@@ -225,7 +223,7 @@ def run(session, settings, out_root: Path) -> dict:
         if n == 0:
             tile = scene_tile(host)
             return write_clip([tile, tile], media / f"{name}.mp4"), media / f"{name}.mp4", gripper_status([])
-        idx = [step0 + i for i in clip_frame_indices(n)]
+        idx = [step0 + i for i in clip_frame_indices(n, step0)]  # training's clip_steps(step0, step1 - 1)
         grip_steps = list(range(max(step0, step1 - 6), step1))
         tiles, _ = recorded_tiles(host, idx)
         _, grips = recorded_tiles(host, grip_steps)
