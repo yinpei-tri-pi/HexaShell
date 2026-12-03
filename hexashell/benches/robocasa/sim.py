@@ -244,8 +244,21 @@ def reset_to_recorded(env, demo: dict) -> None:
     env.sim.set_state_from_flattened(demo["state"])
     env.sim.forward()
     sync_placed_fixtures(env)
+    restore_task_choices(env, json.loads(demo["ep_meta"]))
     if hasattr(env, "update_state"):
         env.update_state()
+
+
+def restore_task_choices(env, ep_meta: dict) -> list[str]:
+    """Task attributes RoboCasa sets only while drawing a fresh scene (in ``_get_obj_cfgs``), which a recorded scene
+    (its object configs replayed from ``ep_meta``) never sets, taken from the recording: RecycleBottlesByType's
+    ``choice`` (the mystery bottle's group, read by its success check). Returns the attributes set."""
+    done = []
+    cfgs = {str(c.get("name")): c for c in ep_meta.get("object_cfgs") or [] if isinstance(c, dict)}
+    if type(env).__name__ == "RecycleBottlesByType" and not hasattr(env, "choice") and "mystery_middle" in cfgs:
+        env.choice = cfgs["mystery_middle"].get("obj_groups")
+        done.append("choice")
+    return done
 
 
 def sync_placed_fixtures(env) -> dict[str, float]:
