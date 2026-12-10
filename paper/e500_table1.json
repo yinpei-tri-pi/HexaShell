@@ -1,0 +1,54 @@
+{
+ "Local-only: S1 r1 + S2 r1": {
+  "n": 500,
+  "success": 0.476,
+  "atomic_seen": 0.7666666666666667,
+  "composite_unseen": 0.18125,
+  "composite_seen": 0.44375,
+  "calls": 0,
+  "usd": 0.0,
+  "usd_succ": 0.0
+ },
+ "Local-only: S1 base + S2 base": {
+  "n": 500,
+  "success": 0.524,
+  "atomic_seen": 0.8166666666666667,
+  "composite_unseen": 0.24375,
+  "composite_seen": 0.475,
+  "calls": 0,
+  "usd": 0.0,
+  "usd_succ": 0.0
+ },
+ "Frontier-assisted local (S1r1+S2r1, cd0 cap4)": {
+  "n": 500,
+  "success": 0.658,
+  "atomic_seen": 0.8666666666666667,
+  "composite_unseen": 0.3875,
+  "composite_seen": 0.69375,
+  "calls": 12.27,
+  "usd": 0.64680296,
+  "usd_succ": 0.38786011671732523,
+  "s1_share": 0.8379984130579234
+ },
+ "Frontier-only (HexaShell)": {
+  "n": 500,
+  "success": 0.878,
+  "atomic_seen": 0.9388888888888889,
+  "composite_unseen": 0.8375,
+  "composite_seen": 0.85,
+  "calls": 23.14,
+  "usd": 0.7237453888000001,
+  "usd_succ": 0.6270670159453303
+ },
+ "Frontier with S1 (HexaShell + S1 base)": {
+  "n": 500,
+  "success": 0.866,
+  "atomic_seen": 0.9388888888888889,
+  "composite_unseen": 0.80625,
+  "composite_seen": 0.84375,
+  "calls": 24.216,
+  "usd": 1.4816811536,
+  "usd_succ": 1.2663950281755196,
+  "s1_share": 0.6640568711273356
+ }
+}
