@@ -1,4 +1,9 @@
-# Experiment plan under an API budget (RSS draft, "What Matters in Integrating Frontier Agents…")
+# Experiment plan under an API budget
+
+**Decision (2026-12-10):** predictors (delegation, controller selection, termination, ...) are trained on the rollout /
+sweep / held-out data already collected with GPT-Astra; every evaluation from now on uses **Claude Opus 5.5 on Amazon
+Bedrock** (`api=bedrock`, us-east-1, effort high, skills on) as the frontier model, on **E500** only.
+ (RSS draft, "What Matters in Integrating Frontier Agents…")
 
 All frontier runs: GPT-6-Astra, effort high, skills on. Dollar figures use GPT-6.2-Astra list prices
 ($8 / $0.40 / $40 per 1M uncached-in / cached-in / out) until GPT-6-Astra's are known; tokens and calls are exact.
