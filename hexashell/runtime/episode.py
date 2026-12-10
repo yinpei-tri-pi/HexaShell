@@ -27,7 +27,7 @@ from .. import __version__
 from ..kernel.host import Kernel
 from . import card as cards
 from .conversation import Conversation
-from .llm import AnthropicGateway, Gateway, GatewayError, ResponsesGateway
+from .llm import AnthropicGateway, BedrockGateway, Gateway, GatewayError, ResponsesGateway
 from .records import Records
 from .session import Session
 
@@ -257,6 +257,18 @@ class Settings:
         return key
 
 
+def bedrock_region(api_base: str) -> str:
+    """The AWS region of ``api: bedrock``: api_base as a region ('us-east-1'), a bedrock-mantle URL, or else
+    $AWS_REGION, else us-east-1 (where this account is served Claude Opus 5.5)."""
+    import re
+
+    text = (api_base or "").strip()
+    if re.fullmatch(r"[a-z]{2}(-[a-z]+)+-\d", text):
+        return text
+    m = re.search(r"bedrock-mantle\.([a-z0-9-]+)\.api\.aws", text)
+    return m.group(1) if m else (os.environ.get("AWS_REGION") or "us-east-1")
+
+
 def play(bridge, info: dict[str, Any], cfg: dict[str, Any], result_dir: Path) -> None:
     """A RoboDojo episode: XPolicyLab's observations arrive through ``bridge``."""
     from ..xpl.session import RoboDojoSession
@@ -322,6 +334,10 @@ class Episode:
                                             reasoning_effort=s.reasoning_effort, max_tokens=s.max_tokens,
                                             request_timeout_s=s.request_timeout_s, stream=s.stream, log=self.rec.event,
                                             ca_file=s.ca_file or None)
+        elif s.api == "bedrock":   # Claude in Amazon Bedrock; api_base: the AWS region (or the endpoint URL)
+            self.gateway = BedrockGateway(bedrock_region(s.api_base), s.model, display=s.thinking_display,
+                                          reasoning_effort=s.reasoning_effort, max_tokens=s.max_tokens,
+                                          request_timeout_s=s.request_timeout_s, stream=s.stream, log=self.rec.event)
         elif s.api == "openai":
             self.gateway = Gateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
                                    max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s, stream=s.stream,
@@ -331,7 +347,7 @@ class Episode:
                                             max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s,
                                             stream=s.stream, log=self.rec.event, ca_file=s.ca_file or None)
         else:
-            raise ValueError(f"unknown api {s.api!r}: use openai, anthropic or responses")
+            raise ValueError(f"unknown api {s.api!r}: use openai, anthropic, bedrock or responses")
         self.kernel = Kernel(self.rec.workspace, session.dispatch, cpu_s=s.cell_cpu_s, idle_s=s.cell_idle_s,
                              total_s=s.cell_total_s, proxy=session.proxy, log=self.rec.event)
         self.kernel.start()

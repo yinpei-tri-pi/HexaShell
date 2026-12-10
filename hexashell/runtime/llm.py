@@ -1,6 +1,6 @@
 """Chat requests to an OpenAI-compatible gateway (``/chat/completions`` with tools), to an
-Anthropic Messages endpoint for Claude (``AnthropicGateway``), or to OpenAI's Responses API
-(``ResponsesGateway``, at the end of this file).
+Anthropic Messages endpoint for Claude (``AnthropicGateway``; on Amazon Bedrock: ``BedrockGateway``),
+or to OpenAI's Responses API (``ResponsesGateway``, at the end of this file).
 
 The client never reads proxy settings from the environment.  Failures are sorted three ways:
 
@@ -587,6 +587,59 @@ class _MessagePieces:
 
 
 AnthropicGateway.pieces = _MessagePieces
+
+
+class BedrockGateway(AnthropicGateway):
+    """Claude in Amazon Bedrock (the ``bedrock-mantle`` Messages endpoint), through the Anthropic SDK's
+    ``AnthropicBedrockMantle`` client, which signs each request with the AWS credential chain
+    (``AWS_PROFILE``, SSO, instance role) - no API key.  The requests are AnthropicGateway's (``body``),
+    model IDs carry the ``anthropic.`` prefix (``anthropic.claude-opus-5-5``); the SDK's raw stream
+    events go through the same ``_MessagePieces``.  Retries stay with ``ask`` (the SDK's are off).
+    """
+
+    def __init__(self, region: str, model: str, **kwargs):
+        super().__init__(f"https://bedrock-mantle.{region}.api.aws/anthropic/v1", "", model, **kwargs)
+        from anthropic import AnthropicBedrockMantle  # only the Bedrock route needs the SDK
+
+        self.region = region
+        self.client = AnthropicBedrockMantle(aws_region=region, max_retries=0)
+
+    def close(self) -> None:
+        self.client.close()
+        super().close()
+
+    def settings(self) -> dict[str, Any]:
+        out = super().settings()
+        out.update(api="bedrock-mantle", region=self.region)
+        return out
+
+    def _post(self, payload: bytes, timeout_s: float) -> tuple[int, Any, str | None]:
+        import anthropic
+
+        body = json.loads(payload)
+        body.pop("stream", None)
+        t0 = time.monotonic()
+        parts = self.pieces()
+        try:
+            stream = self.client.with_options(timeout=timeout_s).messages.create(**body, stream=True)
+            try:
+                for event in stream:
+                    if parts.first_s is None:
+                        parts.first_s = time.monotonic() - t0
+                    failed = parts.add(json.dumps(event.to_dict()))
+                    if failed:
+                        return failed
+                    if time.monotonic() - t0 > timeout_s:
+                        return 0, None, f"the answer was still coming after {timeout_s:.0f}s"
+            finally:
+                stream.close()
+        except anthropic.APIStatusError as exc:
+            problem = f"{exc.status_code} {exc.message}"[:500]
+            status = 403 if exc.status_code == 403 and _claude_out_of_credit(problem) else exc.status_code
+            return status, None, problem
+        except anthropic.APIConnectionError as exc:  # includes timeouts
+            return 0, None, f"{type(exc).__name__}: {exc}"
+        return parts.answer()
 
 
 # -- OpenAI's Responses API -----------------------------------------------------------------------------
